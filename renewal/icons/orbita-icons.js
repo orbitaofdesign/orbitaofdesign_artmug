@@ -182,17 +182,21 @@
     };
   })();
 
-  /* ---------- PORTFOLIO: images ---------- */
+  /* ---------- PORTFOLIO: image ---------- */
   (function () {
-    var fr = track([0, 0, .2, 0, .35, 2, .5, 6, .63, 8, .76, 2, .86, -5, .97, -8, 1.08, -3, 1.18, 1.5, 1.25, 7, 1.32, 8, 1.4, 4, 1.47, 0, 1.57, -4, 1.65, -6, 1.75, -2.5, 1.85, 0]);
-    var bk = track([0, 0, .2, -1, .4, -3.5, .5, -5, .63, -8, .76, -1, .86, 8, .97, 12, 1.08, 6, 1.18, 0, 1.25, -7, 1.32, -8, 1.4, -4, 1.47, 1, 1.57, 2.5, 1.65, 3.5, 1.75, 1.5, 1.85, 0]);
+    // 처음엔 한 장 → 뒤에서 한 장이 오른쪽 위로 펼쳐짐 → 잠깐 머문 뒤 다시 한 장으로
+    var p = track([0, 0, .08, 0, .2, -.12, .52, 1.12, .7, .95, .84, 1, 1.2, 1, 1.32, 1.06, 1.62, 0, 1.7, 0]);
     ICONS.portfolio = {
-      label: 'PORTFOLIO', dur: 1.85,
-      svg: '<g data-p="b"><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/></g>' +
-        '<g data-p="f"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></g>',
+      label: 'PORTFOLIO', dur: 1.7,
+      // 앞장에 가려지는 부분은 마스크로 숨김 ({id}: 아이콘마다 다른 이름)
+      svg: '<mask id="{id}" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><rect x="-12" y="-12" width="48" height="48" fill="#fff" stroke="none"/><rect data-p="m" x="3" y="3" width="18" height="18" rx="2" fill="#000" stroke="#000" stroke-width="4"/></mask>' +
+        '<g mask="url(#{id})"><rect data-p="b" x="3" y="3" width="18" height="18" rx="2"/></g>' +
+        '<g data-p="f"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></g>',
       draw: function (e, t) {
-        e.f.setAttribute('transform', rot(fr(t), 15, 9));
-        e.b.setAttribute('transform', rot(bk(t), 9, 15));
+        var k = p(t), q = Math.max(0, k);
+        var F = 'translate(' + f(-1.8 * k) + ' ' + f(1.8 * k) + ') ' + rot(-3 * k, 12, 12);
+        e.f.setAttribute('transform', F); e.m.setAttribute('transform', F);
+        e.b.setAttribute('transform', 'translate(' + f(3.2 * q) + ' ' + f(-3 * q) + ') ' + rot(7 * q, 12, 12));
       }
     };
   })();
@@ -203,10 +207,11 @@
     '.orb-icon .oi-x{stroke:var(--orb-accent,currentColor);opacity:0}';
   function canMove() { return matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches; }
 
+  var uid = 0;
   function make(el) {
     if (el.__orb) return el.__orb;
     var I = ICONS[el.getAttribute('data-orb-icon')]; if (!I) return null;
-    var html = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + I.svg + '</svg>', parts, raf = 0, start;
+    var html = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + I.svg.replace(/\{id\}/g, 'orb-m' + (++uid)) + '</svg>', parts, raf = 0, start;
     function reset() { // 끝나면 항상 Lucide 원본 그대로
       el.innerHTML = html; parts = {};
       el.querySelectorAll('[data-p]').forEach(function (n) { parts[n.getAttribute('data-p')] = n; });
