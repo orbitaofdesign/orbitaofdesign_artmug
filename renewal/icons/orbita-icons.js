@@ -1,0 +1,240 @@
+/* ORBITA 아이콘 7종 + 움직임
+   모양: Lucide (ISC License, lucide.dev) / 움직임: 직접 작성
+   사용: <span data-orb-icon="package"></span>  → OrbIcons.mount()
+   재생: 마우스를 올릴 때 한 번 (가까운 [data-orb-hover]가 있으면 그 영역 기준).
+   마우스가 없는 기기(모바일)와 '동작 줄이기' 설정에서는 멈춘 상태. */
+(function (root) {
+  'use strict';
+
+  /* ---------- 공통 도구 ---------- */
+  // [시간, 값, 시간, 값, …] → 부드럽게 잇는 함수 (단조 3차 보간: 값이 튀지 않음)
+  function track(a) {
+    var n = a.length / 2, T = [], V = [], m = [], d = [], i;
+    for (i = 0; i < n; i++) { T.push(a[2 * i]); V.push(a[2 * i + 1]); }
+    for (i = 0; i < n - 1; i++) d.push((V[i + 1] - V[i]) / (T[i + 1] - T[i]));
+    m[0] = 0; m[n - 1] = 0;
+    for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    return function (t) {
+      if (t <= T[0]) return V[0];
+      if (t >= T[n - 1]) return V[n - 1];
+      var k = 0; while (t > T[k + 1]) k++;
+      var h = T[k + 1] - T[k], s = (t - T[k]) / h, s2 = s * s, s3 = s2 * s;
+      return (2 * s3 - 3 * s2 + 1) * V[k] + (s3 - 2 * s2 + s) * h * m[k] + (3 * s2 - 2 * s3) * V[k + 1] + (s3 - s2) * h * m[k + 1];
+    };
+  }
+  function f(n) { return +n.toFixed(3); }
+  function mix(a, b, p) { return a + (b - a) * p; }
+  function rot(a, x, y) { return 'rotate(' + f(a) + ' ' + x + ' ' + y + ')'; }
+  // 곡선 점을 하나씩 옮겨 모양만 바꿈 → 선 굵기는 그대로
+  function warp(segs, fn) {
+    return segs.map(function (s) {
+      var o = s[0], i, p;
+      for (i = 1; i < s.length; i += 2) { p = fn(s[i], s[i + 1]); o += (i > 1 ? ' ' : '') + f(p[0]) + ' ' + f(p[1]); }
+      return o;
+    }).join('');
+  }
+  function P(name, d, cls) { return '<path data-p="' + name + '"' + (cls ? ' class="' + cls + '"' : '') + ' d="' + d + '"/>'; }
+  // 짧은 선: 시작점(x,y)에서 방향(dx,dy)으로, 거리 a~b 구간만 그림
+  function ray(el, r, a, b) {
+    if (b - a < 0.03) { el.style.opacity = 0; return; }
+    el.style.opacity = 1;
+    el.setAttribute('d', 'M' + f(r[0] + r[2] * a) + ' ' + f(r[1] + r[3] * a) + 'L' + f(r[0] + r[2] * b) + ' ' + f(r[1] + r[3] * b));
+  }
+  var HID = 'M0 0'; // 움직일 때만 보이는 선의 처음 상태 (opacity 0)
+
+  var SEG = /*SEG*/{"b0":[["M",3.828,15.828],["L",8.13,20.13]],"b1":[["M",5.46,11.462],["L",12.461,18.462]],"b2":[["M",6.591,8.465],["C",6.7381,8.1852,7.0087,7.9915,7.321,7.9424],["C",7.6332,7.8934,7.9502,7.9948,8.176,8.216],["L",15.771,15.67],["C",16.0133,15.9082,16.1181,16.2532,16.0491,16.5859],["C",15.9802,16.9187,15.747,17.1936,15.43,17.316],["L",3.296,21.996],["C",2.9288,22.1373,2.5129,22.0502,2.2333,21.7734],["C",1.9537,21.4966,1.8624,21.0816,2,20.713],["L",6.54,8.579],["Z"]],"h0":[["M",11,17],["L",13,19],["C",13.8284,19.8284,15.1716,19.8284,16,19],["C",16.8284,18.1716,16.8284,16.8284,16,16]],"h1":[["M",14,14],["L",16.5,16.5],["C",17.3284,17.3284,18.6716,17.3284,19.5,16.5],["C",20.3284,15.6716,20.3284,14.3284,19.5,13.5],["L",15.62,9.62],["C",14.4487,8.4502,12.5513,8.4502,11.38,9.62],["L",10.5,10.5],["C",9.6716,11.3284,8.3284,11.3284,7.5,10.5],["C",6.6716,9.6716,6.6716,8.3284,7.5,7.5],["L",10.31,4.69],["C",12.1868,2.8182,15.095,2.4598,17.37,3.82],["L",17.84,4.1],["C",18.2658,4.357,18.772,4.4461,19.26,4.35],["L",21,4]],"h2":[["M",21,3],["L",22,14],["L",20,14]],"h3":[["M",3,3],["L",2,14],["L",8.5,20.5],["C",9.3284,21.3284,10.6716,21.3284,11.5,20.5],["C",12.3284,19.6716,12.3284,18.3284,11.5,17.5]],"h4":[["M",3,4],["L",11,4]]}/*END*/;
+  var ICONS = {};
+
+  /* ---------- INTRO: door-open ↔ door-closed ---------- */
+  (function () {
+    var open = track([0, 1, .12, 1, .34, 1.32, .47, 0, .7, 0, .92, .72, 1.1, 1.06, 1.24, 1, 1.67, 1]);
+    var knob = track([0, 0, .62, 0, .74, .8, .9, 0, 1.67, 0]);
+    var rs = track([0, 0, .74, 0, .9, 2.2, 1.34, 2.2, 1.5, 2.2]), re = track([0, 0, 1.28, 0, 1.5, 2.2]);
+    var R = [[2.1, 7.4, -.86, -.5], [1.9, 11, -1, 0], [2.1, 14.6, -.86, .5], [21.9, 7.4, .86, -.5], [22.1, 11, 1, 0], [21.9, 14.6, .86, .5]];
+    function panel(p) {
+      var L = function (c, o) { return f(mix(c, o, p)); };
+      var r2 = f(Math.max(.01, mix(.01, 1, Math.min(p, 1)))), r1 = f(mix(2, 1, Math.min(p, 1)));
+      return 'M19 21V5A2 2 0 0 0 ' + L(17, 17.325) + ' ' + L(3, 3.026) + 'L' + L(7, 11.162) + ' ' + L(3, 2.013) +
+        'A' + r1 + ' ' + r1 + ' 0 0 0 ' + L(5, 10) + ' ' + L(5, 3) + 'V' + 21 +
+        'A' + r2 + ' ' + r2 + ' 0 0 0 ' + L(5.01, 11.124) + ' ' + L(21, 21.992) + 'Z';
+    }
+    ICONS.intro = {
+      label: 'INTRO', dur: 1.55,
+      svg: P('fl', 'M10 21H2') + P('fr', 'M10 3H7a2 2 0 0 0-2 2v16') + P('k', 'M14 12h.01') + P('pn', panel(1)) + P('f2', 'M22 21h-3') +
+        R.map(function (_, i) { return P('r' + i, HID, 'oi-x'); }).join(''),
+      draw: function (e, t) {
+        var p = open(t), x = mix(5, 10, p);
+        e.fl.setAttribute('d', 'M' + f(x) + ' 21H2');
+        e.fr.setAttribute('d', 'M' + f(Math.max(7, x)) + ' 3H7a2 2 0 0 0-2 2v16');
+        e.pn.setAttribute('d', panel(p));
+        e.k.setAttribute('d', 'M' + f(mix(9, 14, p)) + ' ' + f(12 + knob(t)) + 'h.01');
+        R.forEach(function (r, i) { ray(e['r' + i], r, re(t), rs(t)); });
+      }
+    };
+  })();
+
+  /* ---------- NOTICE: megaphone ---------- */
+  (function () {
+    var a = track([0, 0, .07, 0, .21, -5, .35, -8.5, .52, -10, 1.0, -10, 1.16, -7, 1.3, -2.5, 1.46, 0, 2.04, 0, 2.2, -4, 2.32, -3, 2.48, 0, 2.6, 0]);
+    var x = track([0, 0, .07, 0, .52, -1.6, .7, -2.2, 1.95, -2.2, 2.2, -1, 2.5, 0, 2.6, 0]);
+    var R = [[23.1, 5.4, .77, -.64], [23.9, 10, 1, 0], [23.1, 14.6, .77, .64]];
+    function burst(t, t0) { // 점 → 선 → 멀어지며 점으로 사라짐
+      var u = (t - t0) / .44; if (u <= 0 || u >= 1) return [0, 0];
+      var h = 1 - Math.pow(1 - u, 2); return [3.1 * Math.pow(u, 1.7), Math.max(3.1 * Math.pow(u, 1.7) + .02, 3.1 * h)];
+    }
+    ICONS.notice = {
+      label: 'NOTICE', dur: 2.6,
+      svg: '<g data-p="g"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>' +
+        R.map(function (_, i) { return P('r' + i, HID, 'oi-x'); }).join('') + '</g>',
+      draw: function (e, t) {
+        e.g.setAttribute('transform', 'translate(' + f(x(t)) + ' 0) ' + rot(a(t), 10, 12));
+        var b = t < 1.4 ? burst(t, .6) : burst(t, 1.74);
+        R.forEach(function (r, i) { ray(e['r' + i], r, b[0], b[1]); });
+      }
+    };
+  })();
+
+  /* ---------- EVENT: party-popper ---------- */
+  (function () {
+    var ax = track([0, 1, .16, 1, .42, .9, .6, .9, .84, 1.13, .98, 1.12, 1.2, 1.02, 1.34, 1, 1.5, 1]);
+    var wd = track([0, 1, .16, 1, .42, 1.13, .6, 1.13, .84, .9, .98, .91, 1.2, .99, 1.34, 1, 1.5, 1]);
+    var out = track([0, 0, .16, 0, .52, 1.5]), fade = track([0, 1, .24, 1, .5, 0]);
+    var back = track([0, .74, .24, 1.08, .4, 1]), show = track([0, 0, .16, 1]);
+    var N = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+    var D = ['M10 2.015a3 3 0 0 1 .836 3.216', 'M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2', 'M15 2h.01', 'M21 16h.01', 'M22 11.764a3 3 0 0 0-4.246.247', 'M22 7h.01', 'M6 3h.01'];
+    var C = [[10.5, 3.6], [18, 5.5], [15, 2], [21, 16], [20, 11.5], [22, 7], [6, 3]], O = [9.5, 14.5], lag = [.02, .05, .03, .06, .04, .08, 0];
+    ICONS.event = {
+      label: 'EVENT', dur: 1.5,
+      svg: P('b0', 'M3.828 15.828 8.13 20.13') + P('b1', 'm5.46 11.462 7.001 7') +
+        P('b2', 'M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z') +
+        N.map(function (n, i) { return P(n, D[i]); }).join(''),
+      draw: function (e, t) {
+        var A = ax(t), W = wd(t), q = Math.SQRT1_2;
+        var fn = function (x, y) { // 꼭짓점(2.6, 21.4) 기준, 45° 축 방향으로 늘고 줄기
+          var X = x - 2.6, Y = y - 21.4, u = (X - Y) * q, v = (X + Y) * q;
+          u *= A; v *= mix(1, W, Math.min(1, Math.max(0, u / 12)));
+          return [2.6 + (u + v) * q, 21.4 + (v - u) * q];
+        };
+        ['b0', 'b1', 'b2'].forEach(function (k) { e[k].setAttribute('d', warp(SEG[k], fn)); });
+        N.forEach(function (n, i) {
+          var c = C[i], dx = c[0] - O[0], dy = c[1] - O[1], l = Math.hypot(dx, dy), k, o;
+          if (t < .66) { k = out(t - lag[i]) / l; o = fade(t - lag[i]); }
+          else { k = back(t - .74 - lag[i]) - 1; o = show(t - .74 - lag[i]); }
+          e[n].setAttribute('transform', 'translate(' + f(dx * k) + ' ' + f(dy * k) + ')');
+          e[n].style.opacity = f(o);
+        });
+      }
+    };
+  })();
+
+  /* ---------- PACKAGE: gift ---------- */
+  (function () {
+    var body = track([0, 0, .06, 0, .27, -4.5, .4, -4.5, .63, 0, .88, 5, 1.0, 5, 1.26, 1.5, 1.44, 0, 1.66, 0, 1.88, 2, 2.16, 5.5, 2.3, 5, 2.52, 0]);
+    var lid = track([0, 0, .06, 0, .29, -14, .43, -13, .63, 0, .66, 0, .9, 14, 1.03, 13, 1.27, 0, 1.31, 0, 1.55, -14, 1.67, -13, 1.88, 0, 1.94, 0, 2.18, 14, 2.3, 13, 2.52, 0]);
+    var S = [[22.8, 8.4, .85, -.53], [23, 11.4, 1, 0], [1.2, 8.4, -.85, -.53], [1, 11.4, -1, 0]];
+    ICONS['package'] = {
+      label: 'PACKAGE', dur: 2.52,
+      svg: '<g data-p="g">' + P('v', 'M12 11v10') + '<path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M4 11h16"/>' +
+        '<g data-p="l"><path d="M12 7v4"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></g>' +
+        S.map(function (_, i) { return P('s' + i, HID, 'oi-x'); }).join('') + '</g>',
+      draw: function (e, t) {
+        var L = lid(t);
+        e.g.setAttribute('transform', rot(body(t), 12, 21));
+        e.l.setAttribute('transform', L < 0 ? rot(L, 4, 11) : rot(L, 20, 11));
+        S.forEach(function (s, i) {
+          var o = Math.max(0, ((i < 2 ? -L : L) - 6) / 7); ray(e['s' + i], s, 0, Math.min(1, o) * 1.5);
+        });
+      }
+    };
+  })();
+
+  /* ---------- PARTNERS: handshake ---------- */
+  (function () {
+    var y = track([0, 0, .1, 0, .31, -2.2, .47, 0, .62, 1.2, .77, -.4, .88, -1.3, 1.04, 0, 1.12, 0]);
+    var K = ['h0', 'h1', 'h2', 'h3', 'h4'];
+    var D = ['m11 17 2 2a1 1 0 1 0 3-3', 'm14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4', 'm21 3 1 11h-2', 'M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3', 'M3 4h8'];
+    ICONS.partners = {
+      label: 'PARTNERS', dur: 1.12,
+      svg: K.map(function (k, i) { return P(k, D[i]); }).join(''),
+      draw: function (e, t) {
+        var d = y(t);
+        var fn = function (px, py) { // 가운데(맞잡은 손)는 많이, 양쪽 소매는 적게 → 팔꿈치가 고정된 느낌
+          var s = (px - 12) / 10; return [px - s * d * d * .12, py + d * (.35 + .65 * (1 - s * s))];
+        };
+        K.forEach(function (k) { e[k].setAttribute('d', warp(SEG[k], fn)); });
+      }
+    };
+  })();
+
+  /* ---------- APPLICATION: clipboard-list ---------- */
+  (function () {
+    var a = track([0, 0, .1, 0, .21, 5, .3, 8.5, .41, 15.5, .53, 19, .6, 14, .66, 8, .71, .5, .76, -4, .82, -7, .91, -1.5, 1.0, 5, 1.1, 1, 1.2, -3, 1.3, -.6, 1.4, 0, 1.5, 0]);
+    var l1 = track([0, 4, .45, 4, .84, 0, 1.0, 0, 1.2, 4]), l2 = track([0, 4, .17, 4, .46, 0, 1.2, 0, 1.42, 4]);
+    ICONS.application = {
+      label: 'APPLICATION', dur: 1.5,
+      svg: '<g data-p="g"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>' +
+        P('l1', 'M12 11h4') + P('l2', 'M12 16h4') + '<path d="M8 11h.01"/>' + P('d2', 'M8 16h.01') + '</g>',
+      draw: function (e, t) {
+        e.g.setAttribute('transform', rot(a(t), 12, 3));
+        ray(e.l1, [12, 11, 1, 0], 0, l1(t)); ray(e.l2, [12, 16, 1, 0], 0, l2(t));
+        e.d2.style.opacity = t > .5 && t < 1.16 ? 0 : 1;
+      }
+    };
+  })();
+
+  /* ---------- PORTFOLIO: images ---------- */
+  (function () {
+    var fr = track([0, 0, .2, 0, .35, 2, .5, 6, .63, 8, .76, 2, .86, -5, .97, -8, 1.08, -3, 1.18, 1.5, 1.25, 7, 1.32, 8, 1.4, 4, 1.47, 0, 1.57, -4, 1.65, -6, 1.75, -2.5, 1.85, 0]);
+    var bk = track([0, 0, .2, -1, .4, -3.5, .5, -5, .63, -8, .76, -1, .86, 8, .97, 12, 1.08, 6, 1.18, 0, 1.25, -7, 1.32, -8, 1.4, -4, 1.47, 1, 1.57, 2.5, 1.65, 3.5, 1.75, 1.5, 1.85, 0]);
+    ICONS.portfolio = {
+      label: 'PORTFOLIO', dur: 1.85,
+      svg: '<g data-p="b"><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/></g>' +
+        '<g data-p="f"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></g>',
+      draw: function (e, t) {
+        e.f.setAttribute('transform', rot(fr(t), 15, 9));
+        e.b.setAttribute('transform', rot(bk(t), 9, 15));
+      }
+    };
+  })();
+
+  /* ---------- 붙이기 · 재생 ---------- */
+  var CSS = '.orb-icon{display:inline-block;width:1em;height:1em;line-height:0;vertical-align:middle}' +
+    '.orb-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.orb-icon .oi-x{stroke:var(--orb-accent,currentColor);opacity:0}';
+  function canMove() { return matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches; }
+
+  function make(el) {
+    if (el.__orb) return el.__orb;
+    var I = ICONS[el.getAttribute('data-orb-icon')]; if (!I) return null;
+    var html = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + I.svg + '</svg>', parts, raf = 0, start;
+    function reset() { // 끝나면 항상 Lucide 원본 그대로
+      el.innerHTML = html; parts = {};
+      el.querySelectorAll('[data-p]').forEach(function (n) { parts[n.getAttribute('data-p')] = n; });
+    }
+    el.classList.add('orb-icon'); reset();
+    var api = {
+      dur: I.dur,
+      seek: function (t) { I.draw(parts, t); },
+      stop: function () { cancelAnimationFrame(raf); raf = 0; reset(); },
+      play: function (speed) {
+        if (raf) return; // 재생 중이면 끊지 않고 끝까지
+        start = 0;
+        (function loop(now) {
+          if (now) { if (!start) start = now; var t = (now - start) / 1000 * (speed || OrbIcons.speed); if (t >= I.dur) { raf = 0; reset(); return; } I.draw(parts, t); }
+          raf = requestAnimationFrame(loop);
+        })(0);
+      }
+    };
+    el.__orb = api;
+    (el.closest('[data-orb-hover]') || el).addEventListener('mouseenter', function () { if (canMove()) api.play(); });
+    return api;
+  }
+  var OrbIcons = {
+    speed: 1, icons: ICONS, make: make,
+    mount: function (scope) {
+      if (!document.getElementById('orb-icon-css')) { var s = document.createElement('style'); s.id = 'orb-icon-css'; s.textContent = CSS; document.head.appendChild(s); }
+      (scope || document).querySelectorAll('[data-orb-icon]').forEach(make);
+    }
+  };
+  root.OrbIcons = OrbIcons;
+})(window);
