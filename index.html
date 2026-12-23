@@ -685,8 +685,8 @@ window.__orbitaApp=function(){
     if(rowOn(1)){L.push(rowNo(1)+'. '+TT(1,'활동명 및 방송 주소'));if(vis($('af-name')))L.push('- '+SUBL('af-name','활동명')+': '+(val('af-name')||dash));if(vis($('af-url')))L.push('- '+SUBL('af-url','방송 주소')+': '+(val('af-url')||dash));L.push('');}
     var s2=L.length;L.push(rowNo(2)+'. '+TT(2,'신청 품목'));
     if(!order.length&&!etcVal()) L.push(dash);
-    order.forEach(function(id){var it=byId[id],v=picked[id],p=priceOf(it),sec=null;
-      L.push('■ '+fullName(it));
+    order.forEach(function(id,oi){var it=byId[id],v=picked[id],p=priceOf(it),sec=null;
+      if(oi)L.push('');L.push('■ '+fullName(it));
       it.f.forEach(function(f){
         if(f.type==='sec'){sec=f.label;return;}
         if(f.page&&it.parent) return;
@@ -700,7 +700,7 @@ window.__orbitaApp=function(){
         x=nm(x);
         L.push('- '+fname(f).replace(/^\d+\.\s*/,'')+': '+String(x).replace(/\n/g,'\n  '));
       });});
-    if(etcVal()) L.push('■ 기타 디자인 문의','- 문의 내용: '+etcVal().replace(/\n/g,'\n  '));
+    if(etcVal()){if(order.length)L.push('');L.push('■ 기타 디자인 문의','- 문의 내용: '+etcVal().replace(/\n/g,'\n  '));}
     L.push('');if(!rowOn(2))L.splice(s2);
     if(rowOn(3))L.push(rowNo(3)+'. '+TT(3,'원하는 디자인 요소'),val('af-concept')||dash,'');
     if(rowOn(4))L.push(rowNo(4)+'. '+TT(4,'요청사항'),val('af-note')||dash,'');
