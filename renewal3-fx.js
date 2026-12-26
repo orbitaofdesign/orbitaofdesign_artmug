@@ -35,7 +35,7 @@
      LEN: 다 덮일 때까지, HOLD: 덮인 뒤 화면이 멈춰 있는 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐
      입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
   var introY=null;
-  (function(){var LEN=600,HOLD=500,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
+  (function(){var LEN=600,HOLD=200,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
     var ST=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
     ST.id='orbita-spread';ST.appendChild(C);
     function set(e,o){for(var k in o)e.style.setProperty(k,o[k],'important');}
@@ -66,19 +66,34 @@
       '<button type="submit" class="i i4"><span>접속하기</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button></form>';
     var B=S.querySelector('.b'),I=S.querySelector('input'),M=S.querySelector('.m');
     function msg(t){if(t)M.textContent=t;M.classList.toggle('on',!!t);}
-    function enter(v){msg('');I.blur();if(v)try{f.contentWindow.postMessage({type:'orbitaName',name:v},'*');}catch(e){}
+    function enter(v){msg('');I.blur();unlock();if(v)try{f.contentWindow.postMessage({type:'orbitaName',name:v},'*');}catch(e){}
       window.scrollTo({top:Math.round(window.scrollY+f.getBoundingClientRect().top),behavior:calm?'auto':'smooth'});}
     B.addEventListener('submit',function(e){e.preventDefault();var v=I.value.trim();if(!v){msg('활동명을 입력하거나 건너뛰기를 눌러 주세요.');I.focus({preventScroll:true});return;}enter(v);});
     S.querySelector('.i3').addEventListener('click',function(){enter('');});
     I.addEventListener('input',function(){msg('');});
     ['keydown','keyup','keypress'].forEach(function(k){B.addEventListener(k,function(e){e.stopPropagation();});});
-    function show(v){if(v===shown)return;shown=v;B.classList.toggle('on',v);if(!v)msg('');}
+    /* 접속하기·건너뛰기(또는 MENU·페이지 버튼)를 누르기 전까지는 페이지가 인트로에서 끝나게 함.
+       스크롤을 되돌리는 방식이 아니라 아래쪽을 잠시 잘라 두는 것이라 떨림이 없음. 새로고침하면 다시 잠김 */
+    var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
+    var locked=true,shownAt=0,mt=0,tY=0;
+    function lock(){if(!locked)return;var h=Math.round(ST.getBoundingClientRect().top-top.getBoundingClientRect().top)+(flat?0:LEN)+H;
+      if(top.__h!==h||top.style.overflow!=='clip'){top.__h=h;set(top,{height:h+'px','min-height':'0',overflow:'clip'});}}
+    function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow'].forEach(function(k){top.style.removeProperty(k);});}
+    var lt=setInterval(lock,500);
+    document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button,[onclick]');if(t&&!ST.contains(t))unlock();},true);
+    /* 다 나온 뒤에도 더 내리려 하면 안내 */
+    function nudge(){if(!locked||!shown||Date.now()-shownAt<2800||window.scrollY<introY()-4||M.classList.contains('on'))return;msg('활동명을 입력하거나 건너뛰기를 눌러 주세요.');clearTimeout(mt);mt=setTimeout(function(){msg('');},3500);}
+    window.addEventListener('wheel',function(e){if(e.deltaY>0)nudge();},{passive:true});
+    window.addEventListener('touchstart',function(e){tY=e.touches[0].clientY;},{passive:true});
+    window.addEventListener('touchmove',function(e){if(tY-e.touches[0].clientY>30)nudge();},{passive:true});
+    window.addEventListener('keydown',function(e){if(/^(ArrowDown|PageDown|End| )$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))nudge();});
+    function show(v){if(v===shown)return;shown=v;shownAt=Date.now();B.classList.toggle('on',v);if(!v)msg('');}
     function R(){return Math.ceil(Math.hypot(W,H)/2)+2;}
     function draw(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
     function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat)H=Math.max(520,Math.round(H*.86));
       set(ST,{'margin':'0',width:W+'px',height:(flat?H:H+LEN+HOLD)+'px'});set(C,{height:H+'px'});
       var k=Math.min(1,(W-48)/450,(H-60)/449);B.style.left=Math.round((W-450)/2)+'px';B.style.top=Math.round((H-449)/2)+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';
-      var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});if(!flat)go();}
+      var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});lock();if(!flat)go();}
     function goal(){return Math.max(0,Math.min(1,-ST.getBoundingClientRect().top/LEN));}
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
     function step(n){raf=0;var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.002?g:cur+d*(1-Math.exp(-dt/75));draw(cur);if(cur!==g)raf=requestAnimationFrame(step);else last=0;}
@@ -88,7 +103,7 @@
     if(!flat)window.addEventListener('scroll',go,{passive:true});
     else if(!calm)new IntersectionObserver(function(es,o){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;requestAnimationFrame(function t(n){t0=t0||n;var p=Math.min(1,(n-t0)/900);draw(p);if(p<1)requestAnimationFrame(t);});},{threshold:.45}).observe(ST);
   })();
-  for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bo.overflowX!=='visible'||bo.overflowY!=='visible')bp.style.setProperty('overflow','visible','important');}
+  for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bp.style.overflow!=='clip'&&(bo.overflowX!=='visible'||bo.overflowY!=='visible'))bp.style.setProperty('overflow','visible','important');}
   /* 위쪽 경계가 소수점 위치라 1px 어긋나 보이는 것 방지 */
   (function(){function snap(){f.style.setProperty('margin-top','0px','important');var y=f.getBoundingClientRect().top+window.scrollY;f.style.setProperty('margin-top',(Math.ceil(y-.01)-y)+'px','important');}
     snap();window.addEventListener('load',snap);window.addEventListener('resize',snap);setTimeout(snap,1500);setTimeout(snap,4000);})();
