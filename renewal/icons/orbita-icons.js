@@ -1,4 +1,4 @@
-/* ORBITA 아이콘 7종 + 움직임
+/* ORBITA 아이콘 10종 + 움직임
    모양: Lucide (ISC License, lucide.dev) / 움직임: 직접 작성
    사용: <span data-orb-icon="package"></span>  → OrbIcons.mount()
    재생: 마우스를 올릴 때 한 번 (가까운 [data-orb-hover]가 있으면 그 영역 기준).
@@ -197,6 +197,79 @@
         var F = 'translate(' + f(-1.8 * k) + ' ' + f(1.8 * k) + ') ' + rot(-3 * k, 12, 12);
         e.f.setAttribute('transform', F); e.m.setAttribute('transform', F);
         e.b.setAttribute('transform', 'translate(' + f(3.2 * q) + ' ' + f(-3 * q) + ') ' + rot(7 * q, 12, 12));
+      }
+    };
+  })();
+
+  /* ---------- CART: shopping-cart ---------- */
+  (function () {
+    // 바퀴는 거의 제자리, 몸통이 달리듯 앞뒤로 흔들리고 속도선이 왼쪽에서 오른쪽으로 지나감
+    var x = track([0, 0, .14, .8, .3, .5, .46, -.5, .66, -.35, .84, .7, 1.02, .3, 1.2, -.45, 1.38, .25, 1.55, 0]);
+    var y = track([0, 0, .14, -.1, .3, .15, .46, .35, .66, 0, .84, .1, 1.02, .35, 1.2, 0, 1.38, .15, 1.55, 0]);
+    var w = track([0, 0, .3, .25, .56, -.35, .86, .3, 1.2, -.25, 1.55, 0]);
+    var S = [[.16, 8.2, 19.3], [.42, 11, 18.8], [.7, 8.2, 19.3]]; // [시작, 높이, 바구니 오른쪽 벽 앞]
+    function ease(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+    ICONS.cart = {
+      label: 'CART', dur: 1.55,
+      svg: S.map(function (_, i) { return P('s' + i, HID, 'oi-x'); }).join('') +
+        '<g data-p="g"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/></g>' +
+        '<g data-p="w"><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></g>',
+      draw: function (e, t) {
+        e.g.setAttribute('transform', 'translate(' + f(x(t)) + ' ' + f(y(t)) + ')');
+        e.w.setAttribute('transform', 'translate(' + f(w(t)) + ' 0)');
+        S.forEach(function (s, i) { // 앞끝이 먼저 달려 나가고 꼬리가 따라가며 사라짐
+          var u = t - s[0], L = s[2] + 1.5; ray(e['s' + i], [-1.5, s[1], 1, 0], u <= 0 ? 0 : L * ease((u - .16) / .5), u <= 0 ? 0 : L * ease(u / .46));
+        });
+      }
+    };
+  })();
+
+  /* ---------- INQUIRY: headset ---------- */
+  (function () {
+    // 오른쪽으로 크게 기울었다가 반대로, 점점 작게 흔들리며 멈춤. 귀덮개와 마이크는 한 박자 늦게 따라옴
+    var K = [0, 0, .1, 0, .28, 14, .5, 27, .62, 25, .84, 2, 1.06, -21, 1.18, -20, 1.38, -2, 1.56, 7, 1.68, 6, 1.86, -3.5, 2.02, -1.5, 2.2, 0];
+    var a = track(K), x = track([0, 0, .1, 0, .5, -.9, .84, 0, 1.06, .5, 1.38, 0, 2.2, 0]), y = track([0, 0, .1, 0, .5, -.8, .84, .1, 1.06, .5, 1.38, 0, 2.2, 0]);
+    function lag(t, d, k) { return (a(Math.max(0, t - d)) - a(t)) * k * Math.min(1, Math.max(0, (2.2 - t) / .2)); }
+    ICONS.inquiry = {
+      label: 'INQUIRY', dur: 2.2,
+      svg: '<g data-p="g"><path d="M3 11a9 9 0 1 1 18 0"/>' + P('l', 'M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z') +
+        '<g data-p="r"><path d="M21 11v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"/>' + P('m', 'M21 16v2a4 4 0 0 1-4 4h-5') + '</g></g>',
+      draw: function (e, t) {
+        e.g.setAttribute('transform', 'translate(' + f(x(t)) + ' ' + f(y(t)) + ') ' + rot(a(t), 12, 11));
+        var c = lag(t, .06, .8); // 띠 끝에 매달린 듯
+        e.l.setAttribute('transform', rot(c, 3, 11)); e.r.setAttribute('transform', rot(c, 21, 11));
+        e.m.setAttribute('transform', rot(lag(t, .08, .5), 21, 16));
+      }
+    };
+  })();
+
+  /* ---------- REVIEW: message-square-quote ---------- */
+  (function () {
+    // 말풍선이 톡 튀어 오르고, 따옴표가 하나씩 내려와 찍힘
+    var a = track([0, 0, .06, 0, .2, 4, .42, -7, .6, 3, .76, -1.5, .92, 0, 1.7, 0]);
+    var y = track([0, 0, .06, 0, .2, .5, .4, -1.6, .6, .3, .74, 0, 1.7, 0]);
+    var hide = track([0, 1, .06, 1, .24, 0]), up = track([0, 0, .06, 0, .24, -2.2]);
+    var drop = track([0, -4.2, .2, .7, .32, -.3, .42, 0]), show = track([0, 0, .1, 1]);
+    var hit = track([0, 0, .16, 0, .24, .35, .4, 0]);
+    var T0 = [.62, .84], N = ['q0', 'q1'];
+    var R = [[22.6, .9, .7, -.71], [19.2, -.2, .26, -.97], [23.9, 4.4, .97, -.26]];
+    ICONS.review = {
+      label: 'REVIEW', dur: 1.7,
+      svg: '<g data-p="g">' + P('b', 'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z') +
+        P('q0', 'M8 14a2 2 0 0 0 2-2V8H8') + P('q1', 'M14 14a2 2 0 0 0 2-2V8h-2') +
+        R.map(function (_, i) { return P('r' + i, HID, 'oi-x'); }).join('') + '</g>',
+      draw: function (e, t) {
+        var h = hit(t - T0[0]) + hit(t - T0[1]);
+        e.g.setAttribute('transform', 'translate(0 ' + f(y(t) + h) + ') ' + rot(a(t), 4, 20));
+        N.forEach(function (n, i) {
+          var u = t - T0[i], first = t < .4;
+          e[n].setAttribute('transform', 'translate(0 ' + f(first ? up(t) : drop(u) - h * .5) + ')');
+          e[n].style.opacity = f(first ? hide(t) : u < 0 ? 0 : show(u));
+        });
+        var u = (t - 1.02) / .5; R.forEach(function (r, i) {
+          if (u <= 0 || u >= 1) return ray(e['r' + i], r, 0, 0);
+          ray(e['r' + i], r, 2.6 * Math.pow(u, 1.8), Math.max(2.6 * Math.pow(u, 1.8) + .02, 2.6 * (1 - Math.pow(1 - u, 2))));
+        });
       }
     };
   })();
