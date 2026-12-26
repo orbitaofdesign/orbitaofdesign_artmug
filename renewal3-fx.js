@@ -86,8 +86,8 @@
        스크롤을 되돌리는 방식이 아니라 아래쪽을 잠시 잘라 두는 것이라 떨림이 없음. 새로고침하면 다시 잠김 */
     var locked=true,shownAt=0,mt=0,tY=0;
     function lock(){if(!locked)return;var h=Math.round(ST.getBoundingClientRect().top-top.getBoundingClientRect().top)+(flat?0:LEN)+H;
-      if(top.__h!==h||top.style.overflow!=='clip'){top.__h=h;set(top,{height:h+'px','min-height':'0',overflow:'clip'});}}
-    function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow'].forEach(function(k){top.style.removeProperty(k);});}
+      if(top.__h!==h||top.style.overflow!=='clip'){top.__h=h;set(top,{height:h+'px','min-height':'0',overflow:'clip',display:'flow-root'});}}
+    function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow','display'].forEach(function(k){top.style.removeProperty(k);});}
     var lt=setInterval(lock,500);
     document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button,[onclick]');if(t&&!OV.contains(t))unlock();},true);
     /* 다 나온 뒤에도 더 내리려 하면 안내 */
