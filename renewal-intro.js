@@ -12,6 +12,7 @@
     '.oi3-st img,.oi3-st canvas,.oi3-tx{position:absolute;left:0;top:0;max-width:none !important;border:0;pointer-events:none;user-select:none}' +
     '.oi3-st img{display:block;height:auto;will-change:transform}' +
     '.oi3-gl{position:absolute;inset:0;will-change:opacity;background:radial-gradient(60% 55% at 50% 78%,rgba(255,208,64,.24),rgba(255,208,64,.07) 50%,transparent 76%)}' +
+    '.oi3-wh{position:absolute;left:0;right:0;bottom:0;height:4%;background:linear-gradient(rgba(255,255,255,0),#fff 92%);opacity:0;will-change:opacity;pointer-events:none}' +
     '.oi3-tw{animation:oi3tw 4.2s ease-in-out infinite}@keyframes oi3tw{50%{opacity:.35}}' +
     ".oi3-tx{width:100%;font-family:'DNFBitBitv2',sans-serif;font-weight:400;color:#faf9f6;white-space:nowrap}" +
     // 글자: 픽셀 단위로 왼쪽→오른쪽 켜짐, 이후 7초마다 RGB 글리치 (시안 3 우주 픽스와 같은 효과)
@@ -49,17 +50,17 @@
     if (host.__oi3) return host.__oi3;
     if (!document.getElementById('oi3-css')) { var s = document.createElement('style'); s.id = 'oi3-css'; s.textContent = CSS; document.head.appendChild(s); }
     host.classList.add('oi3');
-    function img(n, alt) { return '<img data-n="' + n + '" src="' + BASE + n + (n === 'logo' ? '.png' : '.webp') + '" alt="' + (alt || '') + '" draggable="false">'; }
+    function img(n, alt) { return '<img data-n="' + n + '" src="' + BASE + n + (n === 'logo' ? '.png' : '.webp') + (/^cloud/.test(n) ? '?v=2' : '') + '" alt="' + (alt || '') + '" draggable="false">'; }
     host.innerHTML = '<div class="oi3-st"><canvas></canvas><canvas class="oi3-tw"></canvas><div class="oi3-gl"></div>' +
       SKY.map(function (k) { return img(k[0]); }).join('') + img('moon') +
       img('puff').repeat(7) + img('smoke') + img('rocket') +
-      img('cloud-back') + img('cloud-front') + '<div class="oi3-lg" style="position:absolute;inset:0">' + img('logo', '오르비타 로고') + '</div><div class="oi3-tx"><span data-t="당신의 상상을 현실로!">당신의 상상을 현실로!</span><span data-t="오르비타 디자인 커미션">오르비타 디자인 커미션</span></div>' +
+      img('cloud-back') + img('cloud-front') + '<div class="oi3-wh"></div>' + '<div class="oi3-lg" style="position:absolute;inset:0">' + img('logo', '오르비타 로고') + '</div><div class="oi3-tx"><span data-t="당신의 상상을 현실로!">당신의 상상을 현실로!</span><span data-t="오르비타 디자인 커미션">오르비타 디자인 커미션</span></div>' +
       '<div class="oi3-go"><i></i>신청 가능</div>' +
       '<svg class="oi3-hint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>';
     var st = host.firstChild, q = function (n) { return [].slice.call(st.querySelectorAll('[data-n="' + n + '"]')); };
     var im = [].slice.call(st.querySelectorAll('img')), sky = im.slice(0, SKY.length), moon = q('moon')[0], puff = q('puff'), smoke = q('smoke')[0], rocket = q('rocket')[0], logo = q('logo')[0], c1 = q('cloud-back')[0], c2 = q('cloud-front')[0];
-    var tx = st.querySelector('.oi3-tx'), go = st.querySelector('.oi3-go'), hint = st.querySelector('.oi3-hint'), gl = st.querySelector('.oi3-gl'), cv = st.querySelectorAll('canvas');
-    var W = 0, H = 0, L = {}, cur = -1, still = null, seen = false;
+    var tx = st.querySelector('.oi3-tx'), go = st.querySelector('.oi3-go'), hint = st.querySelector('.oi3-hint'), gl = st.querySelector('.oi3-gl'), wh = st.querySelector('.oi3-wh'), cv = st.querySelectorAll('canvas');
+    var W = 0, H = 0, L = {}, cur = -1, cx2 = 0, still = null, seen = false;
 
     function put(e, x, y, w, h, r, k, o) { // 가운데 기준
       e.style.transform = 'translate3d(' + R(x - w / 2) + 'px,' + R(y - h / 2) + 'px,0) rotate(' + R(r || 0) + 'deg) scale(' + R(k == null ? 1 : k) + ')';
@@ -96,7 +97,8 @@
       stars(); draw(sm ? 1 : Math.max(0, cur), 0);
     }
     var smokeR = 0.5;
-    function draw(p, now) {
+    function draw(p, now, ex) {
+      ex = ex || 0;
       var cx = W / 2, t = now / 1000, m = ez(seg(p, 0, .36)), e = 1 - Math.pow(1 - seg(p, .14, .57), 2.2), b = still ? 0 : 1;
       gl.style.opacity = R(.35 + .65 * m);
       var my = mix(H * .86, L.T, m); // 달 윗면
@@ -106,9 +108,11 @@
       if (still) st.classList.add('oi3-off');
       else { st.classList.remove('oi3-off'); if (p >= .6) st.classList.add('oi3-on'); else if (p < .5) st.classList.remove('oi3-on'); }
       // 구름: 끝부분에서 아래로부터 차올라 흰 본문과 이어짐 (이미지 아래쪽은 완전한 흰색)
-      var c = still ? 1 : ez(seg(p, .7, 1)), h1 = L.cw * 480 / 2600, h2 = L.cw * 440 / 2600;
-      put(c1, cx - W * .008 * (1 - c), H + h1 * .52 - c * h1 * .84, L.cw, h1);
-      put(c2, cx + W * .008 * (1 - c), H + h2 * .55 - c * h2 * .72, L.cw, h2);
+      // 고정된 동안에는 .8부터 조금만, 나머지는 인트로가 위로 빠져나가는 동안(ex) 천천히
+      var c = still ? 1 : seg(p, .8, 1) * .55 + ex * .45, h1 = L.cw * 340 / 2600, h2 = L.cw * 310 / 2600;
+      put(c1, cx, H + h1 * .52 - c * h1 * .84, L.cw, h1);
+      put(c2, cx, H + h2 * .55 - c * h2 * .74, L.cw, h2);
+      wh.style.opacity = R(still ? 1 : seg(p, .95, 1));
       hint.style.opacity = R(1 - seg(p, 0, .06));
       // 우주선: 오른쪽 위에서 비스듬히 내려와 똑바로 서며 착륙
       var gy = L.T + H * .018, k = 1 - e, x = cx + Math.min(W * .4, H * .7) * Math.pow(k, .8), y = gy - L.rh / 2 - H * .95 * k + (my - L.T), rr = 27 * Math.pow(k, .9);
@@ -127,7 +131,8 @@
     function tick(now) {
       if (seen && !still) {
         var r = host.getBoundingClientRect(), g = C(-r.top / Math.max(1, r.height - H), 0, 1);
-        cur = cur < 0 || Math.abs(g - cur) > .6 ? g : cur + (g - cur) * .16; draw(cur, now);
+        var g2 = C((-r.top - r.height + H) / (H * .45), 0, 1); cx2 += (g2 - cx2) * .16;
+        cur = cur < 0 || Math.abs(g - cur) > .6 ? g : cur + (g - cur) * .16; draw(cur, now, cx2);
       }
       if (seen) requestAnimationFrame(tick);
     }
