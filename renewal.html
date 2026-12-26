@@ -13,11 +13,12 @@
   <div id="sec-top" class="orb-sec orb-topnote" style="box-sizing:border-box;padding:12px 20px;background:#fffbea;border-bottom:1px solid #ffe79a;font-size:13px;color:#555;line-height:20px;text-align:center;word-break:keep-all;">※ PC 환경 기준으로 제작되어 모바일 버전에서는 보기 불편할 수 있습니다. 가급적 PC 버전으로 확인해 주시는 걸 추천합니다.</div>
 
   <!-- 인트로 -->
+  <style>html.orb-pin #sec-top{margin:24px 40px 0;border:1px solid #ffe79a !important;border-radius:12px}@media(max-width:480px){html.orb-pin #sec-top{margin:16px 16px 0}}</style>
   <div id="orb-intro" data-noedit></div>
   <script src="renewal-intro.js"></script>
   <script>/* 인트로: 이 페이지를 바로 열면 여기에 그림. 아트머그 안에서는 renewal-fx.js가 바깥에 전체 폭으로 그리고 여기 것은 숨김(3초 안에 신호가 없으면 멈춘 장면으로 대신) */
   (function(){var h=document.getElementById('orb-intro');if(window.parent===window){OrbIntro(h,{full:true});return;}
-  var on=false;window.addEventListener('message',function(e){if(e.source===window.parent&&e.data&&e.data.type==='orbitaParentIntro'){on=true;h.style.display='none';}});
+  var on=false;window.addEventListener('message',function(e){if(e.source===window.parent&&e.data&&e.data.type==='orbitaParentIntro'){if(!on){on=true;h.style.display='none';document.documentElement.classList.add('orb-pin');}}});
   setTimeout(function(){if(!on)OrbIntro(h,{still:true});},3000);})();</script>
 
   <div style="padding:84px 40px 60px;">

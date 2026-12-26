@@ -11,12 +11,12 @@
     '.oi3-st{position:sticky;top:0;width:100%;overflow:hidden;background:#050507}' +
     '.oi3-st img,.oi3-st canvas,.oi3-tx,.oi3-ring{position:absolute;left:0;top:0;max-width:none !important;border:0;pointer-events:none;user-select:none}' +
     '.oi3-st img{display:block;height:auto;will-change:transform}' +
-    '.oi3-gl{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 78%,rgba(255,208,64,.24),rgba(255,208,64,.07) 50%,transparent 76%)}' +
+    '.oi3-gl{position:absolute;inset:0;will-change:opacity;background:radial-gradient(60% 55% at 50% 78%,rgba(255,208,64,.24),rgba(255,208,64,.07) 50%,transparent 76%)}' +
     '.oi3-tw{animation:oi3tw 4.2s ease-in-out infinite}@keyframes oi3tw{50%{opacity:.35}}' +
-    ".oi3-tx{width:100%;font-family:'OrbDung','DungGeunMo',monospace;color:#faf9f6;word-spacing:-.2em;white-space:nowrap}" +
+    ".oi3-tx{width:100%;font-family:'OrbDung','DungGeunMo',monospace;color:#faf9f6;word-spacing:-.2em;white-space:nowrap;will-change:transform,opacity}" +
     '.oi3-tx b{display:block;font-weight:400;color:#ffd040}' +
     '.oi3-ring{border-radius:50%;border:2px solid rgba(255,208,64,.18);border-top-color:#ffd040;animation:oi3sp 1.6s linear infinite}@keyframes oi3sp{to{rotate:360deg}}' +
-    ".oi3-go{position:absolute;left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 22px;border-radius:20px;background:#000;color:#ffd040;font:400 16px/1 'OrbDung','DungGeunMo',monospace;letter-spacing:2px;word-spacing:-.3em;white-space:nowrap}" +
+    ".oi3-go{position:absolute;left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:12px;height:40px !important;width:auto !important;padding:0 22px !important;will-change:transform,opacity;border-radius:20px;background:#000;color:#ffd040;font:400 16px/1 'OrbDung','DungGeunMo',monospace;letter-spacing:2px;word-spacing:-.3em;white-space:nowrap}" +
     '.oi3-go i{width:7px;height:7px;border-radius:50%;background:#ffd040;animation:oi3tw 1.8s ease-in-out infinite}' +
     '.oi3-hint{position:absolute;left:50%;translate:-50% 0;bottom:32px;width:32px;height:32px;color:#ffd040;animation:oi3dn 1.8s ease-in-out infinite}@keyframes oi3dn{50%{transform:translateY(8px)}}' +
     '@media (prefers-reduced-motion:reduce){.oi3 *{animation:none !important}}';
@@ -55,7 +55,8 @@
 
     function put(e, x, y, w, h, r, k, o) { // 가운데 기준
       e.style.transform = 'translate3d(' + R(x - w / 2) + 'px,' + R(y - h / 2) + 'px,0) rotate(' + R(r || 0) + 'deg) scale(' + R(k == null ? 1 : k) + ')';
-      e.style.opacity = o == null ? 1 : R(o);
+      var v = o == null || o > .003; if (e.__v !== v) { e.__v = v; e.style.visibility = v ? '' : 'hidden'; }
+      if (o != null || e.__o) { e.__o = 1; e.style.opacity = o == null ? 1 : R(o); }
     }
     function stars() {
       var d = Math.min(2, devicePixelRatio || 1), sd = 11, rnd = function () { return (sd = sd * 16807 % 2147483647) / 2147483647; };
@@ -83,6 +84,7 @@
       puff.forEach(function (e) { e.style.width = L.rw * .16 + 'px'; });
       tx.style.fontSize = L.fs + 'px'; tx.style.lineHeight = '1.35'; tx.querySelector('b').style.fontSize = L.fs * 1.25 + 'px';
       go.style.top = Math.round(L.T + H * .115) + 'px';
+      var rs = Math.round(L.lg * 1.9 * 1.42); ring.style.width = ring.style.height = rs + 'px'; ring.style.left = Math.round(W / 2 - rs / 2) + 'px'; ring.style.top = Math.round(H * .47 - rs / 2) + 'px';
       stars(); draw(sm ? 1 : Math.max(0, cur), 0);
     }
     var smokeR = 0.5;
@@ -94,7 +96,7 @@
       // 로고: 가운데 → 위
       var g = ez(seg(p, .03, .3)), ly = mix(H * .47, H * .05 + L.lh / 2, g), lk = mix(1.9, 1, g);
       put(logo, cx, ly, L.lg, L.lh, 0, lk);
-      var rs = Math.round(L.lg * 1.9 * 1.42); ring.style.width = ring.style.height = rs + 'px'; ring.style.left = Math.round(cx - rs / 2) + 'px'; ring.style.top = Math.round(H * .47 - rs / 2) + 'px'; ring.style.opacity = R(1 - seg(p, 0, .07)); ring.style.visibility = p > .08 ? 'hidden' : '';
+      ring.style.opacity = R(1 - seg(p, 0, .07)); ring.style.visibility = p > .08 ? 'hidden' : '';
       hint.style.opacity = R(1 - seg(p, 0, .06));
       var to = seg(p, .63, .76); tx.style.opacity = R(to); tx.style.transform = 'translateY(' + Math.round(H * .05 + L.lh + H * .018 + (1 - to) * 16) + 'px)';
       // 우주선: 오른쪽 위에서 비스듬히 내려와 똑바로 서며 착륙
