@@ -26,6 +26,9 @@
   /* 시안 3: 본문(iframe) 뒤로 화면 좌우 끝까지 어두운 바탕 띠. 크기에는 영향 없음 */
   f.style.setProperty('box-shadow','0 0 0 100vmax #514D45','important');f.style.setProperty('clip-path','inset(0 -100vmax)','important');
   for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bo.overflowX!=='visible'||bo.overflowY!=='visible')bp.style.setProperty('overflow','visible','important');}
+  /* 위쪽 경계가 소수점 위치라 1px 어긋나 보이는 것 방지 */
+  (function(){function snap(){f.style.setProperty('margin-top','0px','important');var y=f.getBoundingClientRect().top+window.scrollY;f.style.setProperty('margin-top',(Math.ceil(y-.01)-y)+'px','important');}
+    snap();window.addEventListener('load',snap);window.addEventListener('resize',snap);setTimeout(snap,1500);setTimeout(snap,4000);})();
   /* 아트머그 '내용 더 보기'(3000px에서 접힘)를 자동으로 펼쳐서 오르비타 페이지가 끝까지 보이게 */
   (function(){var box=f.closest&&f.closest('.showstep1');if(!box)return;box.classList.remove('showstep1');box.style.maxHeight='none';
     var dv=box.parentElement,b=dv&&dv.querySelector('.btn_open');if(b)b.style.setProperty('display','none','important');})();
