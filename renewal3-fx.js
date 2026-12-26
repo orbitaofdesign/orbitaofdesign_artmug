@@ -36,7 +36,7 @@
      입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
   var introY=null;
   (function(){var LEN=600,HOLD=500,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
-    var ST=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,shown=false;
+    var ST=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
     ST.id='orbita-spread';ST.appendChild(C);
     function set(e,o){for(var k in o)e.style.setProperty(k,o[k],'important');}
     set(ST,{position:'relative',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'0'});
@@ -46,7 +46,7 @@
     /* 아트머그 스타일이 섞이지 않게 따로 떼어 그림. 좌표는 PSD(1920×1080)의 가운데 450×449 영역 기준 */
     var S=C.attachShadow({mode:'open'});
     S.innerHTML='<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0;cursor:inherit}'+
-      '.b{position:absolute;left:calc(50% - 225px);top:50%;width:450px;height:449px;margin-top:-224px;transform-origin:50% 50%;color:#F8F6F0;font-family:"ZEN SERIF Orbita","Gowun Batang","Noto Serif KR",serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}'+
+      '.b{position:absolute;width:450px;height:449px;transform-origin:50% 50%;color:#F8F6F0;font-family:"ZEN SERIF Orbita","Gowun Batang","Noto Serif KR",serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}'+
       '.i{position:absolute;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .2s,transform .2s,visibility 0s .2s}'+
       '.on .i{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}'+
       '.on .i1{transition-delay:.1s}.on .i2{transition-delay:.75s}.on .i3{transition-delay:1.25s}.on .i4{transition-delay:1.6s}'+
@@ -77,11 +77,11 @@
     function draw(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
     function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat)H=Math.max(520,Math.round(H*.86));
       set(ST,{'margin':'0',width:W+'px',height:(flat?H:H+LEN+HOLD)+'px'});set(C,{height:H+'px'});
-      var k=Math.min(1,(W-48)/450,(H-60)/449);B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';
+      var k=Math.min(1,(W-48)/450,(H-60)/449);B.style.left=Math.round((W-450)/2)+'px';B.style.top=Math.round((H-449)/2)+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';
       var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});if(!flat)go();}
     function goal(){return Math.max(0,Math.min(1,-ST.getBoundingClientRect().top/LEN));}
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
-    function step(){raf=0;var g=goal(),d=g-cur;cur=Math.abs(d)<.002?g:cur+d*.2;draw(cur);if(cur!==g)raf=requestAnimationFrame(step);}
+    function step(n){raf=0;var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.002?g:cur+d*(1-Math.exp(-dt/75));draw(cur);if(cur!==g)raf=requestAnimationFrame(step);else last=0;}
     function go(){if(!raf)raf=requestAnimationFrame(step);}
     introY=function(){return Math.round(window.scrollY+ST.getBoundingClientRect().top+(flat?0:LEN));};
     size();draw(calm?1:0);var sw=W;window.addEventListener('resize',function(){if(flat&&document.documentElement.clientWidth===sw)return;sw=document.documentElement.clientWidth;size();});window.addEventListener('load',size);setTimeout(size,1500);
