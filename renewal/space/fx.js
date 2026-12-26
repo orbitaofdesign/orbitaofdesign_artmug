@@ -10,7 +10,7 @@
   var d=f.closest('.detailinfo'),b=d&&d.parentElement.querySelector('.btn_open');
   if(d)d.style.setProperty('max-height','none','important');if(b)b.style.setProperty('display','none','important');
   function set(k,v){f.style.setProperty(k,v,'important');}
-  function send(){q=0;var y=Math.round(Math.max(0,Math.min(-box.getBoundingClientRect().top,H-innerHeight)));f.contentWindow.postMessage({type:'orbitaPin',y:y},'*');}
+  function send(){q=0;var y=Math.round(Math.max(0,Math.min(-box.getBoundingClientRect().top,H-innerHeight)));f.contentWindow.postMessage({type:'orbitaPin',y:y,vh:innerHeight},'*');}
   function lay(){
     var w=document.documentElement.clientWidth, r=box.getBoundingClientRect();
     set('position','sticky');set('top','0');set('display','block');set('width',w+'px');set('max-width','none');set('height',innerHeight+'px');set('margin-left',-(r.left+scrollX)+'px');set('z-index','50');
@@ -20,6 +20,7 @@
   addEventListener('message',function(e){
     if(e.source!==f.contentWindow)return;var d=e.data||{};
     if(d.type==='orbitaPinH'&&d.height&&d.height!==H){H=d.height;lay();}
+    if(d.type==='orbitaPinReady')lay();
     if(d.type==='orbitaPinGo'){scrollTo({top:Math.round(box.getBoundingClientRect().top+scrollY+d.top),behavior:'instant'});}
   });
   addEventListener('scroll',function(){if(!q)q=1,send();},{passive:true});
