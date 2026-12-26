@@ -1,4 +1,4 @@
-/* 오르비타 리뉴얼 인트로: 달이 떠오름 → 우주선 착륙 → 별·행성 → 로고 → 첫째 문장 → 둘째 문장 → 신청 가능
+/* 오르비타 리뉴얼 인트로: 달이 떠오름 → 우주선 착륙 → 별·행성 → 로고 → 첫째 문장 → 둘째 문장 → 신청 가능 → 구름이 차오르며 하얀 본문으로
    OrbIntro(host, {full:true})  full = 화면 전체 폭으로 펼침(아트머그 페이지에서 사용)
    움직임은 스크롤 위치로만 진행. 폰·터치 기기·'동작 줄이기'에서는 완성 장면이 멈춘 상태로 나옴 */
 (function (root) {
@@ -16,7 +16,7 @@
     ".oi3-tx{width:100%;font-family:'DNFBitBitv2',sans-serif;font-weight:400;color:#faf9f6;white-space:nowrap}" +
     // 글자: 픽셀 단위로 왼쪽→오른쪽 켜짐, 이후 7초마다 RGB 글리치 (시안 3 우주 픽스와 같은 효과)
     '.oi3-tx span{position:relative;display:block;width:max-content;margin:0 auto !important;clip-path:inset(-30px 100% -30px -30px)}.oi3-tx span+span{color:#ffd040}' +
-    '.oi3-tx span::before,.oi3-tx span::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none;opacity:0;mix-blend-mode:screen}.oi3-tx span::before{color:#2ef2ff}.oi3-tx span::after{color:#ff3dcb}' +
+    '.oi3-tx span::before,.oi3-tx span::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none;opacity:0;mix-blend-mode:screen}.oi3-tx span::before{color:#fff0a8}.oi3-tx span::after{color:#ff9a00}' +
     '.oi3-lg,.oi3-go{opacity:0}.oi3-on .oi3-lg{animation:oi3in .55s cubic-bezier(.2,1.4,.4,1) forwards}' +
     '.oi3-on .oi3-tx span{animation:oi3wipe .7s steps(9) .5s forwards}.oi3-on .oi3-tx span+span{animation-delay:1.15s}.oi3-on .oi3-go{animation:oi3in .45s cubic-bezier(.2,1.4,.4,1) 1.9s forwards}' +
     '.oi3-on .oi3-tx span::before{animation:oi3g1 7s 3.4s infinite}.oi3-on .oi3-tx span::after{animation:oi3g2 7s 3.4s infinite}.oi3-on .oi3-tx span+span::before,.oi3-on .oi3-tx span+span::after{animation-delay:6.7s}' +
@@ -24,7 +24,7 @@
     '@keyframes oi3in{0%{opacity:0;scale:.7}100%{opacity:1;scale:1}}@keyframes oi3wipe{to{clip-path:inset(-30px -30px -30px -30px)}}' +
     '@keyframes oi3g1{0%,93%,99%,100%{opacity:0;transform:none;clip-path:inset(0)}94%{opacity:.9;transform:translate(-5px,0);clip-path:inset(12% 0 58% 0)}95.5%{opacity:.9;transform:translate(4px,0);clip-path:inset(58% 0 18% 0)}97%{opacity:.9;transform:translate(-3px,0);clip-path:inset(34% 0 44% 0)}98%{opacity:.6;transform:translate(2px,0);clip-path:inset(70% 0 6% 0)}}' +
     '@keyframes oi3g2{0%,93%,99%,100%{opacity:0;transform:none;clip-path:inset(0)}94%{opacity:.9;transform:translate(5px,0);clip-path:inset(48% 0 26% 0)}95.5%{opacity:.9;transform:translate(-4px,0);clip-path:inset(8% 0 70% 0)}97%{opacity:.9;transform:translate(3px,0);clip-path:inset(62% 0 12% 0)}98%{opacity:.6;transform:translate(-2px,0);clip-path:inset(20% 0 60% 0)}}' +
-    ".oi3-go{position:absolute;left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:12px;height:40px !important;width:auto !important;padding:0 22px !important;will-change:transform,opacity;border-radius:20px;background:#000;color:#ffd040;font:400 16px/1 'DNFBitBitv2',sans-serif;letter-spacing:1px;white-space:nowrap}" +
+    ".oi3-go{position:absolute;left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:12px;height:36px !important;width:auto !important;padding:0 22px !important;will-change:transform,opacity;border-radius:18px;background:#000;border:1.5px solid #ffd040;color:#ffd040;font:400 16px/1 'DNFBitBitv2',sans-serif;letter-spacing:1px;white-space:nowrap}" +
     '.oi3-go i{width:7px;height:7px;border-radius:50%;background:#ffd040;animation:oi3tw 1.8s ease-in-out infinite}' +
     '.oi3-hint{position:absolute;left:50%;translate:-50% 0;bottom:32px;width:32px;height:32px;color:#242424;animation:oi3dn 1.8s ease-in-out infinite}@keyframes oi3dn{50%{transform:translateY(8px)}}' +
     '@media (prefers-reduced-motion:reduce){.oi3 *{animation:none !important}}';
@@ -53,11 +53,11 @@
     host.innerHTML = '<div class="oi3-st"><canvas></canvas><canvas class="oi3-tw"></canvas><div class="oi3-gl"></div>' +
       SKY.map(function (k) { return img(k[0]); }).join('') + img('moon') +
       img('puff').repeat(7) + img('smoke') + img('rocket') +
-      '<div class="oi3-lg" style="position:absolute;inset:0">' + img('logo', '오르비타 로고') + '</div><div class="oi3-tx"><span data-t="당신의 상상을 현실로!">당신의 상상을 현실로!</span><span data-t="오르비타 디자인 커미션">오르비타 디자인 커미션</span></div>' +
+      img('cloud-back') + img('cloud-front') + '<div class="oi3-lg" style="position:absolute;inset:0">' + img('logo', '오르비타 로고') + '</div><div class="oi3-tx"><span data-t="당신의 상상을 현실로!">당신의 상상을 현실로!</span><span data-t="오르비타 디자인 커미션">오르비타 디자인 커미션</span></div>' +
       '<div class="oi3-go"><i></i>신청 가능</div>' +
       '<svg class="oi3-hint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>';
     var st = host.firstChild, q = function (n) { return [].slice.call(st.querySelectorAll('[data-n="' + n + '"]')); };
-    var im = [].slice.call(st.querySelectorAll('img')), sky = im.slice(0, SKY.length), moon = q('moon')[0], puff = q('puff'), smoke = q('smoke')[0], rocket = q('rocket')[0], logo = q('logo')[0];
+    var im = [].slice.call(st.querySelectorAll('img')), sky = im.slice(0, SKY.length), moon = q('moon')[0], puff = q('puff'), smoke = q('smoke')[0], rocket = q('rocket')[0], logo = q('logo')[0], c1 = q('cloud-back')[0], c2 = q('cloud-front')[0];
     var tx = st.querySelector('.oi3-tx'), go = st.querySelector('.oi3-go'), hint = st.querySelector('.oi3-hint'), gl = st.querySelector('.oi3-gl'), cv = st.querySelectorAll('canvas');
     var W = 0, H = 0, L = {}, cur = -1, still = null, seen = false;
 
@@ -88,10 +88,11 @@
       L.lg = H * .125; L.fs = C(H * .034, 18, Math.min(32, W * .056));
       moon.style.width = L.mw + 'px'; rocket.style.width = L.rw + 'px'; smoke.style.width = L.sw + 'px'; logo.style.width = L.lg + 'px';
       L.lh = L.lg * (logo.naturalHeight / logo.naturalWidth || 1);
+      L.cw = Math.max(W * 1.04, H * 1.7); c1.style.width = c2.style.width = L.cw + 'px';
       sky.forEach(function (e, i) { e.style.width = H * SKY[i][3] * Math.max(.7, u) + 'px'; });
       puff.forEach(function (e) { e.style.width = L.rw * .16 + 'px'; });
       L.fs = Math.round(L.fs); tx.style.fontSize = L.fs + 'px'; tx.style.lineHeight = '1.35'; tx.lastChild.style.fontSize = Math.round(L.fs * 1.3) + 'px'; tx.style.transform = 'translateY(' + Math.round(H * .05 + L.lh + H * .02) + 'px)';
-      go.style.top = Math.round(L.T + H * .115) + 'px';
+      go.style.top = Math.round(H * .05 + L.lh + H * .02 + tx.offsetHeight + H * .014) + 'px';
       stars(); draw(sm ? 1 : Math.max(0, cur), 0);
     }
     var smokeR = 0.5;
@@ -104,6 +105,10 @@
       put(logo, cx, H * .05 + L.lh / 2, L.lg, L.lh);
       if (still) st.classList.add('oi3-off');
       else { st.classList.remove('oi3-off'); if (p >= .6) st.classList.add('oi3-on'); else if (p < .5) st.classList.remove('oi3-on'); }
+      // 구름: 끝부분에서 아래로부터 차올라 흰 본문과 이어짐 (이미지 아래쪽은 완전한 흰색)
+      var c = still ? 1 : ez(seg(p, .7, 1)), h1 = L.cw * 480 / 2600, h2 = L.cw * 440 / 2600;
+      put(c1, cx - W * .008 * (1 - c), H + h1 * .52 - c * h1 * .84, L.cw, h1);
+      put(c2, cx + W * .008 * (1 - c), H + h2 * .55 - c * h2 * .72, L.cw, h2);
       hint.style.opacity = R(1 - seg(p, 0, .06));
       // 우주선: 오른쪽 위에서 비스듬히 내려와 똑바로 서며 착륙
       var gy = L.T + H * .018, k = 1 - e, x = cx + Math.min(W * .4, H * .7) * Math.pow(k, .8), y = gy - L.rh / 2 - H * .95 * k + (my - L.T), rr = 27 * Math.pow(k, .9);
