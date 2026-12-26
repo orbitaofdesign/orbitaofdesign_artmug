@@ -71,6 +71,19 @@
     if(d.type==='orbitaSecs'&&d.secs){var s=JSON.stringify(d.secs.map(function(x){return x.n;}));secs=d.secs;cr=d.cr||0;end=d.end||0;if(s!==sig){sig=s;build();}layout();
       f.contentWindow.postMessage({type:'orbitaParentMenu'},'*');}
   });
+  /* 시안 2: 컴퓨터 화면 모드(PC). 틀을 창 크기에 맞춰 고정하고 가운데로, MENU는 숨김 (화면 안의 바탕화면 아이콘이 대신함) */
+  (function(){var on=0;
+    function set(k,v){f.style.setProperty(k,v,'important');}
+    function size(){if(!on)return;var W=document.documentElement.clientWidth,w=Math.max(1000,Math.min(1560,W-40)),h=Math.max(600,Math.min(900,window.innerHeight-48));
+      set('margin-left','0px');set('max-width','none');set('width',w+'px');set('height',h+'px');
+      var x=f.getBoundingClientRect().left+window.scrollX;set('margin-left',(Math.round((W-w)/2)-x)+'px');}
+    window.addEventListener('message',function(e){if(e.source!==f.contentWindow||!e.data||e.data.type!=='orbitaOS'||on)return;on=1;
+      var s=document.createElement('style');s.textContent='.orb-rm{display:none !important;}';document.head.appendChild(s);
+      for(var p=f.parentElement;p&&p!==document.body;p=p.parentElement){if(getComputedStyle(p).overflow!=='visible')p.style.setProperty('overflow','visible','important');}
+      size();setTimeout(size,600);setTimeout(size,2000);});
+    window.addEventListener('resize',size);
+    try{f.contentWindow.postMessage({type:'orbitaParentOS'},'*');}catch(e){}
+  })();
   window.addEventListener('scroll',layout,{passive:true}); window.addEventListener('resize',layout);
   try{f.contentWindow.postMessage({type:'orbitaParentMenu'},'*');}catch(e){}
 })();
