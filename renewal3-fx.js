@@ -30,27 +30,63 @@
   var bandH=0;function band(){var i=BD.firstChild,r=BD.getBoundingClientRect(),y=f.getBoundingClientRect().top-r.top;i.style.left=-(r.left+window.scrollX)+'px';i.style.top=(y-(bandH?2:0))+'px';i.style.width=document.documentElement.clientWidth+'px';i.style.height=(bandH?bandH+2:0)+'px';}
   window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaIntroH'){bandH=Math.round(+e.data.h)||0;band();}});
   window.addEventListener('resize',band);setInterval(band,1500);
-  /* 시안 3: 스크롤하면 가운데 점이 진한 원으로 퍼지며 화면을 덮음 (다 덮이면 바로 아래 인트로 띠로 이어짐)
-     LEN: 다 덮일 때까지의 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐. 움직임 줄이기 설정이면 생략 */
-  (function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-    var LEN=600,DOT=5,touch=matchMedia('(max-width:760px),(hover:none)').matches,ST=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0;
-    ST.id='orbita-spread';ST.setAttribute('aria-hidden','true');ST.appendChild(C);
+  /* 시안 3 인트로 (사용자 PSD '인트로로그인_화면'):
+     스크롤하면 가운데 점이 진한 원으로 퍼져 화면을 덮고 → 로고 → 활동명 입력 → 건너뛰기 → 접속하기가 순서대로 나타남
+     LEN: 다 덮일 때까지, HOLD: 덮인 뒤 화면이 멈춰 있는 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐
+     입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
+  var introY=null;
+  (function(){var LEN=600,HOLD=500,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
+    var ST=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,shown=false;
+    ST.id='orbita-spread';ST.appendChild(C);
     function set(e,o){for(var k in o)e.style.setProperty(k,o[k],'important');}
     set(ST,{position:'relative',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'0'});
-    set(C,{position:touch?'relative':'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',background:'#514D45','will-change':'clip-path'});
+    set(C,{position:flat?'relative':'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',background:'#514D45','will-change':'clip-path'});
     f.parentNode.insertBefore(ST,BD);
+    var ff=document.createElement('style');ff.textContent="@font-face{font-family:'ZEN SERIF Orbita';src:url('https://cdn.noonnu.cc/fonts/ZEN-SERIF-TTF-Regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/gh/woffz/b3@main/ZEN-SERIF-TTF-Regular/ZEN-SERIF-TTF-Regular.ttf') format('truetype');font-display:swap;}";document.head.appendChild(ff);
+    /* 아트머그 스타일이 섞이지 않게 따로 떼어 그림. 좌표는 PSD(1920×1080)의 가운데 450×449 영역 기준 */
+    var S=C.attachShadow({mode:'open'});
+    S.innerHTML='<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0;cursor:inherit}'+
+      '.b{position:absolute;left:calc(50% - 225px);top:50%;width:450px;height:449px;margin-top:-224px;transform-origin:50% 50%;color:#F8F6F0;font-family:"ZEN SERIF Orbita","Gowun Batang","Noto Serif KR",serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}'+
+      '.i{position:absolute;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .2s,transform .2s,visibility 0s .2s}'+
+      '.on .i{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}'+
+      '.on .i1{transition-delay:.1s}.on .i2{transition-delay:.75s}.on .i3{transition-delay:1.25s}.on .i4{transition-delay:1.6s}'+
+      '.i1{left:113px;top:0;width:224px;height:224px}.i2{left:0;top:284px;width:450px;height:80px}.i3,.i4{top:409px;width:200px;height:40px}.i3{left:0}.i4{left:250px}'+
+      'svg{display:block}.u{position:absolute;left:20px;top:9px}'+
+      'input{position:absolute;left:0;top:0;width:100%;height:79px;padding:0 0 12px 81px;border:0;border-radius:0;background:none;outline:0;font:inherit;font-size:36px;letter-spacing:inherit;color:#F8F6F0;caret-color:#FFD040;-webkit-appearance:none}'+
+      'input::placeholder{color:#F8F6F0;opacity:1;transition:opacity .2s}input:focus::placeholder{opacity:.45}'+
+      '.l{position:absolute;left:0;bottom:0;width:100%;height:1px;background:#F8F6F0;transition:background-color .2s}input:focus~.l{background:#FFD040}'+
+      '.m{position:absolute;left:0;top:372px;width:100%;text-align:center;font-size:16px;line-height:24px;color:#FFD040;opacity:0;transition:opacity .2s}.m.on{opacity:1}'+
+      'button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #F8F6F0;border-radius:0;background:none;color:#F8F6F0;font:inherit;font-size:20px;line-height:1;letter-spacing:inherit}'+
+      'button span,button svg{transition:none}button:hover,button:focus-visible{background:#FFD040;border-color:#FFD040;color:#514D45;outline:0}'+
+      '@media (prefers-reduced-motion:reduce){.i,.on .i{transition:none!important}}</style>'+
+      '<form class="b" autocomplete="off" novalidate><div class="i i1"><svg width="224" height="224" viewBox="0 0 224 224" role="img" aria-label="오르비타 로고"><path fill="#F8F6F0" fill-rule="evenodd" d="M204.637 112C204.637 114.827 205.573 117.435 207.152 119.532L206.726 119.108L169.246 156.826C168.412 156.401 167.468 156.159 166.468 156.159C163.083 156.159 160.338 158.903 160.338 162.289C160.338 163.303 160.586 164.259 161.022 165.102L119.383 207.005L119.329 207.005C117.267 205.517 114.737 204.637 112 204.637C109.263 204.637 106.733 205.517 104.671 207.005L104.617 207.005L62.978 165.102C63.414 164.259 63.662 163.303 63.662 162.289C63.662 158.903 60.917 156.159 57.532 156.159C56.532 156.159 55.588 156.401 54.754 156.826L17.274 119.108L16.846 119.535C18.426 117.437 19.363 114.828 19.363 112C19.363 105.089 13.771 99.485 6.866 99.464C11.649 58.920 39.341 25.391 76.643 12.178C49.659 25.322 31.065 53.011 31.065 85.045C31.065 129.783 67.332 166.050 112.070 166.050C156.807 166.050 193.075 129.783 193.075 85.045C193.075 53.163 174.656 25.585 147.880 12.366C184.918 25.706 212.374 59.110 217.135 99.464C210.229 99.485 204.637 105.089 204.637 112ZM71.741 99.188L73.128 102.392C73.128 102.392 58.046 111.788 81.349 120.504C81.429 120.376 81.477 120.230 81.488 120.080C81.502 119.884 81.452 119.690 81.349 119.522C77.865 109.678 74.382 99.834 70.899 89.990C70.899 89.990 104.761 66.032 104.203 33.016L110.050 33.016L110.050 84.143C107.701 89.130 102.679 95.473 92.219 97.644C92.219 97.644 108.541 99.932 112.005 117.430L112.005 117.430C115.468 99.937 131.781 97.649 131.781 97.649C121.312 95.476 116.294 89.120 113.950 84.131L113.950 33.016L119.796 33.016C119.238 66.032 153.094 89.990 153.094 89.990C149.612 99.834 146.129 109.678 142.647 119.522C142.543 119.690 142.494 119.884 142.507 120.080C142.518 120.230 142.566 120.376 142.646 120.504C165.946 111.788 150.866 102.392 150.866 102.392L152.253 99.188C154.218 99.188 180.694 109.100 164.378 122.305C147.283 134.721 112 134.146 112 134.146C112 134.146 76.712 134.721 59.614 122.305C43.296 109.100 69.776 99.188 71.741 99.188Z"/><path fill="#FFD040" fill-rule="evenodd" d="M217.035 118.965C213.188 118.965 210.070 115.847 210.070 112C210.070 108.153 213.188 105.035 217.035 105.035C220.882 105.035 224 108.153 224 112C224 115.847 220.882 118.965 217.035 118.965ZM120.354 97.651C120.354 97.651 113.463 98.617 112 106.009L112 106.009C110.537 98.615 103.642 97.649 103.642 97.649C111.047 96.111 112 89.293 112 89.293L112 89.297C112 89.297 112.953 96.114 120.354 97.651ZM87.346 136.376C95.516 137.586 103.741 138.192 112 138.193C120.260 138.193 128.486 137.588 136.657 136.378C135.217 140.186 133.778 143.993 132.338 147.801C132.338 148.776 132.338 149.751 132.338 150.726C132.601 151.622 132.876 152.489 133.174 153.373C133.605 154.649 134.063 155.885 134.567 157.134C127.195 159.081 119.625 160.063 112 160.063C104.375 160.063 96.805 159.081 89.433 157.134C89.937 155.886 90.395 154.651 90.826 153.376C91.125 152.491 91.399 151.623 91.662 150.726C91.662 149.751 91.662 148.776 91.662 147.801C90.223 143.993 88.785 140.184 87.346 136.376ZM163.559 56.020C164.428 55.563 165.417 55.303 166.468 55.303C169.930 55.303 172.736 58.110 172.736 61.572C172.736 62.636 172.470 63.637 172.003 64.515L189.987 82.607C189.987 82.607 190.141 86.767 189.569 88.597L168.601 67.468C167.935 67.709 167.217 67.841 166.468 67.841C163.006 67.841 160.199 65.034 160.199 61.572C160.199 60.806 160.337 60.073 160.588 59.394L114.860 13.316C113.987 13.709 113.020 13.930 112 13.930C111.016 13.930 110.081 13.725 109.232 13.358L63.444 59.486C63.674 60.139 63.801 60.840 63.801 61.572C63.801 65.034 60.994 67.841 57.532 67.841C56.817 67.841 56.131 67.719 55.490 67.499L34.547 88.597C33.976 86.767 34.129 82.607 34.129 82.607L52.039 64.593C51.545 63.697 51.264 62.668 51.264 61.572C51.264 58.110 54.070 55.303 57.532 55.303C58.615 55.303 59.634 55.578 60.523 56.061L105.934 10.387C105.363 9.376 105.035 8.209 105.035 6.965C105.035 3.118 108.153 -0 112 -0C115.847 -0 118.965 3.118 118.965 6.965C118.965 8.174 118.657 9.311 118.115 10.302L163.559 56.020ZM13.930 112C13.930 115.847 10.812 118.965 6.965 118.965C3.118 118.965 -0 115.847 -0 112C-0 108.153 3.118 105.035 6.965 105.035C10.812 105.035 13.930 108.153 13.930 112ZM14.069 122.305L51.742 160.279C51.523 160.909 51.403 161.585 51.403 162.289C51.403 165.674 54.147 168.418 57.532 168.418C58.219 168.418 58.879 168.303 59.495 168.095L101.413 210.348L101.486 210.348C100.215 212.302 99.471 214.631 99.464 217.134C51.013 211.418 12.582 172.987 6.866 124.536C9.666 124.528 12.251 123.601 14.333 122.042L14.069 122.305ZM112 210.070C115.847 210.070 118.965 213.188 118.965 217.035C118.965 220.882 115.847 224 112 224C108.153 224 105.035 220.882 105.035 217.035C105.035 213.188 108.153 210.070 112 210.070ZM164.506 168.095C165.122 168.303 165.781 168.418 166.468 168.418C169.853 168.418 172.597 165.674 172.597 162.289C172.597 161.585 172.477 160.910 172.259 160.281L209.935 122.305L209.682 122.053C211.762 123.606 214.341 124.528 217.134 124.536C211.418 172.987 172.987 211.418 124.536 217.134C124.529 214.631 123.785 212.302 122.514 210.348L122.587 210.348L164.506 168.095Z"/></svg></div>'+
+      '<div class="i i2"><svg class="u" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>'+
+      '<input type="text" name="orbita-visitor" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="활동명" placeholder="활동명을 입력해 보세요."><i class="l"></i></div>'+
+      '<p class="m" role="status"></p><button type="button" class="i i3"><span>건너뛰기</span></button>'+
+      '<button type="submit" class="i i4"><span>접속하기</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button></form>';
+    var B=S.querySelector('.b'),I=S.querySelector('input'),M=S.querySelector('.m');
+    function msg(t){if(t)M.textContent=t;M.classList.toggle('on',!!t);}
+    function enter(v){msg('');I.blur();if(v)try{f.contentWindow.postMessage({type:'orbitaName',name:v},'*');}catch(e){}
+      window.scrollTo({top:Math.round(window.scrollY+f.getBoundingClientRect().top),behavior:calm?'auto':'smooth'});}
+    B.addEventListener('submit',function(e){e.preventDefault();var v=I.value.trim();if(!v){msg('활동명을 입력하거나 건너뛰기를 눌러 주세요.');I.focus({preventScroll:true});return;}enter(v);});
+    S.querySelector('.i3').addEventListener('click',function(){enter('');});
+    I.addEventListener('input',function(){msg('');});
+    ['keydown','keyup','keypress'].forEach(function(k){B.addEventListener(k,function(e){e.stopPropagation();});});
+    function show(v){if(v===shown)return;shown=v;B.classList.toggle('on',v);if(!v)msg('');}
     function R(){return Math.ceil(Math.hypot(W,H)/2)+2;}
-    function draw(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');}
-    function size(){W=document.documentElement.clientWidth;H=touch?Math.round((window.innerHeight||700)*.6):window.innerHeight;
-      set(ST,{'margin':'0',width:W+'px',height:(touch?H:H+LEN)+'px'});set(C,{height:H+'px'});
-      var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});if(!touch)go();}
+    function draw(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
+    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat)H=Math.max(520,Math.round(H*.86));
+      set(ST,{'margin':'0',width:W+'px',height:(flat?H:H+LEN+HOLD)+'px'});set(C,{height:H+'px'});
+      var k=Math.min(1,(W-48)/450,(H-60)/449);B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';
+      var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});if(!flat)go();}
     function goal(){return Math.max(0,Math.min(1,-ST.getBoundingClientRect().top/LEN));}
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
     function step(){raf=0;var g=goal(),d=g-cur;cur=Math.abs(d)<.002?g:cur+d*.2;draw(cur);if(cur!==g)raf=requestAnimationFrame(step);}
     function go(){if(!raf)raf=requestAnimationFrame(step);}
-    size();draw(0);window.addEventListener('resize',size);window.addEventListener('load',size);setTimeout(size,1500);
-    if(!touch)window.addEventListener('scroll',go,{passive:true});
-    else new IntersectionObserver(function(es,o){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;requestAnimationFrame(function t(n){t0=t0||n;var p=Math.min(1,(n-t0)/900);draw(p);if(p<1)requestAnimationFrame(t);});},{threshold:.45}).observe(C);
+    introY=function(){return Math.round(window.scrollY+ST.getBoundingClientRect().top+(flat?0:LEN));};
+    size();draw(calm?1:0);var sw=W;window.addEventListener('resize',function(){if(flat&&document.documentElement.clientWidth===sw)return;sw=document.documentElement.clientWidth;size();});window.addEventListener('load',size);setTimeout(size,1500);
+    if(!flat)window.addEventListener('scroll',go,{passive:true});
+    else if(!calm)new IntersectionObserver(function(es,o){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;requestAnimationFrame(function t(n){t0=t0||n;var p=Math.min(1,(n-t0)/900);draw(p);if(p<1)requestAnimationFrame(t);});},{threshold:.45}).observe(ST);
   })();
   for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bo.overflowX!=='visible'||bo.overflowY!=='visible')bp.style.setProperty('overflow','visible','important');}
   /* 위쪽 경계가 소수점 위치라 1px 어긋나 보이는 것 방지 */
@@ -94,7 +130,7 @@
   R.addEventListener('click',function(e){
     if(e.target.closest('.orb-rm-fab')){setOpen(!R.classList.contains('is-open'));return;}
     var b=e.target.closest('.orb-rm-item'),tp=e.target.closest('[data-top]'); if(!b&&!tp) return;
-    go(b?secs[+b.getAttribute('data-i')].t-24:0);
+    if(!b&&introY)window.scrollTo({top:introY(),behavior:'smooth'});else go(b?secs[+b.getAttribute('data-i')].t-24:0);
     if(!R.classList.contains('is-wide')) setOpen(false);
   });
   document.addEventListener('click',function(e){if(R.classList.contains('is-open')&&!R.contains(e.target))setOpen(false);});

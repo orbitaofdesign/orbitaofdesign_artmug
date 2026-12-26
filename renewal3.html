@@ -35,6 +35,8 @@ html body #af .af-choices input:not(:checked),html body .af-endtext input:not(:c
 html body input[type=date]{color-scheme:dark}
 /* 인트로 빛: 위쪽 경계에서 잘려 보이지 않게 영역 안에서 끝남 */
 html body [data-noedit]{background-image:radial-gradient(ellipse 44% 49% at 50% 50%,rgba(255,208,64,.1),rgba(255,208,64,0)) !important}
+/* 새 로그인 인트로(renewal3-fx.js)가 대신하므로 기존 인트로는 숨김 */
+html body [data-noedit]{display:none !important}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -1536,4 +1538,4 @@ window.__orbitaApp=function(){
   setTimeout(function(){go(null);},2500);
 })();
 </script>
-<script>/* 인트로 높이를 바깥에 알려 좌우 띠를 맞춤 */(function(){if(window.parent===window)return;var n=document.querySelector('[data-noedit]'),l=-1;function s(f){if(!n)return;var h=n.getBoundingClientRect().height;if(f===true||h!==l){l=h;window.parent.postMessage({type:'orbitaIntroH',h:h},'*');}}s();setInterval(s,700);window.addEventListener('load',function(){s(true);});setTimeout(function(){s(true);},2500);})();</script></body></html>
+<script>/* 인트로 높이를 바깥에 알려 좌우 띠를 맞춤 */(function(){if(window.parent===window)return;window.addEventListener('message',function(e){if(e.source!==window.parent||!e.data||e.data.type!=='orbitaName')return;var i=document.getElementById('af-name'),v=String(e.data.name||'').slice(0,20);if(i&&v&&(!i.value||i.value===i.__orb)){i.value=i.__orb=v;i.dispatchEvent(new Event('input',{bubbles:true}));}});var n=document.querySelector('[data-noedit]'),l=-1;function s(f){if(!n)return;var h=n.getBoundingClientRect().height;if(f===true||h!==l){l=h;window.parent.postMessage({type:'orbitaIntroH',h:h},'*');}}s();setInterval(s,700);window.addEventListener('load',function(){s(true);});setTimeout(function(){s(true);},2500);})();</script></body></html>
