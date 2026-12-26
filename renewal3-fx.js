@@ -27,9 +27,31 @@
   var BD=document.createElement('div');BD.id='orbita-band';BD.style.cssText='position:relative !important;height:0 !important;margin:0 !important;padding:0 !important;z-index:0;pointer-events:none;';
   BD.innerHTML='<i style="position:absolute !important;display:block !important;top:0;left:0;width:0;height:0;background:#514D45 !important;"></i>';f.parentNode.insertBefore(BD,f);
   f.style.setProperty('position','relative','important');f.style.setProperty('z-index','1','important');
-  var bandH=0;function band(){var i=BD.firstChild,r=BD.getBoundingClientRect(),y=f.getBoundingClientRect().top-r.top;i.style.left=-(r.left+window.scrollX)+'px';i.style.top=y+'px';i.style.width=document.documentElement.clientWidth+'px';i.style.height=bandH+'px';}
+  var bandH=0;function band(){var i=BD.firstChild,r=BD.getBoundingClientRect(),y=f.getBoundingClientRect().top-r.top;i.style.left=-(r.left+window.scrollX)+'px';i.style.top=(y-(bandH?2:0))+'px';i.style.width=document.documentElement.clientWidth+'px';i.style.height=(bandH?bandH+2:0)+'px';}
   window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaIntroH'){bandH=Math.round(+e.data.h)||0;band();}});
   window.addEventListener('resize',band);setInterval(band,1500);
+  /* 시안 3: 스크롤하면 가운데 점이 진한 원으로 퍼지며 화면을 덮음 (다 덮이면 바로 아래 인트로 띠로 이어짐)
+     LEN: 다 덮일 때까지의 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐. 움직임 줄이기 설정이면 생략 */
+  (function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var LEN=600,DOT=5,touch=matchMedia('(max-width:760px),(hover:none)').matches,ST=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0;
+    ST.id='orbita-spread';ST.setAttribute('aria-hidden','true');ST.appendChild(C);
+    function set(e,o){for(var k in o)e.style.setProperty(k,o[k],'important');}
+    set(ST,{position:'relative',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'0'});
+    set(C,{position:touch?'relative':'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',background:'#514D45','will-change':'clip-path'});
+    f.parentNode.insertBefore(ST,BD);
+    function R(){return Math.ceil(Math.hypot(W,H)/2)+2;}
+    function draw(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');}
+    function size(){W=document.documentElement.clientWidth;H=touch?Math.round((window.innerHeight||700)*.6):window.innerHeight;
+      set(ST,{'margin':'0',width:W+'px',height:(touch?H:H+LEN)+'px'});set(C,{height:H+'px'});
+      var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});if(!touch)go();}
+    function goal(){return Math.max(0,Math.min(1,-ST.getBoundingClientRect().top/LEN));}
+    /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
+    function step(){raf=0;var g=goal(),d=g-cur;cur=Math.abs(d)<.002?g:cur+d*.2;draw(cur);if(cur!==g)raf=requestAnimationFrame(step);}
+    function go(){if(!raf)raf=requestAnimationFrame(step);}
+    size();draw(0);window.addEventListener('resize',size);window.addEventListener('load',size);setTimeout(size,1500);
+    if(!touch)window.addEventListener('scroll',go,{passive:true});
+    else new IntersectionObserver(function(es,o){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;requestAnimationFrame(function t(n){t0=t0||n;var p=Math.min(1,(n-t0)/900);draw(p);if(p<1)requestAnimationFrame(t);});},{threshold:.45}).observe(C);
+  })();
   for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bo.overflowX!=='visible'||bo.overflowY!=='visible')bp.style.setProperty('overflow','visible','important');}
   /* 위쪽 경계가 소수점 위치라 1px 어긋나 보이는 것 방지 */
   (function(){function snap(){f.style.setProperty('margin-top','0px','important');var y=f.getBoundingClientRect().top+window.scrollY;f.style.setProperty('margin-top',(Math.ceil(y-.01)-y)+'px','important');}
