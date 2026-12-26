@@ -33,11 +33,11 @@
   /* 시안 3 인트로 (사용자 PSD '인트로로그인_화면'):
      스크롤하면 가운데 점이 진한 원으로 퍼져 화면을 덮고 → 로고 → 활동명 입력 → 건너뛰기 → 접속하기가 순서대로 나타남
      LEN: 다 덮일 때까지, HOLD: 덮인 뒤 화면이 멈춰 있는 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐
-     HOLD 뒤로는 진한 화면이 왼쪽 사이드 바(폭 200, 오른쪽 모서리 50, 로고 120px @40,100)로 줄어들고 페이지 끝까지 고정됨
+     HOLD 뒤로는 진한 화면이 왼쪽 사이드 바(SIDE 폭, RAD 모서리, LG 로고 크기, LX·LY 로고 위치)로 줄어들고 페이지 끝까지 고정됨
      접속하기·건너뛰기를 누르면 자동으로 줄어들며 본문이 올라옴 (AUTO: 걸리는 시간 ms)
      입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
   var introY=null;
-  (function(){var LEN=600,HOLD=120,SIDE=200,RAD=50,AUTO=1500,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
+  (function(){var LEN=600,HOLD=120,SIDE=100,RAD=25,LG=60,LX=20,LY=50,AUTO=1500,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
     var ST=document.createElement('div'),OV=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
     ST.id='orbita-spread';OV.id='orbita-side';OV.appendChild(C);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
@@ -100,17 +100,17 @@
     function R(){return Math.ceil(Math.hypot(W,H)/2)+2;}
     function circle(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
     /* q: 0=화면 전체, 1=사이드 바 */
-    function side(q){var e=q*q*(3-2*q),o=Math.max(0,1-q*4),k=bk+(120/224-bk)*e;
-      G.style.transform='translate('+((bx+113*bk)*(1-e)+40*e).toFixed(2)+'px,'+(by*(1-e)+100*e).toFixed(2)+'px) scale('+k.toFixed(5)+')';
+    function side(q){var e=q*q*(3-2*q),o=Math.max(0,1-q*4),k=bk+(LG/224-bk)*e;
+      G.style.transform='translate('+((bx+113*bk)*(1-e)+LX*e).toFixed(2)+'px,'+(by*(1-e)+LY*e).toFixed(2)+'px) scale('+k.toFixed(5)+')';
       B.style.opacity=o;B.style.visibility=o?'visible':'hidden';B.inert=!o;
       if(e>0)C.style.setProperty('clip-path','inset(0px '+((W-SIDE)*e).toFixed(1)+'px 0px 0px round 0px '+(RAD*e).toFixed(1)+'px '+(RAD*e).toFixed(1)+'px 0px)','important');}
     function SH(){return Math.round(H*.8);}
     function draw(x){circle(Math.min(1,x/LEN));side(Math.max(0,Math.min(1,(x-LEN-HOLD)/SH())));}
-    /* 사이드 바(200px)와 본문·문의·후기가 겹치지 않게, 좁은 화면에서는 본문을 오른쪽으로 밀고 폭을 맞춤 */
+    /* 사이드 바와 본문·문의·후기가 겹치지 않게, 좁은 화면에서는 본문을 오른쪽으로 밀고 폭을 맞춤 */
     function room(){if(flat)return;var w=Math.min(1180,W-SIDE);set(f,{width:w+'px','max-width':'none','margin-left':'0px'});
       var L=f.getBoundingClientRect().left+window.scrollX;set(f,{'margin-left':(Math.max(SIDE,Math.round((W-w)/2))-L)+'px'});
       var past=false;[].forEach.call(top.children,function(n){if(n===OV)return;if(n.contains(f)){past=true;[].forEach.call(n.querySelectorAll(':scope > div > ul,:scope > ul'),nudgeR);return;}if(past)nudgeR(n);});}
-    function nudgeR(n){if(n.offsetWidth>=W-2){n.style.setProperty('padding-left',W<1580?SIDE+'px':'','important');n.style.setProperty('box-sizing','border-box','important');return;}
+    function nudgeR(n){if(n.offsetWidth>=W-2){n.style.setProperty('padding-left',W<1180+SIDE*2?SIDE+'px':'','important');n.style.setProperty('box-sizing','border-box','important');return;}
       n.style.removeProperty('left');n.style.removeProperty('max-width');if(getComputedStyle(n).position==='static')n.style.position='relative';if(n.offsetWidth>W-SIDE-20)n.style.setProperty('max-width',(W-SIDE-20)+'px','important');
       var d=SIDE+10-(n.getBoundingClientRect().left+window.scrollX);if(d>0)n.style.setProperty('left',Math.ceil(d)+'px','important');}
     function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat)H=Math.max(520,Math.round(H*.86));
