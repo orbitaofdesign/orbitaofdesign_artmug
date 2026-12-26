@@ -132,7 +132,7 @@
     var a = area(), i = W.indexOf(o), s = o.w.style, w, h;
     if (o.max) { s.left = s.top = '0px'; s.width = a.w + 'px'; s.height = a.h + 'px'; s.boxSizing = 'border-box'; return; }
     w = Math.min(1100, a.w - 200); h = Math.min(780, a.h - 40); if (o.x == null) { o.x = Math.max(20, Math.min(172 + i * 22, a.w - w - 22)); o.y = Math.max(14, Math.min(16 + i * 16, a.h - h - 14)); }
-    s.boxSizing = 'border-box'; s.width = w + 'px'; s.height = h + 'px'; s.left = Math.max(-w + 160, Math.min(o.x, a.w - 160)) + 'px'; s.top = Math.max(0, Math.min(o.y, a.h - 46)) + 'px';
+    s.boxSizing = 'border-box'; s.width = w + 'px'; s.height = h + 'px'; s.left = Math.max(-w + 160, Math.min(o.x, a.w - w)) + 'px'; s.top = Math.max(0, Math.min(o.y, a.h - 46)) + 'px';
   }
   function front(o) { W.forEach(function (x) { x.w.classList.toggle('on', x === o); }); if (o) o.w.style.zIndex = ++z; tabs(o); }
   function tabs(o) {
