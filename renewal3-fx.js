@@ -35,10 +35,10 @@
      LEN: 다 덮일 때까지, HOLD: 덮인 뒤 화면이 멈춰 있는 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐
      HOLD 뒤로는 진한 화면이 왼쪽 사이드 바(SIDE 폭, RAD 모서리, LG 로고 크기, LX·LY 로고 위치)로 줄어들고 페이지 끝까지 고정됨
      접속하기·건너뛰기를 누르면 자동으로 줄어들며 본문이 올라옴 (AUTO: 걸리는 시간 ms)
-     인트로가 다 나온 뒤 IDLE초 동안 아무 입력이 없으면 저절로 넘어감 (적어 둔 이름이 있으면 그 이름으로)
+     인트로가 다 나온 뒤 아래로 MORE번 더 스크롤하면 넘어감 (적어 둔 이름이 있으면 그 이름으로)
      입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
   var introY=null;
-  (function(){var LEN=600,HOLD=120,SIDE=100,RAD=25,LG=60,LX=20,LY=50,AUTO=1500,IDLE=10,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
+  (function(){var LEN=600,HOLD=120,SIDE=100,RAD=25,LG=60,LX=20,LY=50,AUTO=1500,MORE=3,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
     var ST=document.createElement('div'),OV=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
     ST.id='orbita-spread';OV.id='orbita-side';OV.appendChild(C);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
@@ -77,8 +77,12 @@
       glide();}
     /* 본문까지 저절로 내려감. 도중에 직접 스크롤하면 바로 멈춤 */
     function glide(){var to=function(){return window.scrollY+f.getBoundingClientRect().top;};if(calm||flat){window.scrollTo({top:Math.round(to()),behavior:calm?'auto':'smooth'});return;}
-      var a=window.scrollY,t0=0,stop=false;function halt(){stop=true;}['wheel','touchstart','mousedown'].forEach(function(k){window.addEventListener(k,halt,{passive:true,once:true});});
-      requestAnimationFrame(function t(n){if(stop)return;t0=t0||n;var q=Math.min(1,(n-t0)/AUTO),z=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;window.scrollTo({top:a+(to()-a)*z,behavior:'instant'});if(q<1)requestAnimationFrame(t);});}
+      var a=window.scrollY,t0=0,stop=false;function halt(){stop=true;off();}
+      /* 아래로 이어서 굴리는 휠은 흡수해서 끝까지 매끄럽게, 위로 굴리거나 누르면 멈춤 */
+      function wh(e){if(e.deltaY<0)halt();else e.preventDefault();}
+      function off(){window.removeEventListener('wheel',wh);window.removeEventListener('touchstart',halt);window.removeEventListener('mousedown',halt);}
+      window.addEventListener('wheel',wh,{passive:false});window.addEventListener('touchstart',halt,{passive:true});window.addEventListener('mousedown',halt);
+      requestAnimationFrame(function t(n){if(stop)return;t0=t0||n;var q=Math.min(1,(n-t0)/AUTO),z=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;window.scrollTo({top:a+(to()-a)*z,behavior:'instant'});if(q<1)requestAnimationFrame(t);else setTimeout(off,250);});}
     B.addEventListener('submit',function(e){e.preventDefault();var v=I.value.trim();if(!v){msg('활동명을 입력하거나 건너뛰기를 눌러 주세요.');I.focus({preventScroll:true});return;}enter(v);});
     S.querySelector('.i3').addEventListener('click',function(){enter('');});
     I.addEventListener('input',function(){msg('');});
@@ -91,19 +95,17 @@
     function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow','display'].forEach(function(k){top.style.removeProperty(k);});}
     var lt=setInterval(lock,500);
     document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button,[onclick]');if(t&&!OV.contains(t))unlock();},true);
-    /* 다 나온 뒤에도 더 내리려 하면 안내 */
-    function nudge(){if(!locked||!shown||Date.now()-shownAt<2800||window.scrollY<introY()-4||M.classList.contains('on'))return;msg('활동명을 입력하거나 건너뛰기를 눌러 주세요.');clearTimeout(mt);mt=setTimeout(function(){msg('');},3500);}
-    window.addEventListener('wheel',function(e){if(e.deltaY>0)nudge();},{passive:true});
+    /* 다 나온 뒤 아래로 MORE번 더 내리면 넘어감. 첫 번째에 안내 문구를 보여 줌
+       휠은 100px·0.15초마다 한 번으로 셈(트랙패드가 한꺼번에 세지 않게), 위로 올리거나 5초 쉬면 처음부터 */
+    var more=0,sum=0,lastN=0;
+    function count(){var n=Date.now();if(!locked||!shown||n-shownAt<2300)return;if(flat?ST.getBoundingClientRect().top>H*.4:window.scrollY<introY()-4)return;
+      if(n-lastN<150)return;if(n-lastN>5000)more=0;lastN=n;sum=0;more++;
+      if(more>=MORE){enter(I.value.trim());return;}
+      if(more===1){msg('활동명을 입력하거나, 스크롤을 더 내리면 넘어가요.');clearTimeout(mt);mt=setTimeout(function(){msg('');},3500);}}
+    window.addEventListener('wheel',function(e){if(e.ctrlKey)return;if(e.deltaY<0){more=0;sum=0;return;}sum+=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*600:e.deltaY;if(sum>=90)count();},{passive:true});
     window.addEventListener('touchstart',function(e){tY=e.touches[0].clientY;},{passive:true});
-    window.addEventListener('touchmove',function(e){if(tY-e.touches[0].clientY>30)nudge();},{passive:true});
-    window.addEventListener('keydown',function(e){if(/^(ArrowDown|PageDown|End| )$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))nudge();});
-    /* 자동으로 넘어가기: 인트로를 실제로 보고 있을 때만 셈. 입력 칸을 누르거나 글자를 칠 때마다 처음부터 다시 셈 */
-    var idle=0,last1=Date.now();
-    ['input','keydown','focusin','pointerdown','compositionupdate'].forEach(function(k){B.addEventListener(k,function(){idle=0;});});
-    var it=setInterval(function(){var n=Date.now(),d=Math.min(1000,n-last1)/1000;last1=n;if(!locked){clearInterval(it);return;}
-      var y=ST.getBoundingClientRect().top,see=flat?(y<H*.4&&y>-H*.6):y<=-LEN+4;
-      if(!shown||!see){idle=0;return;}if(document.hidden||n-shownAt<2300)return;
-      idle+=d;if(idle>=IDLE)enter(I.value.trim());},250);
+    window.addEventListener('touchend',function(e){var d=tY-e.changedTouches[0].clientY;if(d>30)count();else if(d<-30)more=0;},{passive:true});
+    window.addEventListener('keydown',function(e){if(/^(ArrowDown|PageDown|End| )$/.test(e.key)&&!/^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)&&e.target!==C)count();});
     function show(v){if(v===shown)return;shown=v;shownAt=Date.now();B.classList.toggle('on',v);G.classList.toggle('on',v);if(!v)msg('');}
     function R(){return Math.ceil(Math.hypot(W,H)/2)+2;}
     function circle(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
