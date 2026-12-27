@@ -33,13 +33,13 @@
   /* 시안 3 인트로 (사용자 PSD '인트로로그인_화면'):
      스크롤하면 가운데 점이 진한 원으로 퍼져 화면을 덮고 → 로고 → 활동명 입력 → 건너뛰기 → 접속하기가 순서대로 나타남
      LEN: 다 덮일 때까지, HOLD: 덮인 뒤 화면이 멈춰 있는 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐
-     HOLD 뒤로는 진한 화면이 왼쪽 사이드 바(SIDE 폭: 기본 100, 비교용으로 주소에 &side=80, RAD 모서리, LG 로고 크기, LX·LY 로고 위치)로 줄어들고 페이지 끝까지 고정됨
+     HOLD 뒤로는 진한 화면이 왼쪽 사이드 바(SIDE 폭 80 확정, 나머지는 PSD(폭 100)의 비율 SK, RAD 모서리, LG 로고 크기, LX·LY 로고 위치)로 줄어들고 페이지 끝까지 고정됨
      접속하기·건너뛰기를 누르면 자동으로 줄어들며 본문이 올라옴 (AUTO: 걸리는 시간 ms)
      인트로가 다 나온 뒤 아래로 MORE번 더 스크롤하면 넘어감 (적어 둔 이름이 있으면 그 이름으로)
      본문으로 한 번 넘어간 뒤 다시 올라오면 입력 칸 대신 로고 + 슬로건이 나옴 (새로고침하면 다시 입력 화면)
      입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
   var introY=null,BASE=((document.currentScript&&document.currentScript.src)||'').replace(/[^\/]*$/,'');
-  (function(){var LEN=600,HOLD=120,SIDE=/[?&]side=80\b/.test(location.search)?80:100,SK=SIDE/100,RAD=30*SK,LG=60*SK,LX=20*SK,LY=80,AUTO=1500,MORE=3,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
+  (function(){var LEN=600,HOLD=120,SIDE=80,SK=SIDE/100,RAD=30*SK,LG=60*SK,LX=20*SK,LY=80,AUTO=1500,MORE=3,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
     var ST=document.createElement('div'),OV=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
     ST.id='orbita-spread';OV.id='orbita-side';OV.appendChild(C);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;

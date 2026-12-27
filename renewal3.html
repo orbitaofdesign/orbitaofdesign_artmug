@@ -39,6 +39,8 @@ html body [data-noedit]{background-image:radial-gradient(ellipse 44% 49% at 50% 
 html body [data-noedit]{display:none !important}
 /* 시안 3에서는 MENU 없음 (2026-12-27 사용자 요청) */
 html body .orb-rm{display:none !important}
+/* 장바구니 자리 */
+html body .ct-box{display:grid;place-items:center;height:160px;border:2px dashed var(--text2);border-radius:12px;font-size:15px;line-height:24px;color:#6E685D}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -130,6 +132,29 @@ html body .orb-rm{display:none !important}
     </div>
     <p class="orbita-refund" style="margin:14px 0 0;padding-left:4px;font-size:14px;color:#F8F6F0;line-height:22px;">※ 환불은 아트머그 환불 규정에 따릅니다.</p>
 
+    <!-- 포트폴리오 -->
+    <div class="pk-divider" role="separator"></div>
+    <div id="sec-portfolio" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;"><span class="orbita-tip orbita-tip-l pf-ttl-tip" tabindex="0" data-tip="이미지 클릭 시 원본 사이즈로 확인할 수 있습니다.">포트폴리오<svg class="orbita-tip-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#ffd040" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="#ffd040"/><rect x="7.2" y="6.9" width="1.6" height="4.8" rx="0.8" fill="#ffd040"/></svg></span></div>
+    <div class="pf" id="pf">
+      <div class="pf-tabs" role="tablist" aria-label="포트폴리오 품목" id="pf-tabs"></div>
+      <div class="pf-var" id="pf-var" hidden></div>
+      <div class="pf-slidebox" id="pf-slidebox">
+      <div class="pf-stagewrap">
+      <button type="button" class="pf-nav pf-prev" id="pf-prev" aria-label="이전 샘플"></button>
+      <button type="button" class="pf-nav pf-next" id="pf-next" aria-label="다음 샘플"></button>
+      <div class="pf-stage" id="pf-stage">
+        <div class="pf-track" id="pf-track"></div>
+        <span class="pf-badge" id="pf-cap" hidden></span>
+        <span class="pf-count" id="pf-count" hidden></span>
+      </div>
+      </div>
+      <div class="pf-thumbs" id="pf-thumbs" aria-label="샘플 미리보기"></div>
+      </div>
+      <div class="pf-rowbox" id="pf-rowbox" hidden><div class="pf-themes" id="pf-themes" hidden><span class="orbita-tip orbita-tip-l orbita-tip-down" tabindex="0" data-tip="클릭 시 테마가 바뀌어요!"><svg class="orbita-tip-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#ffd040" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="#ffd040"/><rect x="7.2" y="6.9" width="1.6" height="4.8" rx="0.8" fill="#ffd040"/></svg></span></div><div class="pf-row" id="pf-row"></div><div class="pf-thumbs pf-thumbs-sq" id="pf-rthumbs" aria-label="세트 미리보기"></div></div>
+      <div class="pf-grid" id="pf-grid" hidden></div>
+      <div class="pf-groups" id="pf-groups" hidden></div>
+    </div>
+
     <!-- 패키지 안내 -->
     <div class="pk-divider" role="separator"></div>
     <div id="sec-package" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">패키지 안내</div>
@@ -175,12 +200,15 @@ html body .orb-rm{display:none !important}
       <p>※ 표시된 금액은 <strong>기본 시작가</strong>이며, 최종 금액은 선택하신 추가 옵션에 따라 결정됩니다.</p>
     </div>
 
-
-
     <!-- 협업 작가 안내 -->
     <div class="pk-divider" role="separator"></div>
     <div id="sec-collab" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">협업 작가 안내</div>
     <div class="cb-list" id="cb-list"></div>
+
+    <!-- 장바구니 (자리만 잡아 둠) -->
+    <div class="pk-divider" role="separator"></div>
+    <div id="sec-cart" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">장바구니</div>
+    <div class="ct-box">장바구니가 들어갈 자리예요. (준비 중)</div>
 
     <!-- 신청 양식 -->
     <div class="pk-divider" role="separator"></div>
@@ -257,30 +285,6 @@ html body .orb-rm{display:none !important}
       <p class="af-msg" id="af-msg" role="status"></p>
       </div>
     </div>
-
-    <!-- 포트폴리오 -->
-    <div class="pk-divider" role="separator"></div>
-    <div id="sec-portfolio" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;"><span class="orbita-tip orbita-tip-l pf-ttl-tip" tabindex="0" data-tip="이미지 클릭 시 원본 사이즈로 확인할 수 있습니다.">포트폴리오<svg class="orbita-tip-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#ffd040" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="#ffd040"/><rect x="7.2" y="6.9" width="1.6" height="4.8" rx="0.8" fill="#ffd040"/></svg></span></div>
-    <div class="pf" id="pf">
-      <div class="pf-tabs" role="tablist" aria-label="포트폴리오 품목" id="pf-tabs"></div>
-      <div class="pf-var" id="pf-var" hidden></div>
-      <div class="pf-slidebox" id="pf-slidebox">
-      <div class="pf-stagewrap">
-      <button type="button" class="pf-nav pf-prev" id="pf-prev" aria-label="이전 샘플"></button>
-      <button type="button" class="pf-nav pf-next" id="pf-next" aria-label="다음 샘플"></button>
-      <div class="pf-stage" id="pf-stage">
-        <div class="pf-track" id="pf-track"></div>
-        <span class="pf-badge" id="pf-cap" hidden></span>
-        <span class="pf-count" id="pf-count" hidden></span>
-      </div>
-      </div>
-      <div class="pf-thumbs" id="pf-thumbs" aria-label="샘플 미리보기"></div>
-      </div>
-      <div class="pf-rowbox" id="pf-rowbox" hidden><div class="pf-themes" id="pf-themes" hidden><span class="orbita-tip orbita-tip-l orbita-tip-down" tabindex="0" data-tip="클릭 시 테마가 바뀌어요!"><svg class="orbita-tip-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#ffd040" stroke-width="1.6"/><circle cx="8" cy="4.9" r="1.1" fill="#ffd040"/><rect x="7.2" y="6.9" width="1.6" height="4.8" rx="0.8" fill="#ffd040"/></svg></span></div><div class="pf-row" id="pf-row"></div><div class="pf-thumbs pf-thumbs-sq" id="pf-rthumbs" aria-label="세트 미리보기"></div></div>
-      <div class="pf-grid" id="pf-grid" hidden></div>
-      <div class="pf-groups" id="pf-groups" hidden></div>
-    </div>
-
   </div>
 
 
@@ -1540,4 +1544,4 @@ window.__orbitaApp=function(){
   setTimeout(function(){go(null);},2500);
 })();
 </script>
-<script>/* 인트로 높이를 바깥에 알려 좌우 띠를 맞춤 */(function(){if(window.parent===window)return;window.addEventListener('message',function(e){if(e.source!==window.parent||!e.data||e.data.type!=='orbitaName')return;var i=document.getElementById('af-name'),v=String(e.data.name||'').slice(0,20);if(i&&v&&(!i.value||i.value===i.__orb)){i.value=i.__orb=v;i.dispatchEvent(new Event('input',{bubbles:true}));}});var n=document.querySelector('[data-noedit]'),l=-1;function s(f){if(!n)return;var h=n.getBoundingClientRect().height;if(f===true||h!==l){l=h;window.parent.postMessage({type:'orbitaIntroH',h:h},'*');}}s();setInterval(s,700);window.addEventListener('load',function(){s(true);});var K={notice:'#sec-notice',event:'#orb-notice',portfolio:'#sec-portfolio',package:'#sec-package',partners:'#sec-collab',application:'#sec-form',cart:'.af-sumrow'},g0='';function w(f){var o={};for(var k in K){var e=document.querySelector(K[k]);if(e&&e.offsetHeight)o[k]=Math.round(e.getBoundingClientRect().top+window.scrollY);}var g=JSON.stringify(o);if(f===true||g!==g0){g0=g;window.parent.postMessage({type:'orbitaSide',pos:o},'*');}}setInterval(w,500);[800,2500,5000].forEach(function(t){setTimeout(function(){w(true);},t);});setTimeout(function(){s(true);},2500);})();</script></body></html>
+<script>/* 인트로 높이를 바깥에 알려 좌우 띠를 맞춤 */(function(){if(window.parent===window)return;window.addEventListener('message',function(e){if(e.source!==window.parent||!e.data||e.data.type!=='orbitaName')return;var i=document.getElementById('af-name'),v=String(e.data.name||'').slice(0,20);if(i&&v&&(!i.value||i.value===i.__orb)){i.value=i.__orb=v;i.dispatchEvent(new Event('input',{bubbles:true}));}});var n=document.querySelector('[data-noedit]'),l=-1;function s(f){if(!n)return;var h=n.getBoundingClientRect().height;if(f===true||h!==l){l=h;window.parent.postMessage({type:'orbitaIntroH',h:h},'*');}}s();setInterval(s,700);window.addEventListener('load',function(){s(true);});var K={notice:'#sec-notice',event:'#orb-notice',portfolio:'#sec-portfolio',package:'#sec-package',partners:'#sec-collab',application:'#sec-form',cart:'#sec-cart'},g0='';function w(f){var o={};for(var k in K){var e=document.querySelector(K[k]);if(e&&e.offsetHeight)o[k]=Math.round(e.getBoundingClientRect().top+window.scrollY);}var g=JSON.stringify(o);if(f===true||g!==g0){g0=g;window.parent.postMessage({type:'orbitaSide',pos:o},'*');}}setInterval(w,500);[800,2500,5000].forEach(function(t){setTimeout(function(){w(true);},t);});setTimeout(function(){s(true);},2500);})();</script></body></html>
