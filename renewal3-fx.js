@@ -60,7 +60,7 @@
       '.on .i{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}'+
       '.on .i1{transition-delay:.1s}.on .i2{transition-delay:.75s}.on .i3{transition-delay:1.25s}.on .i4{transition-delay:1.6s}'+
       '.g{position:absolute;left:0;top:0;width:224px;height:224px;transform-origin:0 0}.i1{left:0;top:0;width:224px;height:224px}.i2{left:0;top:284px;width:450px;height:80px}.i3,.i4{top:409px;width:200px;height:40px}.i3{left:0}.i4{left:250px}'+
-      '.t{display:none;text-align:center;white-space:nowrap}.pass .b{display:none}.pass .t{display:block}.t .i{left:-75px;width:600px}.t .i2{top:276px;height:44px;font-size:30px;line-height:44px;letter-spacing:.12em;text-indent:.12em}.t .i3{top:324px;height:60px;font-size:44px;line-height:60px;color:#FFD040}.t.on .i{pointer-events:none}'+
+      '.t{display:none;text-align:center;white-space:nowrap}.pass .b{display:none}.pass .t{display:block}.t .i{left:-75px;width:600px}.t .i2{top:276px;height:44px;font-size:30px;line-height:44px;letter-spacing:.12em;text-indent:.12em}.t .i3{top:324px;height:60px;font-size:44px;line-height:60px;color:#FFD040}.t .i4{display:none;top:430px;height:28px;font-size:17px;line-height:28px;letter-spacing:0;color:#C4BEB2}.arm .t .i4{display:block}.t.on .i{pointer-events:none}'+
       /* 사이드 바 아이콘 (사용자 PSD '본문.psd' + 색상표) */
       '.n{position:absolute;left:0;top:0;width:'+SIDE+'px;height:100%;opacity:0;transition:opacity .25s;pointer-events:none}.n.on{opacity:1}'+
       '.n hr{position:absolute;left:10px;width:80px;height:1px;border:0;background:#777166}'+
@@ -80,7 +80,7 @@
       '<div class="i i2"><svg class="u" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>'+
       '<input type="text" name="orbita-visitor" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="활동명" placeholder="활동명을 입력해 보세요."><i class="l"></i></div>'+
       '<p class="m" role="status"></p><button type="button" class="i i3"><span>건너뛰기</span></button>'+
-      '<button type="submit" class="i i4"><span>접속하기</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button></form><div class="t"><p class="i i2">당신의 상상을 현실로!</p><p class="i i3">오르비타 디자인 커미션</p></div></div><nav class="n" aria-label="바로 가기"></nav>';
+      '<button type="submit" class="i i4"><span>접속하기</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button></form><div class="t"><p class="i i2">당신의 상상을 현실로!</p><p class="i i3">오르비타 디자인 커미션</p><p class="i i4">화면을 클릭하면 필독 안내사항으로 넘어가요.</p></div></div><nav class="n" aria-label="바로 가기"></nav>';
     var B=S.querySelector('.b'),G=S.querySelector('.g'),Z=S.querySelector('.t'),Q=S.querySelector('.w'),passed=false,dy=0,bx=0,by=0,bk=1,I=S.querySelector('input'),M=S.querySelector('.m');
     function msg(t){if(t)M.textContent=t;M.classList.toggle('on',!!t);}
     function enter(v){msg('');I.blur();unlock();if(v)try{f.contentWindow.postMessage({type:'orbitaName',name:v},'*');}catch(e){}
@@ -122,7 +122,7 @@
     /* q: 0=화면 전체, 1=사이드 바 */
     function side(q){var e=q*q*(3-2*q),o=Math.max(0,1-q*4),k=bk+(LG/224-bk)*e;
       G.style.transform='translate('+((bx+113*bk)*(1-e)+LX*e).toFixed(2)+'px,'+((by+dy*bk)*(1-e)+LY*e).toFixed(2)+'px) scale('+k.toFixed(5)+')';
-      B.style.opacity=o;B.style.visibility=o?'visible':'hidden';B.inert=!o;Z.style.opacity=o;navShow(!flat&&e>.96);if(q>=1&&!flat)pass();
+      B.style.opacity=o;B.style.visibility=o?'visible':'hidden';B.inert=!o;Z.style.opacity=o;navShow(!flat&&e>.96);if(armed){if(q<.02)here=true;else if(here&&q>=1)arm(false);}if(q>=1&&!flat)pass();
       if(e>0)C.style.setProperty('clip-path','inset(0px '+((W-SIDE)*e).toFixed(1)+'px 0px 0px round 0px '+(RAD*e).toFixed(1)+'px '+(RAD*e).toFixed(1)+'px 0px)','important');}
     /* 화면에서 완전히 사라진(사이드 바로 줄어든) 순간에 바꿔서 바뀌는 모습이 보이지 않음. 로고+슬로건 높이(384)에 맞춰 가운데로 */
     function pass(){if(passed||locked)return;passed=true;Q.classList.add('pass');dy=Math.round((449-384)/2);place();}
@@ -132,7 +132,7 @@
     ['wheel','touchmove','keydown'].forEach(function(k){window.addEventListener(k,function(e){if(k==='keydown'&&!/^(Arrow|Page|Home|End| )/.test(e.key))return;forced='';},{passive:true});});
     function navBuild(){if(flat)return;
       N.innerHTML='<hr><hr>';NAV.forEach(function(a){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
-        b.addEventListener('click',function(){var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:'smooth'});});
+        b.addEventListener('click',function(){var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];if(a[0]==='intro')arm(true);navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:'smooth'});});
         b.addEventListener('mouseenter',function(){tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
         if(window.OrbIcons)window.OrbIcons.make(b.firstChild);});
       navPlace();navState();}
@@ -157,6 +157,12 @@
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaSide'){pos=e.data.pos||{};navState();}});
     window.addEventListener('scroll',navState,{passive:true});
     if(!flat){var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
+    /* 사이드 바의 인트로 아이콘으로 올라온 경우: 화면을 한 번 클릭(또는 엔터)하면 필독 안내사항으로. 본문으로 돌아가면 해제 */
+    var armed=false,here=false;
+    function arm(v){armed=v;here=false;Q.classList.toggle('arm',v);set(C,{'pointer-events':v?'auto':'none',cursor:'inherit'});}
+    function back(){if(!armed||!here)return;arm(false);glide();}
+    C.addEventListener('click',back);
+    window.addEventListener('keydown',function(e){if(e.key==='Enter'&&armed&&here){e.preventDefault();back();}});
     function SH(){return Math.round(H*.8);}
     function draw(x){circle(Math.min(1,x/LEN));side(Math.max(0,Math.min(1,(x-LEN-HOLD)/SH())));}
     /* 사이드 바와 본문·문의·후기가 겹치지 않게, 좁은 화면에서는 본문을 오른쪽으로 밀고 폭을 맞춤 */
