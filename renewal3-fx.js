@@ -50,18 +50,17 @@
     /* 사이드 바가 페이지 끝까지 붙어 있도록, 인트로 위치부터 페이지 끝까지 닿는 투명한 층 안에서 고정(sticky) */
     if(getComputedStyle(top).position==='static')top.style.setProperty('position','relative','important');
     set(OV,{position:'absolute',left:'0',margin:'0',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'5'});top.appendChild(OV);
-    var ff=document.createElement('style');ff.textContent="@font-face{font-family:'ZEN SERIF Orbita';src:url('https://cdn.noonnu.cc/fonts/ZEN-SERIF-TTF-Regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/gh/woffz/b3@main/ZEN-SERIF-TTF-Regular/ZEN-SERIF-TTF-Regular.ttf') format('truetype');font-display:swap;}";document.head.appendChild(ff);
-    /* 슬로건 글꼴: 고운바탕(OFL). ZEN SERIF는 슬로건·브랜드명 사용 금지 */
-    var gl=document.createElement('link');gl.rel='stylesheet';gl.href='https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap';document.head.appendChild(gl);
+    /* 인트로 글꼴: 함렛(Hahmlet, OFL). 굵기 340 */
+    var gl=document.createElement('link');gl.rel='stylesheet';gl.href='https://fonts.googleapis.com/css2?family=Hahmlet:wght@300..500&display=swap';document.head.appendChild(gl);
     /* 아트머그 스타일이 섞이지 않게 따로 떼어 그림. 좌표는 PSD(1920×1080)의 가운데 450×449 영역 기준 */
     var S=C.attachShadow({mode:'open'});
     S.innerHTML='<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0;cursor:inherit}'+
-      '.b,.t{position:absolute;width:450px;height:449px;transform-origin:50% 50%;pointer-events:none;color:#F8F6F0;font-family:"ZEN SERIF Orbita","Gowun Batang","Noto Serif KR",serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}'+
+      '.b,.t{position:absolute;width:450px;height:449px;transform-origin:50% 50%;pointer-events:none;color:#F8F6F0;font-family:Hahmlet,"Noto Serif KR",serif;font-weight:340;letter-spacing:-.05em;-webkit-font-smoothing:antialiased}'+
       '.i{position:absolute;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .2s,transform .2s,visibility 0s .2s}'+
       '.on .i{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}'+
       '.on .i1{transition-delay:.1s}.on .i2{transition-delay:.75s}.on .i3{transition-delay:1.25s}.on .i4{transition-delay:1.6s}'+
       '.g{position:absolute;left:0;top:0;width:224px;height:224px;transform-origin:0 0}.i1{left:0;top:0;width:224px;height:224px}.i2{left:0;top:284px;width:450px;height:80px}.i3,.i4{top:409px;width:200px;height:40px}.i3{left:0}.i4{left:250px}'+
-      '.t{display:none;text-align:center;font-family:"Gowun Batang","Noto Serif KR",serif;font-weight:700;white-space:nowrap}.pass .b{display:none}.pass .t{display:block}.t .i{left:-75px;width:600px}.t .i2{top:276px;height:44px;font-size:30px;line-height:44px}.t .i3{top:324px;height:60px;font-size:44px;line-height:60px;color:#FFD040}.t.on .i{pointer-events:none}'+
+      '.t{display:none;text-align:center;white-space:nowrap}.pass .b{display:none}.pass .t{display:block}.t .i{left:-75px;width:600px}.t .i2{top:276px;height:44px;font-size:30px;line-height:44px;letter-spacing:.12em;text-indent:.12em}.t .i3{top:324px;height:60px;font-size:44px;line-height:60px;color:#FFD040}.t.on .i{pointer-events:none}'+
       'svg{display:block}.u{position:absolute;left:20px;top:9px}'+
       'input{position:absolute;left:0;top:0;width:100%;height:79px;padding:0 0 23px 81px;border:0;border-radius:0;background:none;outline:0;font:inherit;font-size:36px;letter-spacing:inherit;color:#F8F6F0;caret-color:#FFD040;-webkit-appearance:none}'+
       'input::placeholder{color:#F8F6F0;opacity:1;transition:opacity .2s}input:focus::placeholder{opacity:.45}'+
