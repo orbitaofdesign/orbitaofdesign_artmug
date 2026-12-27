@@ -66,6 +66,7 @@
       '.n hr{position:absolute;left:'+10*SK+'px;width:'+80*SK+'px;height:1px;border:0;background:#777166}'+
       '.n button{position:absolute;left:50%;padding:0;border:0;border-radius:15px;background:none;color:#C4BEB2;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background-color .18s,color .18s;--orb-accent:#FFD040}'+
       '.n.on button{pointer-events:auto}.n button:hover,.n button:focus-visible{background:#625E55;border:0;color:#F8F6F0}.n button:focus-visible{outline:2px solid #FFD040;outline-offset:2px}'+
+      '.n button i{position:absolute;right:2px;top:2px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:#FFD040;color:#242424;font:700 12px/18px Paperlogy,sans-serif;text-align:center}.n button.cur i{background:#F8F6F0;color:#514D45;box-shadow:0 0 0 2px #514D45}'+
       '.n button.cur,.n button.cur:hover,.n button.cur:focus-visible{background:#FFD040;color:#514D45;--orb-accent:#F8F6F0}.n button.off{opacity:.45}'+
       '.orb-icon{display:block;width:1em;height:1em;line-height:0}.orb-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.orb-icon .oi-x{stroke:var(--orb-accent,currentColor);opacity:0}'+
       'svg{display:block}.u{position:absolute;left:20px;top:9px}'+
@@ -135,7 +136,7 @@
         b.addEventListener('click',function(){var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];if(a[0]==='intro')arm(true);navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:'smooth'});});
         b.addEventListener('mouseenter',function(){tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
         if(window.OrbIcons)window.OrbIcons.make(b.firstChild);});
-      navPlace();navState();}
+      navPlace();navState();badge();}
     function tip(b,a){untip();TIP=document.createElement('div');TIP.textContent=a[0]==='event'&&dest('event')==null?'진행 중인 이벤트가 없어요':a[1];var q=b.getBoundingClientRect();
       set(TIP,{position:'fixed',left:(SIDE+10)+'px',top:Math.round(q.top+q.height/2-18)+'px',height:'36px',padding:'0 14px',margin:'0','border-radius':'8px',background:'#514D45',color:'#F8F6F0',font:"500 15px/36px 'Paperlogy',sans-serif",'white-space':'nowrap','pointer-events':'none','z-index':'9990'});document.body.appendChild(TIP);}
     function untip(){if(TIP)TIP.remove();TIP=null;}
@@ -155,6 +156,10 @@
     function navShow(v){if(N.classList.contains('on')!==v){N.classList.toggle('on',v);N.inert=!v;if(!v)untip();}}
     N.inert=true;
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaSide'){pos=e.data.pos||{};navState();}});
+    /* 장바구니에 담긴 개수 */
+    var cartN=0;function badge(){var b=btn.cart;if(!b)return;var i=b.querySelector('i');if(!cartN){if(i)i.remove();}else{if(!i){i=document.createElement('i');i.setAttribute('aria-hidden','true');b.appendChild(i);}i.textContent=cartN;}b.setAttribute('aria-label','장바구니'+(cartN?', '+cartN+'개 담김':''));}
+    window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaCart'){cartN=Math.max(0,+e.data.n||0);badge();}});
+    window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaScroll'){forced='';navState();}});
     window.addEventListener('scroll',navState,{passive:true});
     if(!flat){var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
     /* 사이드 바의 인트로 아이콘으로 올라온 경우: 화면을 한 번 클릭(또는 엔터)하면 필독 안내사항으로. 본문으로 돌아가면 해제 */

@@ -39,8 +39,101 @@ html body [data-noedit]{background-image:radial-gradient(ellipse 44% 49% at 50% 
 html body [data-noedit]{display:none !important}
 /* 시안 3에서는 MENU 없음 (2026-12-27 사용자 요청) */
 html body .orb-rm{display:none !important}
-/* 장바구니 자리 */
-html body .ct-box{display:grid;place-items:center;height:160px;border:2px dashed var(--text2);border-radius:12px;font-size:15px;line-height:24px;color:#6E685D}
+/* ===== 장바구니 (2026-12-27) ===== */
+html body .ct-i{flex:none;display:block}
+html body .ct-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--yellow);font-size:15px;font-weight:700;line-height:20px;color:var(--yellow);cursor:pointer;white-space:nowrap;transition:background-color .18s,color .18s}
+html body .ct-btn::after{content:none !important}
+html body .ct-btn.ct-main{background:var(--yellow) !important;color:#242424 !important}
+html body .ct-btn:hover{background:#6A6350 !important;color:var(--yellow) !important}
+html body .ct-btn.ct-main:hover{background:#FFC61A !important;color:#242424 !important}
+html body .ct-btn:focus-visible,html body :is(.ct-chip,.ct-del,.ct-step button,.ct-undo button,.cf-back):focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+html body .ct-name{font-size:18px;font-weight:700;line-height:28px;color:var(--text);word-break:keep-all}
+html body .ct-note{font-size:14px;line-height:20px;color:var(--text2)}
+html body .ct-cat{display:inline-flex;box-sizing:border-box;height:24px;padding:0 10px;border:1px solid var(--text2);border-radius:12px;font-size:13px;font-weight:700;line-height:22px;color:var(--text2);white-space:nowrap}
+html body .ct-price{font-size:20px;font-weight:800;line-height:28px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .ct-price.ct-tbd{font-size:16px;font-weight:700;color:var(--yellow)}
+/* 포트폴리오 금액 줄 */
+html body .ct-bar{display:flex;align-items:center;gap:20px;box-sizing:border-box;min-height:72px;margin:0 0 16px;padding:14px 14px 14px 24px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+html body .ct-bar[hidden]{display:none}
+html body .ct-bt{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;flex:1;min-width:0}
+/* 패키지: 금액 오른쪽에 담기 */
+html body .pk-price{align-items:center}
+html body .pk-price .pk-ask{margin-left:auto !important;width:auto !important;height:44px !important;order:0;flex:none !important;padding:0 18px !important;border:1px solid var(--yellow) !important;justify-content:center !important;line-height:20px !important}
+html body .pk-full .pk-price .pk-ask.ct-main{color:#242424 !important}
+/* 장바구니 목록 */
+html body :is(.ct-list,.cf-list){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+html body .ct-item{margin:0;padding:20px 24px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+html body .ct-top{display:flex;align-items:center;gap:10px;min-height:36px}
+html body .ct-top .ct-price{margin-left:auto;display:flex;align-items:center;gap:8px}
+html body .ct-price small{font-size:13px;font-weight:700;color:var(--yellow)}
+html body .ct-price del{font-size:15px;font-weight:400;color:var(--text2)}
+html body .ct-del{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:36px;margin-left:10px;padding:0 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;transition:color .18s,border-color .18s}
+html body .ct-del:hover{color:#FFB4A6;border-color:#FFB4A6}
+html body .ct-incl{margin:4px 0 0;font-size:14px;line-height:22px;color:var(--text2);word-break:keep-all}
+html body .ct-opts{margin-top:16px;padding-top:4px;border-top:1px solid var(--border)}
+html body .ct-opt{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;padding:12px 0 0}
+html body .ct-ol{display:flex;flex-direction:column;justify-content:center;min-height:40px;align-self:start;font-size:15px;font-weight:500;line-height:20px;color:var(--text);word-break:keep-all}
+html body .ct-ol small{font-size:13px;line-height:18px;color:var(--text2)}
+html body .ct-ov{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html body .ct-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:15px;line-height:22px;color:var(--text);cursor:pointer;transition:border-color .18s,background-color .18s}
+html body .ct-chip em{font-style:normal;font-size:14px;color:var(--text2);white-space:nowrap}
+html body .ct-chip:hover{border-color:var(--yellow)}
+html body .ct-chip.is-on{background:#6A6350;border-color:var(--yellow);font-weight:700}
+html body .ct-chip.is-on em{color:var(--yellow);font-weight:500}
+html body .ct-chip .ct-i{width:16px;height:16px;color:var(--yellow)}
+html body .ct-chip[aria-disabled]{cursor:default}
+html body .ct-hint{font-size:13px;line-height:20px;color:var(--text2);word-break:keep-all}
+html body .ct-step{display:inline-flex;align-items:center;height:40px;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;background:var(--bg);overflow:hidden}
+html body .ct-step button{all:unset;width:38px;height:38px;text-align:center;font-size:18px;line-height:38px;color:var(--text);cursor:pointer}
+html body .ct-step button:hover{background:#6A6350}
+html body .ct-step button:disabled{opacity:.35;cursor:default;background:none}
+html body .ct-step b{min-width:44px;text-align:center;font-size:15px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+html body .ct-undo{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:12px;padding:0 24px;border-radius:8px;background:#E9E3D6;font-size:15px;line-height:22px;color:var(--bg)}
+html body .ct-undo button{all:unset;flex:none;padding:10px 0;font-weight:700;color:var(--bg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body .ct-sum{display:flex;align-items:center;gap:28px;margin-top:12px;padding:20px 24px;background:var(--bg);border:1px solid var(--bg);border-radius:12px}
+html body .ct-sum>div{flex:1;min-width:0}
+html body .ct-sum p{margin:0;font-size:16px;line-height:24px;color:var(--text)}
+html body .ct-sum span{font-size:14px;line-height:22px;color:var(--text2);word-break:keep-all}
+html body .ct-sum strong{display:flex;flex-direction:column;align-items:flex-end;font-size:26px;font-weight:800;line-height:34px;color:var(--yellow);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .ct-sum strong small{font-size:13px;font-weight:500;line-height:18px;color:var(--text2)}
+html body .ct-sum .ct-btn{height:52px;padding:0 24px;font-size:16px}
+html body .ct-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:40px 24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-align:center}
+html body .ct-empty>.ct-i{width:36px;height:36px;margin-bottom:12px;color:var(--text2)}
+html body .ct-empty p{margin:0;font-size:18px;font-weight:700;line-height:28px;color:var(--text)}
+html body .ct-empty>span{font-size:15px;line-height:24px;color:var(--text2);word-break:keep-all}
+html body .ct-empty>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+/* 신청 양식: 담은 품목만 */
+html body .cf-on>:is(.af-group,.af-items,.af-gdiv,.af-msel-wrap){display:none !important}
+html body .cf-on>.af-etc{margin-top:2px}
+html body .cf-on>.af-etc[hidden]{display:none}
+html body .cf-item{display:flex;align-items:center;gap:16px;margin:0;padding:16px 16px 16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+html body .cf-item.is-done{border-color:var(--yellow)}
+html body .cf-t{flex:1;min-width:0}
+html body .cf-t>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+html body .cf-t p{margin:4px 0 0;font-size:14px;line-height:22px;color:var(--text2);word-break:keep-all}
+html body .cf-no{flex:none;font-size:14px;line-height:22px;color:var(--text2)}
+html body .cf-on>.af-etc .af-xhead{padding:16px 20px;border-radius:11px}
+html body .cf-on>.af-etc{border-radius:12px}
+html body .cf-on>.af-etc .af-item-name{font-size:18px;line-height:28px}
+html body .cf-on>.af-etc .af-etc-p{padding:0 20px 20px}
+html body .cf-back[hidden]{display:none !important}
+html body .cf-back{all:unset;margin-top:12px;font-size:15px;font-weight:700;line-height:24px;color:var(--bg);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media (max-width:760px){
+html body .ct-bar{flex-wrap:wrap;gap:8px 12px;padding:16px}
+html body .ct-bar .ct-btn{width:100%}
+html body .pk-price{flex-wrap:wrap}
+html body .pk-price .pk-ask{width:100% !important;margin:6px 0 0 !important}
+html body .ct-item{padding:16px}
+html body .ct-top{flex-wrap:wrap}
+html body .ct-top .ct-price{order:3;width:100%;margin:0}
+html body .ct-del{margin-left:auto}
+html body .ct-opt{grid-template-columns:minmax(0,1fr);gap:4px}
+html body .ct-ol{min-height:0}
+html body .ct-sum{flex-direction:column;align-items:stretch;gap:14px;padding:20px 16px}
+html body .ct-sum strong{align-items:flex-start}
+html body .cf-item{flex-direction:column;align-items:stretch;padding:16px}
+html body .ct-btn,html body .ct-chip,html body .ct-del{transition:none}
+}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -205,10 +298,10 @@ html body .ct-box{display:grid;place-items:center;height:160px;border:2px dashed
     <div id="sec-collab" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">협업 작가 안내</div>
     <div class="cb-list" id="cb-list"></div>
 
-    <!-- 장바구니 (자리만 잡아 둠) -->
+    <!-- 장바구니 -->
     <div class="pk-divider" role="separator"></div>
     <div id="sec-cart" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">장바구니</div>
-    <div class="ct-box">장바구니가 들어갈 자리예요. (준비 중)</div>
+    <div id="ct"></div>
 
     <!-- 신청 양식 -->
     <div class="pk-divider" role="separator"></div>
@@ -582,6 +675,7 @@ window.__orbitaApp=function(){
       if(f.type==='pages')pgRender(f,it,uid,box);
       if(f.type==='checks'&&f.max){var ins=box.querySelectorAll('input[type=checkbox]');var n=[].filter.call(ins,function(i){return i.checked;}).length;[].forEach.call(ins,function(i){i.disabled=!i.checked&&n>=f.max;});}
     });
+    ctTrim(it);
   }
   function closeModal(){
     if(!modal) return; modal.remove();overlay.remove();modal=overlay=null;
@@ -599,7 +693,7 @@ window.__orbitaApp=function(){
     if(it.knote) h+='<p class="af-mhint">※ '+esc(it.knote)+'</p>';
     if(chips&&chips.length) h+='<ul class="af-chips">'+chips.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
     it.f.forEach(function(f){h+=fieldHTML(f,v[f.k],uid);});
-    h+='</div><div class="af-mfoot">'+(picked[it.id]?'<button type="button" class="af-btn af-btn-danger" data-act="remove">선택 해제</button>':'')+'<span class="af-spacer"></span><button type="button" class="af-btn" data-act="cancel">취소</button><button type="button" class="af-btn af-btn-main" data-act="save" style="height:40px;font-size:14px;padding:0 20px;">'+(picked[it.id]?'수정 완료':'선택 완료')+'</button></div>';
+    h+='</div><div class="af-mfoot">'+(picked[it.id]?'<button type="button" class="af-btn af-btn-danger" data-act="remove">장바구니에서 삭제</button>':'')+'<span class="af-spacer"></span><button type="button" class="af-btn" data-act="cancel">취소</button><button type="button" class="af-btn af-btn-main" data-act="save" style="height:40px;font-size:14px;padding:0 20px;">'+'작성 완료'+'</button></div>';
     modal.innerHTML=h;
     document.body.appendChild(overlay);document.body.appendChild(modal);
     syncModal(it,uid);
@@ -626,7 +720,7 @@ window.__orbitaApp=function(){
       var act=a.getAttribute('data-act');
       if(act==='cancel') return closeModal();
       if(act==='remove'){delete picked[it.id];order=order.filter(function(x){return x!==it.id;});refreshBtn(it.id);closeModal();return update();}
-      if(act==='save'){var nv={};it.f.forEach(function(f){if(f.type==='sec'||!shown(f,it,uid))return;nv[f.k]=readField(f,uid);if(f.extra){var xs={};modal.querySelectorAll('.af-mfield[data-k="'+f.k+'"] .af-xin').forEach(function(x){if(!x.hidden&&x.value.trim())xs[x.getAttribute('data-opt')]=x.value.trim();});nv[f.k+'__x']=xs;}});if(it.parent&&pageField(it.parent).type==='radio')subsOf(it.parent).forEach(function(s){if(s.id!==it.id&&picked[s.id]){delete picked[s.id];order=order.filter(function(x){return x!==s.id;});}});picked[it.id]=nv;if(order.indexOf(it.id)<0)order.push(it.id);refreshBtn(it.id);setErr(2,'');closeModal();update();}
+      if(act==='save'){var nv={};it.f.forEach(function(f){if(f.type==='sec'||!shown(f,it,uid))return;nv[f.k]=readField(f,uid);if(f.extra){var xs={};modal.querySelectorAll('.af-mfield[data-k="'+f.k+'"] .af-xin').forEach(function(x){if(!x.hidden&&x.value.trim())xs[x.getAttribute('data-opt')]=x.value.trim();});nv[f.k+'__x']=xs;}});nv.__w=1;picked[it.id]=nv;if(order.indexOf(it.id)<0)order.push(it.id);refreshBtn(it.id);setErr(2,'');closeModal();update();}
     });
     document.addEventListener('keydown',onKey);
     var first=modal.querySelector('input:not([type=checkbox]),textarea'); (first||modal.querySelector('[data-act=save]')).focus({preventScroll:true});
@@ -637,8 +731,8 @@ window.__orbitaApp=function(){
     if(pageField(it)){var hd=w.querySelector('.af-xhead'),pn=w.querySelector('.af-pick');if(pn&&pn.hidden)hd.click();var sb=subsOf(it).filter(function(x){return x&&hasQ(x);})[0]||subsOf(it)[0];var r=sb&&w.querySelector('[data-go="'+sb.id+'"]');if(sb&&r)openModal(sb,r);}
     else openModal(it,w);};
   /* 패키지 안내 '이 구성으로 문의' → 신청 양식 팝업과 연결 */
-  document.querySelectorAll('.pk-ask').forEach(function(b){b.addEventListener('click',function(){var it=byId[b.getAttribute('data-pk')];if(it){if(window.__orbGa)window.__orbGa('package_ask',{item:fullName(it)});openModal(it,b);}});});
-  function syncAsk(){document.querySelectorAll('.pk-ask').forEach(function(b){var on=!!picked[b.getAttribute('data-pk')];b.classList.toggle('is-on',on);b.textContent=on?'문의 작성 완료 · 수정':'이 구성으로 문의';b.style.width='';var w=b.getBoundingClientRect().width;if(w)b.style.width=Math.ceil(w)+'px';});}
+  document.querySelectorAll('.pk-ask').forEach(function(b){b.addEventListener('click',function(){pkClick(b);});});
+  function syncAsk(){ctSync();}
   /* 마감일 */
   var dueDate=$('af-due-date'),dueWrap=$('af-due-date-wrap');
   var dues=form.querySelectorAll('input[name="af-due"]');
@@ -685,7 +779,7 @@ window.__orbitaApp=function(){
   }
   function quote(){
     var lines=[],base=0,tbd=false;
-    if(etcVal()){lines.push({n:'기타 디자인 문의',unit:null});tbd=true;}
+    if(etcOn()){lines.push({n:'기타 디자인 문의',unit:null});tbd=true;}
     order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else base+=c.sub-c.disc-(c.cb?c.cb.p:0);});
     var due=getDue(),rule=due?DUE_RULE[due.value]||{}:{},dueAdd=0,dueNote='';
     if(rule.mul){dueAdd=Math.round(base*(rule.mul-1));dueNote='커미션가 × '+rule.mul;}
@@ -708,7 +802,7 @@ window.__orbitaApp=function(){
     if(q.due&&q.dueAdd) L.push(['마감: '+q.due+(q.dueNote?' ('+q.dueNote+')':''),'+'+won(q.dueAdd)]);
     else if(q.due) L.push(['마감: '+q.due,'추가 금액 없음']);
     q.opts.forEach(function(o){L.push([o.n+' (최종 커미션가 +'+Math.round(o.rate*100)+'%)','+'+won(o.p)]);});
-    $('af-est-list').innerHTML=L.length?L.map(function(l){return '<li><span>'+esc(l[0])+'</span><span'+(l[1]==null?' class="af-est-tbd">상담 후 안내':'>'+esc(l[1]))+'</span></li>';}).join(''):'<li class="af-est-empty">신청 품목을 고르면 여기에 표시돼요.</li>';
+    $('af-est-list').innerHTML=L.length?L.map(function(l){return '<li><span>'+esc(l[0])+'</span><span'+(l[1]==null?' class="af-est-tbd">상담 후 안내':'>'+esc(l[1]))+'</span></li>';}).join(''):'<li class="af-est-empty">장바구니에 담으면 여기에 표시돼요.</li>';
     $('af-est-total').textContent=won(q.total);
     $('af-est-foot').hidden=!q.tbd;
   }
@@ -725,7 +819,7 @@ window.__orbitaApp=function(){
     var L=['[오르비타 디자인 커미션 신청서]',''];
     if(rowOn(1)){L.push(rowNo(1)+'. '+TT(1,'활동명 및 방송 주소'));if(vis($('af-name')))L.push('- '+SUBL('af-name','활동명')+': '+(val('af-name')||dash));if(vis($('af-url')))L.push('- '+SUBL('af-url','방송 주소')+': '+(val('af-url')||dash));L.push('');}
     var s2=L.length;L.push(rowNo(2)+'. '+TT(2,'신청 품목'));
-    if(!order.length&&!etcVal()) L.push(dash);
+    if(!order.length&&!etcOn()) L.push(dash);
     order.forEach(function(id,oi){var it=byId[id],v=picked[id],p=priceOf(it),sec=null;
       if(oi)L.push('');L.push('■ '+fullName(it));
       it.f.forEach(function(f){
@@ -741,7 +835,7 @@ window.__orbitaApp=function(){
         x=nm(x);
         L.push('- '+fname(f).replace(/^\d+\.\s*/,'')+': '+String(x).replace(/\n/g,'\n  '));
       });});
-    if(etcVal()){if(order.length)L.push('');L.push('■ 기타 디자인 문의','- 문의 내용: '+etcVal().replace(/\n/g,'\n  '));}
+    if(etcOn()){if(order.length)L.push('');L.push('■ 기타 디자인 문의','- 문의 내용: '+(etcVal()||dash).replace(/\n/g,'\n  '));}
     L.push('');if(!rowOn(2))L.splice(s2);
     if(rowOn(3))L.push(rowNo(3)+'. '+TT(3,'원하는 디자인 요소'),val('af-concept')||dash,'');
     if(rowOn(4))L.push(rowNo(4)+'. '+TT(4,'요청사항'),val('af-note')||dash,'');
@@ -763,7 +857,7 @@ window.__orbitaApp=function(){
     function fail(n,m){setErr(n,m);ok=false;if(!first)first=$('af-row-'+n);}
     [1,2,5].forEach(function(n){setErr(n,'');});
     if(rowOn(1)&&((vis($('af-name'))&&!val('af-name'))||(vis($('af-url'))&&!val('af-url')))) fail(1,'활동명과 방송 주소를 모두 적어 주세요.');
-    if(rowOn(2)&&!order.length&&!etcVal()) fail(2,'신청할 품목을 하나 이상 골라 주세요.');
+    if(rowOn(2)&&!order.length&&!etcOn()) fail(2,'장바구니에 품목을 먼저 담아 주세요.');
     var due=getDue();
     if(!rowOn(5)){}
     else if(!due) fail(5,'원하는 마감일을 골라 주세요.');
@@ -779,7 +873,7 @@ window.__orbitaApp=function(){
   resetBtn.addEventListener('click',function(){
     if(!armed){resetBtn.textContent='한 번 더 누르면 초기화';armed=setTimeout(function(){armed=null;resetBtn.textContent=RESET_T;},3000);return;}
     clearTimeout(armed);armed=null;resetBtn.textContent=RESET_T;
-    form.reset(); agree.checked=false; picked={}; order=[]; dueWrap.hidden=true; etcSync();
+    form.reset(); agree.checked=false; ctKeep(); dueWrap.hidden=true; etcSync();
     ITEMS.forEach(function(it){refreshBtn(it.id);}); if(colors)colors.innerHTML=''; addColor(); [1,2,5].forEach(function(n){setErr(n,'');}); msg.textContent='';
     update();
   });
@@ -847,6 +941,105 @@ window.__orbitaApp=function(){
   document.addEventListener('pointerover',function(e){var t=e.target.closest&&e.target.closest('.orbita-tip');if(t)placeTip(t);},true);
   document.addEventListener('focusin',function(e){var t=e.target.closest&&e.target.closest('.orbita-tip');if(t)placeTip(t);});
   window.addEventListener('resize',placeTips); window.addEventListener('load',placeTips); setTimeout(placeTips,0);
+  /* ===== 시안 3: 장바구니 (2026-12-27) =====
+     담긴 품목 = 신청 양식의 picked/order 그대로. 장바구니에서는 금액이 바뀌는 옵션을, 신청 양식에서는 작업 내용만 받음 */
+  var etcIn=false,undo=null,ctH='',cfH='';
+  var IC={cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',check:'<path d="M20 6 9 17l-5-5"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
+  function ico(n){return '<svg class="ct-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';}
+  function etcOn(){return etcIn;}
+  function isBase(m){return !!m&&(m.pm==='base'||m.pm==='basePer')&&+m.price>0;}
+  /* 장바구니에서 고르는 칸: 금액이 붙은 선택지, 그 선택지를 여는 질문, 개수, 신청 인원, 협업 할인 */
+  function cartKeys(it){if(it._ck)return it._ck;var K={},F={};it.f.forEach(function(f){if(f.k)F[f.k]=f;});
+    function put(k){var f=F[k];if(!f||f.page||K[k])return;K[k]=1;if(f.show)put(f.show.k);if(f.meta)Object.keys(f.meta).forEach(function(o){var p=f.meta[o].per;if(p&&F[p.k]&&F[p.k].type==='count')put(p.k);});}
+    it.f.forEach(function(f){if(f.type==='people'||f.disc||(f.meta&&Object.keys(f.meta).some(function(o){var m=f.meta[o];return m.pm&&m.pm!=='none'&&+m.price>0;})))put(f.k);});
+    return it._ck=K;}
+  function writeFields(it,v){var K=cartKeys(it);return it.f.filter(function(f){return f.type!=='sec'&&!f.page&&!K[f.k]&&shownV(f,it,v);});}
+  /* 신청 양식 팝업에는 작업 내용만: 옵션 칸과 내용이 없는 제목은 감춤 */
+  function ctTrim(it){var K=cartKeys(it),last=null,any=false;function end(){if(last)last.hidden=!any;}
+    [].forEach.call(modal.querySelector('.af-mbody').children,function(c){if(c.classList.contains('af-msec')){end();last=c;any=false;return;}
+      if(!c.classList.contains('af-mfield'))return;if(K[c.getAttribute('data-k')])c.hidden=true;if(!c.hidden)any=true;});end();}
+  function tidy(it,v){it.f.forEach(function(f){if(f.type==='sec'||f.page)return;if(!shownV(f,it,v)){delete v[f.k];delete v[f.k+'__x'];}else if(f.type==='count'&&!v[f.k])v[f.k]=1;});}
+  function ctAdd(id,o){undo=null;setErr(2,'');if(id==='__etc'){etcIn=true;return update();}
+    var it=byId[id];if(!it)return;var v=picked[id];if(!v){v=picked[id]={};if(it.parent)v[pageField(it.parent).k]=it.pv;order.push(id);}
+    if(o){var a=sel(v,o.k).slice();if(a.indexOf(o.o)<0)a.push(o.o);v[o.k]=a;}
+    tidy(it,v);if(window.__orbGa)window.__orbGa('cart_add',{item:fullName(it)});update();}
+  function ctDel(id){if(id==='__etc'){etcIn=false;undo={id:id,n:'기타 디자인 문의'};return update();}
+    undo={id:id,v:picked[id],i:order.indexOf(id),n:label(byId[id])};delete picked[id];order=order.filter(function(x){return x!==id;});update();}
+  function ctUndo(){var u=undo;undo=null;if(!u)return;if(u.id==='__etc')etcIn=true;else if(!picked[u.id]){picked[u.id]=u.v;order.splice(u.i,0,u.id);}update();}
+  function lastBase(it,v,f,o){if(!isBase(f.meta[o])||it.price)return false;var n=0;it.f.forEach(function(x){if(x.meta)sel(v,x.k).forEach(function(q){if(isBase(x.meta[q]))n++;});});return n<=1;}
+  function ctOpt(id,k,i){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0],o=f.opts[i],a=sel(v,k),on=a.indexOf(o)>-1;undo=null;
+    if(on&&lastBase(it,v,f,o))return;
+    if(f.type==='radio'){if(on)delete v[k];else v[k]=o;}
+    else{if(!on&&f.max&&a.length>=f.max)return;v[k]=on?a.filter(function(x){return x!==o;}):f.opts.filter(function(x){return x===o||a.indexOf(x)>-1;});if(!v[k].length)delete v[k];}
+    tidy(it,v);update();}
+  function ctStep(id,k,d){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0];undo=null;v[k]=Math.max(1,Math.min(f.max||10,(+v[k]||1)+d));update();}
+  function label(it){return it.g==='p'?it.cat+' '+it.name:(it.title||it.name);}
+  function pill(it){if(it.g==='p')return '<span class="pk-cat'+(it.chz?' pk-cat-chzzk':'')+'">'+esc(it.cat)+'</span>';return it.parent&&it.parent.name!==it.kind?'<span class="ct-cat">'+esc(it.parent.name)+'</span>':'';}
+  function short(it){return it.g==='p'?it.name:it.parent?it.kind:it.name;}
+  function goTo(sel){var e=document.querySelector(sel);if(!e)return;var y=Math.max(0,Math.round(e.getBoundingClientRect().top+window.scrollY-40));if(inIframe)parent.postMessage({type:'orbitaScroll',top:y},'*');else window.scrollTo({top:y,behavior:'smooth'});}
+
+  function optRow(it,v,f,sec){
+    var id=it.id,t=(f.label||'').replace(/^\d+\.\s*/,''),own=/^\d+\./.test(f.label||''),s=it.g==='p'&&sec&&!own?sec.replace(/^\d+\.\s*/,''):'';var cutT=t.split(' - ');if(!s&&cutT.length===2){s=cutT[0];t=cutT[1];}
+    var h='<div class="ct-opt"><div class="ct-ol">'+(s?'<span>'+esc(s)+'</span>':'')+(t?(s?'<small>'+esc(t)+'</small>':'<span>'+esc(t)+'</span>'):'')+'</div><div class="ct-ov">';
+    if(f.type==='count'||f.type==='people'){var n=+v[f.k]||1,u=f.unit||'명',K=function(d){return ' data-ct="step" data-id="'+id+'" data-k="'+f.k+'" data-d="'+d+'" data-key="'+id+'/'+f.k+d+'"';};
+      h+='<span class="ct-step"><button type="button"'+K(-1)+' aria-label="'+esc(t)+' 줄이기"'+(n<=1?' disabled':'')+'>−</button><b aria-live="polite">'+n+u+'</b><button type="button"'+K(1)+' aria-label="'+esc(t)+' 늘리기"'+(n>=(f.max||10)?' disabled':'')+'>+</button></span>'+(f.type==='people'?'<span class="ct-hint">2명부터 1명당 '+Math.round(TEAM_RATE*100)+'% 할인</span>':'');
+    }else f.opts.forEach(function(o,i){var on=sel(v,f.k).indexOf(o)>-1,m=o.match(/\(([^()]*\d원[^()]*)\)/),lk=on&&lastBase(it,v,f,o);
+      h+='<button type="button" class="ct-chip'+(on?' is-on':'')+'" aria-pressed="'+on+'"'+(lk?' aria-disabled="true" title="배너는 하나 이상 골라야 해요. 필요 없으면 품목을 삭제해 주세요."':'')+' data-ct="opt" data-id="'+id+'" data-k="'+f.k+'" data-i="'+i+'" data-key="'+id+'/'+f.k+i+'">'+(on?ico('check'):'')+'<span>'+esc(nm(o))+'</span>'+(m?'<em>'+esc(m[1])+'</em>':f.disc?'<em>−'+Math.round(f.disc*100)+'%</em>':'')+'</button>';});
+    return h+(f.hint?'<span class="ct-hint">'+esc(f.hint)+'</span>':'')+'</div></div>';}
+  function row(id){
+    if(id==='__etc')return '<li class="ct-item"><div class="ct-top"><span class="ct-name">기타 디자인 문의</span><span class="ct-price ct-tbd">상담 후 안내</span>'+delBtn(id,'기타 디자인 문의')+'</div></li>';
+    var it=byId[id],v=picked[id],c=itemCalc(id),K=cartKeys(it),sec=null,o='';
+    it.f.forEach(function(f){if(f.type==='sec'){sec=f.label;return;}if(K[f.k]&&shownV(f,it,v))o+=optRow(it,v,f,sec);});
+    var off=c.disc?'팀 할인 '+Math.round(c.rate*100)+'%':c.cb?'협업 할인 '+Math.round(c.cb.rate*100)+'%':'',cut=c.disc||(c.cb?c.cb.p:0);
+    return '<li class="ct-item"><div class="ct-top">'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span>'+(it.knote?'<span class="ct-note">'+esc(it.knote)+'</span>':'')+'<span class="ct-price">'+(cut?'<small>'+off+'</small><del>'+won(c.sub)+'</del>':'')+won(c.sub-cut)+'</span>'+delBtn(id,label(it))+'</div>'+
+      (it.incl&&it.incl.length?'<p class="ct-incl">'+it.incl.map(esc).join(' · ')+'</p>':'')+(o?'<div class="ct-opts">'+o+'</div>':'')+'</li>';}
+  function delBtn(id,n){return '<button type="button" class="ct-del" data-ct="del" data-id="'+id+'" data-key="'+id+'/del" aria-label="'+esc(n)+' 삭제">'+ico('trash')+'<span>삭제</span></button>';}
+  function ids(){return order.concat(etcIn?['__etc']:[]);}
+  function cartHTML(q){var L=ids(),u=undo?'<div class="ct-undo" role="status"><span>'+esc(undo.n)+' 품목을 삭제했어요.</span><button type="button" data-ct="undo" data-key="undo">되돌리기</button></div>':'';
+    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><span>포트폴리오나 패키지 안내에서 필요한 품목을 담아 주세요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
+    return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul><div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p><span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
+  function formHTML(){var L=order;
+    if(!ids().length)return '<div class="ct-empty ct-empty-s"><p>아직 담은 품목이 없어요</p><span>장바구니에 담은 품목만 여기에서 작성할 수 있어요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
+    return (L.length?'<ul class="cf-list">'+L.map(function(id){var it=byId[id],v=picked[id],c=itemCalc(id),w=writeFields(it,v).length,s=[];
+      if(v.people>1)s.push(v.people+'명');partsOf(it,v).forEach(function(p){if(!(it.parent&&it.hprice&&p.base))s.push(p.n);});if(c.cb)s.push(c.cb.who+' 협업');
+      return '<li class="cf-item'+(v.__w?' is-done':'')+'">'+'<div class="cf-t"><div>'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span></div><p>'+(s.length?esc(s.join(', ')):'추가 옵션 없음')+'</p></div>'+
+        (w?'<button type="button" class="ct-btn'+(v.__w?'':' ct-main')+'" data-ct="write" data-id="'+id+'" data-key="'+id+'/w" aria-haspopup="dialog">'+(v.__w?ico('check')+'작성 완료 · 수정':'내용 작성')+'</button>':'<span class="cf-no">따로 적을 내용이 없어요</span>')+'</li>';}).join('')+'</ul>':'');}
+  function put(el,h){var a=document.activeElement,k=a&&el.contains(a)&&a.getAttribute('data-key');el.innerHTML=h;if(k){var n=el.querySelector('[data-key="'+k+'"]');if(n&&!n.disabled)n.focus({preventScroll:true});}}
+  var ctEl=$('ct'),cfEl=document.createElement('div'),cfB=document.createElement('button');cfEl.id='cf';(function(){var p=$('af-items-p').parentNode;p.classList.add('cf-on');p.insertBefore(cfEl,p.firstChild);p.insertBefore(etcBox,$('af-err-2'));cfB.type='button';cfB.className='cf-back';cfB.textContent='품목이나 옵션 바꾸기';cfB.setAttribute('data-ct','go');cfB.setAttribute('data-to','#sec-cart');p.insertBefore(cfB,$('af-err-2'));})();
+
+  /* 포트폴리오: 지금 보고 있는 세부 품목의 금액 + 담기 */
+  var bar=document.createElement('div');bar.className='ct-bar';bar.id='ct-bar';$('pf-slidebox').parentNode.insertBefore(bar,$('pf-slidebox'));
+  var ALIAS={'커버곡·PV':'커버곡 썸네일'},barR=null,barH='';
+  function find(c,s,g){
+    if(c==='ETC')return {id:'__etc',t:'기타 디자인',p:'상담 후 안내',tbd:1};
+    var it=ITEMS.filter(function(x){return x.g==='s'&&x.name===c;})[0];if(!it)return null;
+    if(!pageField(it))return {id:it.id,t:it.name,p:won(it.price||0)};
+    s=ALIAS[s]||s;var sb=subsOf(it).filter(function(x){return x.kind.indexOf(s)===0;})[0];if(!sb)return null;
+    if(sb.hprice)return {id:sb.id,t:sb.title,n:sb.knote,p:won(sb.hprice)};
+    /* 배너: 종류를 한 번 더 고르는 품목은 그 선택지의 금액 */
+    var v={},r=null;v[pageField(it).k]=sb.pv;
+    sb.f.forEach(function(f){if(r||!f.meta||f.page||!shownV(f,sb,v))return;var B=f.opts.filter(function(o){return isBase(f.meta[o]);}),o=B.filter(function(o){return g&&nm(o).indexOf(g)===0;})[0]||(g?null:B[0]);
+      if(o)r={id:sb.id,o:{k:f.k,o:o},t:nm(o),p:won(+f.meta[o].price),n:f.meta[o].pm==='basePer'?'1개당':''};});
+    return r;}
+  function inCart(r){return r.id==='__etc'?etcIn:!!picked[r.id]&&(!r.o||sel(picked[r.id],r.o.k).indexOf(r.o.o)>-1);}
+  function addBtn(on){return on?ico('check')+'<span>담김 · 장바구니 보기</span>':ico('cart')+'<span>장바구니 담기</span>';}
+  function barDraw(){var a=window.__ctCur||[];barR=find(a[0],a[1],a[2]);bar.hidden=!barR;if(!barR)return;var on=inCart(barR);
+    var h='<div class="ct-bt"><span class="ct-name">'+esc(barR.t)+'</span>'+(barR.n?'<span class="ct-note">'+esc(barR.n)+'</span>':'')+'</div><span class="ct-price'+(barR.tbd?' ct-tbd':'')+'">'+barR.p+'</span><button type="button" class="ct-btn'+(on?' is-in':' ct-main')+'" data-ct="bar" data-key="bar">'+addBtn(on)+'</button>';
+    if(h!==barH)put(bar,barH=h);}
+  window.__ctSel=barDraw;
+  document.querySelectorAll('.pk-card').forEach(function(c){var b=c.querySelector('.pk-ask'),p=c.querySelector('.pk-price');if(b&&p){b.classList.add('ct-btn');p.appendChild(b);}});
+  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id])goTo('#sec-cart');else{ctAdd(id);pop(b);}}
+
+  function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH)put(ctEl,ctH=h);h=formHTML();if(h!==cfH)put(cfEl,cfH=h);etcBox.hidden=!etcIn;cfB.hidden=!n;
+    barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var on=!!picked[b.getAttribute('data-pk')];if(b.__on===on)return;b.__on=on;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on);});
+    if(inIframe&&ctSync.n!==n){ctSync.n=n;parent.postMessage({type:'orbitaCart',n:n},'*');}}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ct]');if(!b)return;var a=b.getAttribute('data-ct'),id=b.getAttribute('data-id'),k=b.getAttribute('data-k');
+    if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
+    else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='opt')ctOpt(id,k,+b.getAttribute('data-i'));else if(a==='step')ctStep(id,k,+b.getAttribute('data-d'));
+    else if(a==='go')goTo(b.getAttribute('data-to'));else if(a==='write')openModal(byId[id],b);});
+  /* 양식 초기화: 적은 내용만 지우고 장바구니(품목·옵션)는 그대로 */
+  function ctKeep(){order.forEach(function(id){var it=byId[id],K=cartKeys(it),v=picked[id];Object.keys(v).forEach(function(k){if(!K[k]&&!(it.parent&&k===pageField(it.parent).k))delete v[k];});});}
+  window.addEventListener('load',function(){if(inIframe)parent.postMessage({type:'orbitaCart',n:ids().length},'*');});
   update();
 })();
 
@@ -942,8 +1135,9 @@ window.__orbitaApp=function(){
     root.addEventListener('loadedmetadata',function(e){if(e.target.tagName==='VIDEO')fitMedia(e.target);},true);
     var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fitAll,120);});root.addEventListener('click',function(){setTimeout(fitAll,60);});})();
   window.addEventListener('resize',fixStage);
+  function ctSel(){var c=PF[cur],s=c&&c.subs?c.subs[sub]:null;window.__ctCur=[c.name,s?s.name:'',s&&s.groups?(s.groups[gSel]||{}).name:''];if(window.__ctSel)window.__ctSel();}
   function show(i,k){
-    cur=i;sub=k;idx=0;var c=PF[i],s=c.subs?c.subs[k]:null;
+    cur=i;sub=k;idx=0;setTimeout(ctSel,0);var c=PF[i],s=c.subs?c.subs[k]:null;
     /* 세부 품목 안에서 비율(형식) 고르기: vars */
     if(s&&s.vars){if(vCur!==s){vCur=s;vSel=0;}var base=s,vv=s.vars[vSel];s={name:base.name,fmt:vv.fmt,cols:vv.cols,tile:vv.tile,items:vv.items};
       varEl.hidden=false;varEl.innerHTML='<div class="pf-gg-hw"><button type="button" class="pf-gg-h" aria-haspopup="true" aria-expanded="false"><span>'+esc(vv.v)+'</span><span class="pf-caret" aria-hidden="true"></span></button><div class="pf-menu pf-gg-menu" hidden>'+base.vars.map(function(x,q){return '<button type="button" class="pf-mi'+(q===vSel?' is-on':'')+'" data-vs="'+q+'"><span>'+esc(x.v)+'</span><span class="pf-mi-tick" aria-hidden="true"></span></button>';}).join('')+'</div></div>';}
@@ -1083,7 +1277,7 @@ window.__orbitaApp=function(){
   rowEl.addEventListener('click',function(e){if(rowEl.classList.contains('has-theme')){theme=theme==='dark'?'light':'dark';setTheme(theme);return;}var b=e.target.closest('.pf-ri');if(!b)return;var it=list[ri];open({cap:it.cap,set:it.set},b);});
   varEl.addEventListener('click',function(e){var hb=e.target.closest('.pf-gg-h');if(hb){var m=varEl.querySelector('.pf-gg-menu'),o=m.hidden;m.hidden=!o;hb.setAttribute('aria-expanded',o?'true':'false');hb.parentNode.classList.toggle('is-open',o);e.stopPropagation();return;}var vs=e.target.closest('[data-vs]');if(vs){vSel=+vs.getAttribute('data-vs');show(cur,sub);}});
   document.addEventListener('click',function(e){if(!e.target.closest('#pf-var .pf-gg-hw')){var m=varEl.querySelector('.pf-gg-menu');if(m&&!m.hidden){m.hidden=true;m.parentNode.classList.remove('is-open');}}});
-  groupsEl.addEventListener('click',function(e){var hb=e.target.closest('.pf-gg-h');if(hb){var m=groupsEl.querySelector('.pf-gg-menu'),o=m.hidden;m.hidden=!o;hb.setAttribute('aria-expanded',o?'true':'false');hb.parentNode.classList.toggle('is-open',o);e.stopPropagation();return;}var gs=e.target.closest('[data-gs]');if(gs){gSel=+gs.getAttribute('data-gs');renderGroups(gCur);return;}var b=e.target.closest('[data-g]');if(b)open(gList[+b.getAttribute('data-g')],b);});
+  groupsEl.addEventListener('click',function(e){var hb=e.target.closest('.pf-gg-h');if(hb){var m=groupsEl.querySelector('.pf-gg-menu'),o=m.hidden;m.hidden=!o;hb.setAttribute('aria-expanded',o?'true':'false');hb.parentNode.classList.toggle('is-open',o);e.stopPropagation();return;}var gs=e.target.closest('[data-gs]');if(gs){gSel=+gs.getAttribute('data-gs');renderGroups(gCur);ctSel();return;}var b=e.target.closest('[data-g]');if(b)open(gList[+b.getAttribute('data-g')],b);});
   grid.addEventListener('click',function(e){var s=e.target.closest('.pf-gi');if(s)open(list[+s.getAttribute('data-k')],s);});
 
   /* 원본 보기 팝업 */
