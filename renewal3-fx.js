@@ -39,7 +39,7 @@
      본문으로 한 번 넘어간 뒤 다시 올라오면 입력 칸 대신 로고 + 슬로건이 나옴 (새로고침하면 다시 입력 화면)
      입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
   var introY=null,BASE=((document.currentScript&&document.currentScript.src)||'').replace(/[^\/]*$/,'');
-  (function(){var LEN=600,HOLD=120,SIDE=80,SK=SIDE/100,RAD=30*SK,LG=60*SK,LX=20*SK,LY=80,AUTO=1500,MORE=3,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=calm||matchMedia('(max-width:760px),(hover:none)').matches;
+  (function(){var LEN=600,HOLD=120,SIDE=80,SK=SIDE/100,RAD=30*SK,LG=60*SK,LX=20*SK,LY=80,AUTO=1500,MORE=3,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mob=matchMedia('(max-width:760px),(hover:none)').matches,flat=calm||mob;
     var ST=document.createElement('div'),OV=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
     ST.id='orbita-spread';OV.id='orbita-side';OV.appendChild(C);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
@@ -119,6 +119,8 @@
       if(top.__h!==h||top.style.overflow!=='clip'){top.__h=h;set(top,{height:h+'px','min-height':'0',overflow:'clip',display:'flow-root'});}}
     function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow','display'].forEach(function(k){top.style.removeProperty(k);});}
     var lt=setInterval(lock,500);
+    /* 모바일(2026-12-31 사용자 요청): 활동명 입력 없이 로고 → 슬로건만 차례로, 낮은 띠. 잠그지 않음 */
+    if(mob){unlock();passed=true;Q.classList.add('pass');dy=Math.round((449-384)/2);}
     document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button,[onclick]');if(t&&!OV.contains(t))unlock();},true);
     /* 다 나온 뒤 아래로 MORE번 더 내리면 넘어감. 첫 번째에 안내 문구를 보여 줌
        휠은 100px·0.15초마다 한 번으로 셈(트랙패드가 한꺼번에 세지 않게), 위로 올리거나 5초 쉬면 처음부터 */
@@ -229,9 +231,9 @@
     function nudgeR(n){if(n.offsetWidth>=W-2){n.style.setProperty('padding-left',W<1180+SIDE*2?SIDE+'px':'','important');n.style.setProperty('box-sizing','border-box','important');return;}
       n.style.removeProperty('left');n.style.removeProperty('max-width');if(getComputedStyle(n).position==='static')n.style.position='relative';if(n.offsetWidth>W-SIDE-20)n.style.setProperty('max-width',(W-SIDE-20)+'px','important');
       var d=SIDE+10-(n.getBoundingClientRect().left+window.scrollX);if(d>0)n.style.setProperty('left',Math.ceil(d)+'px','important');}
-    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat)H=Math.max(520,Math.round(H*.86));
+    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;var mk=W>760?.66:.52;if(mob)H=Math.round(384*mk)+72;else if(flat)H=Math.max(520,Math.round(H*.86));
       set(ST,{'margin':'0',width:W+'px',height:(flat?H:H+LEN+HOLD)+'px'});set(C,{height:H+'px'});
-      var k=Math.min(1,(W-48)/450,(H-60)/449);bk=k;B.style.transformOrigin='0 0';bx=Math.round((W-450*k)/2);by=Math.round((H-449*k)/2);B.style.left=bx+'px';B.style.top=by+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';place();
+      var k=mob?mk:Math.min(1,(W-48)/450,(H-60)/449);bk=k;B.style.transformOrigin='0 0';bx=Math.round((W-450*k)/2);by=Math.round((H-449*k)/2);B.style.left=bx+'px';B.style.top=by+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';place();
       var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});
       set(OV,{top:Math.round(ST.getBoundingClientRect().top-top.getBoundingClientRect().top)+'px',width:W+'px'});set(OV,flat?{height:H+'px'}:{bottom:'0'});
       navPlace();room();lock();if(flat)side(0);else go();}
