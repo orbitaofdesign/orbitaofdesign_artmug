@@ -235,20 +235,28 @@ html body #af .af-row{padding:18px 0}
 html body .cb-card{padding:12px}
 @media (max-width:960px){html body .pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){html body .pk-grid{grid-template-columns:minmax(0,1fr)}html body .pk-price{padding-top:12px}html body .pk-price .pk-ask{width:auto !important;margin:0 !important}html body .ct-bar{padding:12px 14px}html body .cf-item{padding:12px 14px}}
-/* 필독 안내사항: 한 줄 두 개 (2026-12-31 사용자 요청) */
-html body .orbita-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
-html body .orbita-item{padding-right:16px}
-html body .orbita-body{padding-left:0;font-size:14px;line-height:22px}
-html body .orbita-item[open] .orbita-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+/* 필독 안내사항: 한 줄 한 개, 박스 없이 글 + 구분선, 네모 번호 (2026-12-31 사용자 요청) */
+html body .orbita-faq{display:block;margin-top:0;border-top:1px solid var(--taupe)}
+html body .orbita-item,html body .orbita-item:hover{padding:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
+html body .orbita-item summary{min-height:26px;padding:13px 4px;gap:14px;cursor:inherit}
+html body .orbita-item .orbita-num{width:26px;height:26px;border-radius:4px !important;padding:0 !important;background:var(--beige);box-shadow:none !important}
+html body .orbita-item[open] .orbita-num{background:var(--yellow)}
+html body .orbita-item .orbita-digit{color:var(--taupe) !important;transform:none !important}
+html body .orbita-item .orbita-ttl{font-size:16px;line-height:26px;word-break:keep-all}
+html body .orbita-item .orbita-body{margin:0;padding:2px 44px 18px 44px;border:0;font-size:15px;line-height:24px}
 html body .nt-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 html body .nt-l li{position:relative;padding-left:12px}
-html body .nt-l li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+html body .nt-l li::before{content:"";position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
 html body .nt-n{margin:4px 0 0;padding-left:12px}
 html body .nt-l+.nt-n{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-@media (max-width:760px){html body .orbita-faq{grid-template-columns:minmax(0,1fr)}}
+@media (hover:hover){html body .orbita-item summary:hover .orbita-ttl{color:var(--gold)}}
+@media (max-width:760px){html body .orbita-item summary{padding:12px 2px;gap:12px;align-items:flex-start}html body .orbita-item .orbita-ttl{font-size:15px}html body .orbita-item .orbita-body{padding:0 2px 16px 40px;font-size:14px;line-height:23px}}
 html body .orbita-refund{color:var(--taupe)}html body .orbita-refund strong{font-weight:700;color:var(--ink)}
 /* 인트로 바로 다음: 위쪽 빈 여백 없이 (2026-12-31 사용자 요청) */
 html body #sec-notice{margin-top:0 !important}html body div:has(>#sec-notice){padding-top:40px !important}
+html body .orbita-faq details.orbita-item .orbita-num{display:flex;align-items:center;justify-content:center !important;box-shadow:none !important}
+html body .orbita-faq details.orbita-item .orbita-digit{position:static;display:block;width:auto;height:auto;margin:0;padding:0;line-height:26px;text-align:center;color:var(--taupe) !important}
+@media (max-width:760px){html body .orbita-item .orbita-plus{margin-top:6px}}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -294,40 +302,40 @@ html body #sec-notice{margin-top:0 !important}html body div:has(>#sec-notice){pa
     <!-- 필독 안내사항 항목 (번호 + 펼치기) -->
     <div class="orbita-faq">
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit">1</span></span><span class="orbita-ttl">문의 및 신청</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>첫 문의 시 <strong>신청 양식, 캐릭터 자료, 디자인 레퍼런스</strong>를 함께 첨부해 주세요.</li><li>희망하는 디자인에 대한 설명과 이미지 레퍼런스는 필수입니다. 별도의 레퍼런스가 없다면 페이지 내 작업 샘플을 활용해 주세요.</li><li>타 디자이너의 커미션 샘플은 레퍼런스로 받지 않습니다.</li><li>상담 완료 후 주문을 접수해 주세요. 사전 협의 없이 접수된 주문은 거절될 수 있습니다.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit">1</span></span><span class="orbita-ttl">첫 문의 시 신청 양식과 자료를 함께 보내주세요.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>신청 양식, 캐릭터 자료, 디자인 레퍼런스를 함께 첨부해 주세요.</li><li>희망하는 디자인에 대한 설명과 이미지 레퍼런스는 필수입니다. 별도의 레퍼런스가 없다면 페이지 내 작업 샘플을 활용해 주세요.</li><li>타 디자이너의 커미션 샘플은 레퍼런스로 받지 않습니다.</li><li><strong>기업 또는 MCN에 소속되어 활동하시는 경우, 방송인 개인 명의의 의뢰인지 소속사 명의의 의뢰인지 구분하여 기재해 주세요.</strong></li><li>상담 완료 후 주문을 접수해 주세요. 사전 협의 없이 접수된 주문은 거절될 수 있습니다.</li></ul></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">2</span></span><span class="orbita-ttl">작업 방향 및 준비 자료</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>캐릭터를 중심으로 한 깔끔하고 정돈된 디자인을 지향합니다. 화려한 이펙트나 복잡한 장식 위주의 디자인을 원하시는 경우 신청 전 작업 스타일을 충분히 확인해 주세요.</li><li><strong>100% 완성된 캐릭터 자료</strong>를 제공해 주세요. 3D 버추얼의 경우 가급적 2D 일러스트 또는 키워드와 색상 코드를 함께 전달해 주세요.</li><li>일러스트 작업은 포함되지 않으며, 필요한 경우 별도로 준비해 주세요.</li><li>제공 자료는 원작자의 2차 가공 허락을 받은 자료에 한하며, 관련 권리 문제는 신청자에게 책임이 있습니다.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">2</span></span><span class="orbita-ttl">신청 전 작업 스타일과 준비 자료를 확인해 주세요.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>캐릭터를 중심으로 한 깔끔하고 정돈된 디자인을 지향합니다. 화려한 이펙트나 복잡한 장식 위주의 디자인은 작업 방향과 맞지 않을 수 있습니다.</li><li><strong>100% 완성된 캐릭터 자료</strong>를 제공해 주세요. 3D 버추얼의 경우 가급적 2D 일러스트 또는 키워드와 색상 코드를 함께 전달해 주세요.</li><li>일러스트 작업은 포함되지 않으며, 필요한 경우 별도로 준비해 주세요.</li><li>제공 자료는 원작자의 2차 가공 허락을 받은 자료에 한하며, 관련 권리 문제는 신청자에게 책임이 있습니다.</li></ul></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">3</span></span><span class="orbita-ttl">작업 기간 및 일정</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>일반 마감 기준 <strong>작업 시작일로부터 최대 21일</strong> 소요됩니다. (신청자 피드백 대기 기간 제외)</li><li>1차 시안은 완성본에 가까운 형태로 전달해 드리며, 이후 컨펌 및 수정 과정을 거쳐 최종 완성됩니다.</li><li>작업 시작 예정일은 상담 시 안내하며, 결제일과 작업 시작일은 다를 수 있습니다.</li><li>희망 마감일이 있는 경우 빠른 마감 또는 지정일 마감 옵션을 이용해 주세요.</li><li>잦은 수정 요청 및 수정 범위에 따라 작업 기간이 연장될 수 있습니다.</li><li>사전에 협의된 일정 내 재촉은 삼가 주세요.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">3</span></span><span class="orbita-ttl">작업 기간은 시작일로부터 최대 21일 소요됩니다.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>일반 마감 기준이며, 신청자의 피드백 대기 기간은 제외됩니다.</li><li>작업 시작 예정일은 상담 시 안내하며, <strong>결제일과 작업 시작일은 다를 수 있습니다.</strong></li><li>1차 시안은 완성본에 가까운 형태로 전달해 드리며, 이후 컨펌 및 수정 과정을 거쳐 최종 완성됩니다.</li><li>희망 마감일이 있는 경우 빠른 마감 또는 지정일 마감 옵션을 이용해 주세요.</li><li>잦은 수정 요청 및 수정 범위에 따라 작업 기간이 연장될 수 있습니다.</li><li>사전에 협의된 일정 내 재촉은 삼가 주세요.</li></ul></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">4</span></span><span class="orbita-ttl">컨펌 및 수정</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>1차 시안 전달 후 컨펌 1회 진행하며, <strong>기존 디자인 방향 내에서 수정 횟수는 제한하지 않습니다.</strong></li><li>수정 사항은 가급적 한 번에 정리하여 전달해 주시고, 과도한 번복은 삼가 주세요.</li><li>최초 협의 내용의 변경 및 새로운 시안 제작에 준하는 수정은 추가 비용이 발생하거나 진행이 어려울 수 있습니다.</li><li>최종 완성 후에는 작가의 실수로 인한 경우를 제외하고 수정이 불가합니다.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">4</span></span><span class="orbita-ttl">기존 디자인 방향 내에서 수정 횟수는 제한하지 않습니다.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>1차 시안 전달 후 컨펌은 1회 진행됩니다.</li><li>수정 사항은 가급적 한 번에 정리하여 전달해 주시고, 과도한 번복은 삼가 주세요.</li><li>최초 협의 내용의 변경 및 새로운 시안 제작에 준하는 수정은 추가 비용이 발생하거나 진행이 어려울 수 있습니다.</li><li><strong>최종 완성 후에는 작가의 실수로 인한 경우를 제외하고 수정이 불가합니다.</strong></li></ul></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">5</span></span><span class="orbita-ttl">제공 파일 및 작업 사양</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>기본 제공 파일은 PNG입니다.</li><li>스케줄표는 PSD, 로딩 및 오프라인 화면은 모션 추가 시 MP4 파일을 함께 제공합니다.</li><li>일부 품목에 한해 이미지 및 텍스트 수정용 PSD 파일을 추가 구매하실 수 있습니다. <strong>(+30,000원)</strong></li><li>모든 작업에는 상업적 이용이 가능한 유·무료 폰트 및 소스를 사용합니다.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit" style="transform:translateX(-0.5px);">5</span></span><span class="orbita-ttl">기본 제공 파일은 PNG입니다.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>스케줄표는 PSD, 로딩 및 오프라인 화면은 모션 추가 시 MP4 파일을 함께 제공합니다.</li><li>일부 품목에 한해 이미지 및 텍스트 수정용 PSD 파일을 추가 구매하실 수 있습니다. <strong>(+30,000원)</strong></li><li>모든 작업에는 상업적 이용이 가능한 유·무료 폰트 및 소스를 사용합니다.</li></ul></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit">6</span></span><span class="orbita-ttl">작업 거절 및 진행 제한</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>작업 내용 및 방향성, 일정, 기타 작가의 판단에 따라 신청이 거절될 수 있습니다.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit">6</span></span><span class="orbita-ttl">상호 존중과 배려를 바탕으로 소통해 주세요.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>작업자에 대한 비하 및 모욕적인 언행, 강압적인 요구 등으로 원활한 소통이 어려울 경우 상담 및 작업 진행이 제한될 수 있습니다.</li><li>작업 내용 및 방향성, 일정, 기타 작가의 판단에 따라 신청이 거절될 수 있습니다.</li></ul></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit">7</span></span><span class="orbita-ttl">저작권 및 사용 범위</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>모든 디자인 작업물의 저작권은 <strong>ORBITA(오르비타)</strong>에게 있습니다.</li><li>사전 협의되지 않은 용도 변경, 무단 수정 및 배포, 자작 발언, 타 디자인 커미션 신청 시 레퍼런스 제공을 금지합니다.</li><li>방송 플랫폼 및 개인 SNS 등에 작업물을 게시할 경우 출처(작가명)를 기재해 주세요.</li></ul><p class="nt-n">※ <strong>방송용</strong> ─ 방송, 유튜브 등 콘텐츠 활용</p><p class="nt-n">※ <strong>상업용</strong> ─ 굿즈 제작 및 판매 등 직접적인 수익 창출</p></div>
+        <summary><span class="orbita-num"><span class="orbita-digit">7</span></span><span class="orbita-ttl">모든 디자인 작업물의 저작권은 ORBITA에게 있습니다.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>사전 협의되지 않은 용도 변경, 무단 수정 및 배포, 자작 발언을 금지합니다.</li><li>타 디자인 커미션 신청 시 작업물을 레퍼런스로 제공하는 행위 또한 금지합니다.</li><li>방송 플랫폼 및 개인 SNS 등에 작업물을 게시할 경우 출처(작가명)를 기재해 주세요.</li></ul><p class="nt-n">※ <strong>방송용</strong> ─ 방송, 유튜브 등 콘텐츠 활용</p><p class="nt-n">※ <strong>상업용</strong> ─ 굿즈 제작 및 판매 등 직접적인 수익 창출</p></div>
       </details>
       <details class="orbita-item">
-        <summary><span class="orbita-num"><span class="orbita-digit">8</span></span><span class="orbita-ttl">작업물 공개 및 홍보 활용</span><span class="orbita-plus" aria-hidden="true"></span></summary>
-        <div class="orbita-body"><ul class="nt-l"><li>모든 작업물은 작가의 포트폴리오, 커미션 페이지 및 개인 SNS 등에 활용됩니다.</li><li>별도 요청이 없는 경우 신청자의 최초 공개 시점까지 비공개로 유지됩니다.</li><li>일정 기간 비공개(엠바고)를 희망하시는 경우 사전에 말씀해 주세요.</li><li><strong>완전 비공개(샘플 비공개) 요청 시 작업 금액의 50%가 추가됩니다.</strong> 작업 진행 중 또는 완료 후 비공개로 변경하는 경우에도 동일하게 적용됩니다.</li><li>작업물의 주요 내용 및 구성을 공개할 수 없는 경우에도 비공개 작업으로 분류될 수 있습니다.</li></ul></div>
+        <summary><span class="orbita-num"><span class="orbita-digit">8</span></span><span class="orbita-ttl">모든 작업물은 포트폴리오 및 홍보 목적으로 활용됩니다.</span><span class="orbita-plus" aria-hidden="true"></span></summary>
+        <div class="orbita-body"><ul class="nt-l"><li>작업물은 작가의 포트폴리오, 커미션 페이지 및 개인 SNS 등에 게시됩니다.</li><li>별도 요청이 없는 경우 신청자의 최초 공개 시점까지 비공개로 유지됩니다.</li><li>일정 기간 비공개(엠바고)를 희망하시는 경우 사전에 말씀해 주세요.</li><li><strong>완전 비공개(샘플 비공개) 요청 시 작업 금액의 50%가 추가됩니다.</strong> 작업 진행 중 또는 완료 후 비공개로 변경하는 경우에도 동일하게 적용됩니다.</li><li>작업물의 주요 내용 및 구성을 공개할 수 없는 경우에도 비공개 작업으로 분류될 수 있습니다.</li></ul></div>
       </details>
     </div>
     <p class="orbita-refund" style="margin:14px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ 환불은 아트머그 환불 규정에 따릅니다.</p>
-    <p class="orbita-refund" style="margin:2px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ <strong>신청서 제출 시 위 내용을 모두 확인하고 동의한 것으로 간주합니다.</strong></p>
+    <p class="orbita-refund" style="margin:2px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ 신청서 제출 시 위 안내사항을 모두 확인하고 동의한 것으로 간주합니다.</p>
     <p class="orbita-refund" style="margin:2px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ 공지사항 미숙지로 인해 발생하는 불이익은 신청자 본인에게 있습니다.</p>
 
     <!-- 포트폴리오 -->
