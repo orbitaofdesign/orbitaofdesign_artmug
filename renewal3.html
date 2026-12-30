@@ -138,6 +138,33 @@ html body .ct-btn,html body .ct-chip,html body .ct-del{transition:none}
 html body .pf-gg-h{color:var(--bg) !important}
 html body .pf-gg-h .pf-caret{border-color:var(--bg) !important}
 html body #ct-part[hidden]{display:none !important}
+/* 품목 추가 (2026-12-31) */
+html body #cf-add button{all:unset;box-sizing:border-box;cursor:pointer;transition:border-color .18s,color .18s}
+html body #cf-add button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+html body #cf-add :is(.ct-addb){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:1px dashed #C4BEB2;border-radius:12px;font-size:15px;font-weight:700;line-height:20px}
+html body #cf-add :is(.ct-add.is-open){padding:14px;background:#625E55;border:1px solid #FFD040;border-radius:12px}
+html body #cf-add :is(.ct-ah){display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:10px}
+html body #cf-add :is(.ct-ah b){flex:1;min-width:0;font-size:15px;font-weight:700;line-height:20px;color:#F8F6F0}
+html body #cf-add :is(.ct-ab){flex:none;display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 10px 0 6px;border:1px solid #777166;border-radius:8px;font-size:13px;line-height:20px;color:#F8F6F0}
+html body #cf-add :is(.ct-ab svg){width:16px;height:16px}
+html body #cf-add :is(.ct-ax){flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#C4BEB2}
+html body #cf-add :is(.ct-ax span){display:none}
+html body #cf-add :is(.ct-ac,.ct-ad){display:grid;gap:6px}
+html body #cf-add :is(.ct-ai){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid #777166;border-radius:8px;background:#514D45;font-size:15px;font-weight:500;line-height:20px;color:#F8F6F0;text-align:left}
+html body #cf-add :is(.ct-ai small){display:block;font-size:13px;font-weight:400;line-height:18px;color:#C4BEB2}
+html body #cf-add :is(.ct-ai em){flex:none;font-style:normal;font-size:14px;font-weight:700;color:#FFD040;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #cf-add :is(.ct-ai svg){width:16px;height:16px;color:#C4BEB2}
+html body #cf-add :is(.ct-ai.is-in){opacity:.55}
+html body #cf-add :is(.ct-ai.is-in em){color:#C4BEB2}
+html body #cf-add{margin-top:2px}
+html body #cf-add .ct-addb{height:52px;border-color:#777166;color:#514D45}
+html body #cf-add .ct-add.is-open{padding:16px 20px 20px}
+html body #cf-add .ct-ah b{font-size:16px}
+html body #cf-add :is(.ct-ac){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #cf-add :is(.ct-ad){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #cf-add .ct-ai:disabled{cursor:default}
+@media (hover:hover){html body #cf-add :is(.ct-ai:not(:disabled),.ct-ab):hover{border-color:#FFD040}html body #cf-add .ct-addb:hover{border-color:#514D45;border-style:solid}html body #cf-add .ct-ax:hover{color:#F8F6F0}}
+@media (max-width:760px){html body #cf-add :is(.ct-ac,.ct-ad){grid-template-columns:minmax(0,1fr)}html body #cf-add .ct-add.is-open{padding:14px}html body #cf-add button{transition:none}}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -697,7 +724,7 @@ window.__orbitaApp=function(){
     if(it.knote) h+='<p class="af-mhint">※ '+esc(it.knote)+'</p>';
     if(chips&&chips.length) h+='<ul class="af-chips">'+chips.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
     it.f.forEach(function(f){h+=fieldHTML(f,v[f.k],uid);});
-    h+='</div><div class="af-mfoot">'+(picked[it.id]?'<button type="button" class="af-btn af-btn-danger" data-act="remove">장바구니에서 삭제</button>':'')+'<span class="af-spacer"></span><button type="button" class="af-btn" data-act="cancel">취소</button><button type="button" class="af-btn af-btn-main" data-act="save" style="height:40px;font-size:14px;padding:0 20px;">'+'작성 완료'+'</button></div>';
+    h+='</div><div class="af-mfoot">'+(picked[it.id]?'<button type="button" class="af-btn af-btn-danger" data-act="remove">목록에서 삭제</button>':'')+'<span class="af-spacer"></span><button type="button" class="af-btn" data-act="cancel">취소</button><button type="button" class="af-btn af-btn-main" data-act="save" style="height:40px;font-size:14px;padding:0 20px;">'+'작성 완료'+'</button></div>';
     modal.innerHTML=h;
     document.body.appendChild(overlay);document.body.appendChild(modal);
     syncModal(it,uid);
@@ -948,7 +975,7 @@ window.__orbitaApp=function(){
   /* ===== 시안 3: 장바구니 (2026-12-27) =====
      담긴 품목 = 신청 양식의 picked/order 그대로. 장바구니에서는 금액이 바뀌는 옵션을, 신청 양식에서는 작업 내용만 받음 */
   var etcIn=false,undo=null,ctH='',cfH='';
-  var IC={cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',check:'<path d="M20 6 9 17l-5-5"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
+  var IC={cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',check:'<path d="M20 6 9 17l-5-5"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
   function ico(n){return '<svg class="ct-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';}
   function etcOn(){return etcIn;}
   function isBase(m){return !!m&&(m.pm==='base'||m.pm==='basePer')&&+m.price>0;}
@@ -1001,17 +1028,34 @@ window.__orbitaApp=function(){
       (it.incl&&it.incl.length?'<p class="ct-incl">'+it.incl.map(esc).join(' · ')+'</p>':'')+(o?'<div class="ct-opts">'+o+'</div>':'')+'</li>';}
   function delBtn(id,n){return '<button type="button" class="ct-del" data-ct="del" data-id="'+id+'" data-key="'+id+'/del" aria-label="'+esc(n)+' 삭제">'+ico('trash')+'<span>삭제</span></button>';}
   function ids(){return order.concat(etcIn?['__etc']:[]);}
+  /* 품목 추가: 품목 → 세부 품목. 장바구니 창(cart)과 신청 양식(form)이 따로 열림. null 닫힘, -1 품목 고르기, 0~ 세부 품목 */
+  var addAt={cart:null,form:null},CATS=null;
+  function details(it){if(!pageField(it))return [{id:it.id,t:it.name,p:won(it.price||0)}];var L=[];
+    subsOf(it).forEach(function(sb){if(sb.hprice){L.push({id:sb.id,t:sb.title||sb.kind,n:sb.knote,p:won(sb.hprice)});return;}
+      var v={};v[pageField(it).k]=sb.pv;sb.f.forEach(function(f){if(!f.meta||f.page||!shownV(f,sb,v))return;f.opts.forEach(function(o,i){if(isBase(f.meta[o]))L.push({id:sb.id,o:{k:f.k,o:o},i:i,t:nm(o),n:f.meta[o].pm==='basePer'?'1개당':'',p:won(+f.meta[o].price)});});});});
+    return L;}
+  function cats(){if(CATS)return CATS;CATS=[{n:'패키지',d:ITEMS.filter(function(x){return x.g==='p';}).map(function(x){return {id:x.id,t:label(x),p:won(x.price||0)};})}];
+    ITEMS.forEach(function(x){if(x.g!=='s')return;var d=details(x);if(d.length)CATS.push({n:x.name,d:d,one:!pageField(x)});});
+    CATS.push({n:'기타 디자인 문의',d:[{id:'__etc',t:'기타 디자인 문의',p:'상담 후 안내'}],one:true});return CATS;}
+  function addHTML(w){var s=addAt[w],B=function(i,c,h,k){return '<button type="button" class="'+c+'" data-ct="addui" data-k="'+w+'" data-i="'+i+'" data-key="add/'+w+'/'+k+'">'+h+'</button>';};
+    if(s===null)return '<div class="ct-add">'+B('-1','ct-addb',ico('plus')+'<span>품목 추가</span>','open')+'</div>';
+    function pick(d,cls,name){var on=inCart(d);return '<button type="button" class="'+cls+(on?' is-in':'')+'"'+(on?' disabled':'')+' data-ct="addit" data-id="'+d.id+'"'+(d.o?' data-d="'+d.o.k+'" data-i="'+d.i+'"':'')+' data-k="'+w+'" data-key="add/'+w+'/'+d.id+(d.o?d.i:'')+'"><span>'+esc(name||d.t)+(d.n?'<small>'+esc(d.n)+'</small>':'')+'</span><em>'+(on?'담김':d.p)+'</em></button>';}
+    var C=cats(),c=C[s],h='<div class="ct-add is-open" role="group" aria-label="품목 추가"><div class="ct-ah">'+(c?B('-1','ct-ab',ico('left')+'<span>품목</span>','back'):'')+'<b>'+(c?esc(c.n)+' · 세부 품목 선택':'품목 선택')+'</b>'+B('x','ct-ax',ico('x')+'<span>닫기</span>','close')+'</div><div class="'+(c?'ct-ad':'ct-ac')+'">';
+    h+=c?c.d.map(function(d){return pick(d,'ct-ai');}).join(''):C.map(function(x,i){return x.one?pick(x.d[0],'ct-ai',x.n):B(i,'ct-ai','<span>'+esc(x.n)+'</span>'+ico('right'),'c'+i);}).join('');
+    return h+'</div></div>';}
+  function addUi(w,i){if(!(w in addAt))return;addAt[w]=i==='x'?null:+i;ctSync();}
+  function addIt(id,w,k,i){var it=byId[id],o=null;if(id!=='__etc'&&!it)return;if(k){var f=it.f.filter(function(x){return x.k===k;})[0];if(!f||!f.opts[i])return;o={k:k,o:f.opts[i]};}if(w in addAt)addAt[w]=null;ctAdd(id,o);}
   function cartHTML(q){var L=ids(),u=undo?'<div class="ct-undo" role="status"><span>'+esc(undo.n)+' 품목을 삭제했어요.</span><button type="button" data-ct="undo" data-key="undo">되돌리기</button></div>':'';
-    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><span>포트폴리오나 패키지 안내에서 필요한 품목을 담아 주세요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
-    return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul><div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p><span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
+    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><span>포트폴리오나 패키지 안내에서 필요한 품목을 담아 주세요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>'+addHTML('cart');
+    return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul>'+addHTML('cart')+'<div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p><span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
   function formHTML(){var L=order;
     if(!ids().length)return '<div class="ct-empty ct-empty-s"><p>아직 담은 품목이 없어요</p><span>장바구니에 담은 품목만 여기에서 작성할 수 있어요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
     return (L.length?'<ul class="cf-list">'+L.map(function(id){var it=byId[id],v=picked[id],c=itemCalc(id),w=writeFields(it,v).length,s=[];
       if(v.people>1)s.push(v.people+'명');partsOf(it,v).forEach(function(p){if(!(it.parent&&it.hprice&&p.base))s.push(p.n);});if(c.cb)s.push(c.cb.who+' 협업');
       return '<li class="cf-item'+(v.__w?' is-done':'')+'">'+'<div class="cf-t"><div>'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span></div><p>'+(s.length?esc(s.join(', ')):'추가 옵션 없음')+'</p></div>'+
         (w?'<button type="button" class="ct-btn'+(v.__w?'':' ct-main')+'" data-ct="write" data-id="'+id+'" data-key="'+id+'/w" aria-haspopup="dialog">'+(v.__w?ico('check')+'작성 완료 · 수정':'내용 작성')+'</button>':'<span class="cf-no">따로 적을 내용이 없어요</span>')+'</li>';}).join('')+'</ul>':'');}
-  function put(el,h){var a=document.activeElement,k=a&&el.contains(a)&&a.getAttribute('data-key');el.innerHTML=h;if(k){var n=el.querySelector('[data-key="'+k+'"]');if(n&&!n.disabled)n.focus({preventScroll:true});}}
-  var ctEl=$('ct'),cfEl=document.createElement('div'),cfB=document.createElement('button');cfEl.id='cf';(function(){var p=$('af-items-p').parentNode;p.classList.add('cf-on');p.insertBefore(cfEl,p.firstChild);p.insertBefore(etcBox,$('af-err-2'));cfB.type='button';cfB.className='cf-back';cfB.textContent='품목이나 옵션 바꾸기';cfB.setAttribute('data-ct','go');cfB.setAttribute('data-to','#sec-cart');p.insertBefore(cfB,$('af-err-2'));})();
+  function put(el,h){var a=document.activeElement,k=a&&el.contains(a)&&a.getAttribute('data-key');el.innerHTML=h;if(k){var n=el.querySelector('[data-key="'+k+'"]')||(/^add/.test(k)?el.querySelector('[data-key^="add"]'):null);if(n&&!n.disabled)n.focus({preventScroll:true});}}
+  var ctEl=$('ct'),cfEl=document.createElement('div'),cfB=document.createElement('button'),caEl=document.createElement('div'),caH='';cfEl.id='cf';caEl.id='cf-add';(function(){var p=$('af-items-p').parentNode;p.classList.add('cf-on');p.insertBefore(cfEl,p.firstChild);p.insertBefore(etcBox,$('af-err-2'));p.insertBefore(caEl,$('af-err-2'));cfB.type='button';cfB.className='cf-back';cfB.textContent='장바구니에서 옵션 바꾸기';cfB.setAttribute('data-ct','go');cfB.setAttribute('data-to','#sec-cart');p.insertBefore(cfB,$('af-err-2'));})();
 
   /* 포트폴리오: 지금 보고 있는 세부 품목의 금액 + 담기 */
   var bar=document.createElement('div');bar.className='ct-bar';bar.id='ct-bar';$('pf-slidebox').parentNode.insertBefore(bar,$('pf-slidebox'));
@@ -1036,7 +1080,7 @@ window.__orbitaApp=function(){
   document.querySelectorAll('.pk-card').forEach(function(c){var b=c.querySelector('.pk-ask'),p=c.querySelector('.pk-price');if(b&&p){b.classList.add('ct-btn');p.appendChild(b);}});
   function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id])goTo('#sec-cart');else{ctAdd(id);pop(b);}}
 
-  function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH){put(ctEl,ctH=h);ctPost();}h=formHTML();if(h!==cfH)put(cfEl,cfH=h);etcBox.hidden=!etcIn;cfB.hidden=!n;
+  function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH){put(ctEl,ctH=h);ctPost();}h=formHTML();if(h!==cfH)put(cfEl,cfH=h);h=addHTML('form');if(h!==caH)put(caEl,caH=h);etcBox.hidden=!etcIn;cfB.hidden=!n;
     barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var on=!!picked[b.getAttribute('data-pk')];if(b.__on===on)return;b.__on=on;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on);});
   }
   function ctPost(){if(inIframe)parent.postMessage({type:'orbitaCart',n:ids().length,html:ctH},'*');}
@@ -1044,11 +1088,11 @@ window.__orbitaApp=function(){
   function ctAct(a,id,k,i,d,to,b){if(/^(del|opt|step|write)$/.test(a)&&!(picked[id]||id==='__etc'&&etcIn))return;
     if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
     else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='opt')ctOpt(id,k,+i);else if(a==='step')ctStep(id,k,+d);
-    else if(a==='go')goTo(to);else if(a==='write')openModal(byId[id],b);}
+    else if(a==='addui')addUi(k,i);else if(a==='addit')addIt(id,k,d,+i);else if(a==='go')goTo(to);else if(a==='write')openModal(byId[id],b);}
   /* 양식 초기화: 적은 내용만 지우고 장바구니(품목·옵션)는 그대로 */
   function ctKeep(){order.forEach(function(id){var it=byId[id],K=cartKeys(it),v=picked[id];Object.keys(v).forEach(function(k){if(!K[k]&&!(it.parent&&k===pageField(it.parent).k))delete v[k];});});}
   window.addEventListener('load',ctPost);
-  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi')ctPost();else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
+  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi')ctPost();else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go|addui|addit)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
   update();
 })();
 
