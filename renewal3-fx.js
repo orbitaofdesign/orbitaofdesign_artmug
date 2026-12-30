@@ -147,7 +147,7 @@
     ['wheel','touchmove','keydown'].forEach(function(k){window.addEventListener(k,function(e){if(k==='keydown'&&!/^(Arrow|Page|Home|End| )/.test(e.key))return;forced='';},{passive:true});});
     function navBuild(){if(flat)return;
       N.innerHTML='<hr><hr>';NAV.forEach(function(a){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
-        b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen&&!kWide)kSet(false);else kShow();return;}var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];if(a[0]==='intro')arm(true);navState();if(a[0]==='intro'&&mode==='b'){clickAt=0;unglide();return;}window.scrollTo({top:Math.max(0,Math.round(y)),behavior:'smooth'});});
+        b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen)kSet(false);else kSet(true);return;}var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];if(a[0]==='intro')arm(true);navState();if(a[0]==='intro'&&mode==='b'){clickAt=0;unglide();return;}window.scrollTo({top:Math.max(0,Math.round(y)),behavior:'smooth'});});
         b.addEventListener('mouseenter',function(){tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
         if(window.OrbIcons)window.OrbIcons.make(b.firstChild);});
       navPlace();navState();badge();}
@@ -192,15 +192,16 @@
     var kP=KS.querySelector('.p'),kB=KS.querySelector('.s'),kF=KS.querySelector('.f'),kT=KS.querySelector('footer');
     function kSay(m){try{f.contentWindow.postMessage(m,'*');}catch(e){}}
     function kPlace(){var r=f.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,on=!locked&&(flat?r.top<h*.5:mode==='b'&&Qn>.75);
-      KP.style.setProperty('display',on?'block':'none','important');if(!on)return;setTimeout(kBar,0);
-      var gut=w-r.right+20,wide=!flat&&gut>=256;if(wide!==kWide){kWide=wide;kOpen=wide;kP.classList.toggle('wide',wide);}
+      var gut=w-r.right+20,wide=!flat&&gut>=256;if(on&&wide!==kWide){kWide=wide;kOpen=wide;kP.classList.toggle('wide',wide);}
+      /* 접으면 동그란 버튼은 사이드 바가 없는 폰·터치에서만. PC는 사이드 바 장바구니 아이콘으로 다시 엶 (2026-12-31 사용자 요청) */
+      on=on&&(kOpen||flat);KP.style.setProperty('display',on?'block':'none','important');if(!on)return;setTimeout(kBar,0);
       kP.hidden=!kOpen;kF.hidden=kOpen;['left','right','top','bottom','width'].forEach(function(k){KP.style.removeProperty(k);});
       if(!kOpen){set(KP,{right:'16px',bottom:Math.round(Math.max(16,h*.14))+'px'});return;}
       if(wide){var cw=Math.min(340,Math.floor(gut-16)),t=Math.round(Math.max(24,h*.1));set(KP,{left:Math.round(w-gut+(gut-cw)/2)+'px',top:t+'px',width:cw+'px'});kP.style.maxHeight=(h-t-72)+'px';}
       else{set(KP,{right:'12px',bottom:'12px',width:Math.min(360,w-24)+'px'});kP.style.maxHeight=Math.round(w<=760?h*.75:h-24)+'px';}}
     /* 스크롤 막대가 생겨도 좌우 여백이 같게 */
     function kBar(){kB.style.paddingRight=Math.max(0,10-(kB.offsetWidth-kB.clientWidth))+'px';}
-    function kSet(o,fc){kOpen=o;untip();kPlace();if(fc)(o?KS.querySelector('.x'):kF).focus({preventScroll:true});}
+    function kSet(o,fc){kOpen=o;untip();kPlace();if(fc)(o?KS.querySelector('.x'):flat?kF:btn.cart||kF).focus({preventScroll:true});}
     function kShow(){if(kOpen){kP.classList.remove('hi');void kP.offsetWidth;kP.classList.add('hi');}else kSet(true,true);}
     function kFolds(){[].forEach.call(kB.querySelectorAll('.ct-item'),function(li){var o=li.querySelector('.ct-opts'),b=li.querySelector('.tg'),id=li.getAttribute('data-item');if(!o)return;
       if(!b){b=document.createElement('button');b.type='button';b.className='tg';b.setAttribute('data-key',id+'/tg');b.addEventListener('click',function(){kFold[id]=!kFold[id];kFolds();});li.insertBefore(b,o);}
