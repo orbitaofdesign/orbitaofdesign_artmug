@@ -137,6 +137,7 @@ html body .ct-btn,html body .ct-chip,html body .ct-del{transition:none}
 /* 배너 종류 고르기: 밝은 바탕 위라 어두운 글자 */
 html body .pf-gg-h{color:var(--bg) !important}
 html body .pf-gg-h .pf-caret{border-color:var(--bg) !important}
+html body #ct-part[hidden]{display:none !important}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -302,9 +303,9 @@ html body .pf-gg-h .pf-caret{border-color:var(--bg) !important}
     <div class="cb-list" id="cb-list"></div>
 
     <!-- 장바구니 -->
-    <div class="pk-divider" role="separator"></div>
+    <div id="ct-part"><div class="pk-divider" role="separator"></div>
     <div id="sec-cart" class="orb-sec" style="font-size:22px;font-weight:700;color:#F8F6F0;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">장바구니</div>
-    <div id="ct"></div>
+    <div id="ct"></div></div>
 
     <!-- 신청 양식 -->
     <div class="pk-divider" role="separator"></div>
@@ -979,7 +980,9 @@ window.__orbitaApp=function(){
   function label(it){return it.g==='p'?it.cat+' '+it.name:(it.title||it.name);}
   function pill(it){if(it.g==='p')return '<span class="pk-cat'+(it.chz?' pk-cat-chzzk':'')+'">'+esc(it.cat)+'</span>';return it.parent&&it.parent.name!==it.kind?'<span class="ct-cat">'+esc(it.parent.name)+'</span>':'';}
   function short(it){return it.g==='p'?it.name:it.parent?it.kind:it.name;}
-  function goTo(sel){var e=document.querySelector(sel);if(!e)return;var y=Math.max(0,Math.round(e.getBoundingClientRect().top+window.scrollY-40));if(inIframe)parent.postMessage({type:'orbitaScroll',top:y},'*');else window.scrollTo({top:y,behavior:'smooth'});}
+  /* 아트머그 안에서는 장바구니가 본문이 아니라 오른쪽 창(바깥 renewal3-fx.js)에 나옴 */
+  if(inIframe)$('ct-part').hidden=true;
+  function goTo(sel){if(sel==='#sec-cart'&&inIframe){parent.postMessage({type:'orbitaCartOpen'},'*');return;}var e=document.querySelector(sel);if(!e)return;var y=Math.max(0,Math.round(e.getBoundingClientRect().top+window.scrollY-40));if(inIframe)parent.postMessage({type:'orbitaScroll',top:y},'*');else window.scrollTo({top:y,behavior:'smooth'});}
 
   function optRow(it,v,f,sec){
     var id=it.id,t=(f.label||'').replace(/^\d+\.\s*/,''),own=/^\d+\./.test(f.label||''),s=it.g==='p'&&sec&&!own?sec.replace(/^\d+\.\s*/,''):'';var cutT=t.split(' - ');if(!s&&cutT.length===2){s=cutT[0];t=cutT[1];}
@@ -990,11 +993,11 @@ window.__orbitaApp=function(){
       h+='<button type="button" class="ct-chip'+(on?' is-on':'')+'" aria-pressed="'+on+'"'+(lk?' aria-disabled="true" title="배너는 하나 이상 골라야 해요. 필요 없으면 품목을 삭제해 주세요."':'')+' data-ct="opt" data-id="'+id+'" data-k="'+f.k+'" data-i="'+i+'" data-key="'+id+'/'+f.k+i+'">'+(on?ico('check'):'')+'<span>'+esc(nm(o))+'</span>'+(m?'<em>'+esc(m[1])+'</em>':f.disc?'<em>−'+Math.round(f.disc*100)+'%</em>':'')+'</button>';});
     return h+(f.hint?'<span class="ct-hint">'+esc(f.hint)+'</span>':'')+'</div></div>';}
   function row(id){
-    if(id==='__etc')return '<li class="ct-item"><div class="ct-top"><span class="ct-name">기타 디자인 문의</span><span class="ct-price ct-tbd">상담 후 안내</span>'+delBtn(id,'기타 디자인 문의')+'</div></li>';
+    if(id==='__etc')return '<li class="ct-item" data-item="__etc"><div class="ct-top"><span class="ct-name">기타 디자인 문의</span><span class="ct-price ct-tbd">상담 후 안내</span>'+delBtn(id,'기타 디자인 문의')+'</div></li>';
     var it=byId[id],v=picked[id],c=itemCalc(id),K=cartKeys(it),sec=null,o='';
     it.f.forEach(function(f){if(f.type==='sec'){sec=f.label;return;}if(K[f.k]&&shownV(f,it,v))o+=optRow(it,v,f,sec);});
     var off=c.disc?'팀 할인 '+Math.round(c.rate*100)+'%':c.cb?'협업 할인 '+Math.round(c.cb.rate*100)+'%':'',cut=c.disc||(c.cb?c.cb.p:0);
-    return '<li class="ct-item"><div class="ct-top">'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span>'+(it.knote?'<span class="ct-note">'+esc(it.knote)+'</span>':'')+'<span class="ct-price">'+(cut?'<small>'+off+'</small><del>'+won(c.sub)+'</del>':'')+won(c.sub-cut)+'</span>'+delBtn(id,label(it))+'</div>'+
+    return '<li class="ct-item" data-item="'+id+'"><div class="ct-top">'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span>'+(it.knote?'<span class="ct-note">'+esc(it.knote)+'</span>':'')+'<span class="ct-price">'+(cut?'<small>'+off+'</small><del>'+won(c.sub)+'</del>':'')+won(c.sub-cut)+'</span>'+delBtn(id,label(it))+'</div>'+
       (it.incl&&it.incl.length?'<p class="ct-incl">'+it.incl.map(esc).join(' · ')+'</p>':'')+(o?'<div class="ct-opts">'+o+'</div>':'')+'</li>';}
   function delBtn(id,n){return '<button type="button" class="ct-del" data-ct="del" data-id="'+id+'" data-key="'+id+'/del" aria-label="'+esc(n)+' 삭제">'+ico('trash')+'<span>삭제</span></button>';}
   function ids(){return order.concat(etcIn?['__etc']:[]);}
@@ -1033,16 +1036,19 @@ window.__orbitaApp=function(){
   document.querySelectorAll('.pk-card').forEach(function(c){var b=c.querySelector('.pk-ask'),p=c.querySelector('.pk-price');if(b&&p){b.classList.add('ct-btn');p.appendChild(b);}});
   function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id])goTo('#sec-cart');else{ctAdd(id);pop(b);}}
 
-  function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH)put(ctEl,ctH=h);h=formHTML();if(h!==cfH)put(cfEl,cfH=h);etcBox.hidden=!etcIn;cfB.hidden=!n;
+  function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH){put(ctEl,ctH=h);ctPost();}h=formHTML();if(h!==cfH)put(cfEl,cfH=h);etcBox.hidden=!etcIn;cfB.hidden=!n;
     barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var on=!!picked[b.getAttribute('data-pk')];if(b.__on===on)return;b.__on=on;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on);});
-    if(inIframe&&ctSync.n!==n){ctSync.n=n;parent.postMessage({type:'orbitaCart',n:n},'*');}}
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ct]');if(!b)return;var a=b.getAttribute('data-ct'),id=b.getAttribute('data-id'),k=b.getAttribute('data-k');
+  }
+  function ctPost(){if(inIframe)parent.postMessage({type:'orbitaCart',n:ids().length,html:ctH},'*');}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ct]');if(b)ctAct(b.getAttribute('data-ct'),b.getAttribute('data-id'),b.getAttribute('data-k'),b.getAttribute('data-i'),b.getAttribute('data-d'),b.getAttribute('data-to'),b);});
+  function ctAct(a,id,k,i,d,to,b){if(/^(del|opt|step|write)$/.test(a)&&!(picked[id]||id==='__etc'&&etcIn))return;
     if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
-    else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='opt')ctOpt(id,k,+b.getAttribute('data-i'));else if(a==='step')ctStep(id,k,+b.getAttribute('data-d'));
-    else if(a==='go')goTo(b.getAttribute('data-to'));else if(a==='write')openModal(byId[id],b);});
+    else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='opt')ctOpt(id,k,+i);else if(a==='step')ctStep(id,k,+d);
+    else if(a==='go')goTo(to);else if(a==='write')openModal(byId[id],b);}
   /* 양식 초기화: 적은 내용만 지우고 장바구니(품목·옵션)는 그대로 */
   function ctKeep(){order.forEach(function(id){var it=byId[id],K=cartKeys(it),v=picked[id];Object.keys(v).forEach(function(k){if(!K[k]&&!(it.parent&&k===pageField(it.parent).k))delete v[k];});});}
-  window.addEventListener('load',function(){if(inIframe)parent.postMessage({type:'orbitaCart',n:ids().length},'*');});
+  window.addEventListener('load',ctPost);
+  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi')ctPost();else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
   update();
 })();
 
@@ -1741,4 +1747,4 @@ window.__orbitaApp=function(){
   setTimeout(function(){go(null);},2500);
 })();
 </script>
-<script>/* 인트로 높이를 바깥에 알려 좌우 띠를 맞춤 */(function(){if(window.parent===window)return;window.addEventListener('message',function(e){if(e.source!==window.parent||!e.data||e.data.type!=='orbitaName')return;var i=document.getElementById('af-name'),v=String(e.data.name||'').slice(0,20);if(i&&v&&(!i.value||i.value===i.__orb)){i.value=i.__orb=v;i.dispatchEvent(new Event('input',{bubbles:true}));}});var n=document.querySelector('[data-noedit]'),l=-1;function s(f){if(!n)return;var h=n.getBoundingClientRect().height;if(f===true||h!==l){l=h;window.parent.postMessage({type:'orbitaIntroH',h:h},'*');}}s();setInterval(s,700);window.addEventListener('load',function(){s(true);});var K={notice:'#sec-notice',event:'#orb-notice',portfolio:'#sec-portfolio',package:'#sec-package',partners:'#sec-collab',application:'#sec-form',cart:'#sec-cart'},g0='';function w(f){var o={};for(var k in K){var e=document.querySelector(K[k]);if(e&&e.offsetHeight)o[k]=Math.round(e.getBoundingClientRect().top+window.scrollY);}var g=JSON.stringify(o);if(f===true||g!==g0){g0=g;window.parent.postMessage({type:'orbitaSide',pos:o},'*');}}setInterval(w,500);[800,2500,5000].forEach(function(t){setTimeout(function(){w(true);},t);});setTimeout(function(){s(true);},2500);})();</script></body></html>
+<script>/* 인트로 높이를 바깥에 알려 좌우 띠를 맞춤 */(function(){if(window.parent===window)return;window.addEventListener('message',function(e){if(e.source!==window.parent||!e.data||e.data.type!=='orbitaName')return;var i=document.getElementById('af-name'),v=String(e.data.name||'').slice(0,20);if(i&&v&&(!i.value||i.value===i.__orb)){i.value=i.__orb=v;i.dispatchEvent(new Event('input',{bubbles:true}));}});var n=document.querySelector('[data-noedit]'),l=-1;function s(f){if(!n)return;var h=n.getBoundingClientRect().height;if(f===true||h!==l){l=h;window.parent.postMessage({type:'orbitaIntroH',h:h},'*');}}s();setInterval(s,700);window.addEventListener('load',function(){s(true);});var K={notice:'#sec-notice',event:'#orb-notice',portfolio:'#sec-portfolio',package:'#sec-package',partners:'#sec-collab',application:'#sec-form'},g0='';function w(f){var o={};for(var k in K){var e=document.querySelector(K[k]);if(e&&e.offsetHeight)o[k]=Math.round(e.getBoundingClientRect().top+window.scrollY);}var g=JSON.stringify(o);if(f===true||g!==g0){g0=g;window.parent.postMessage({type:'orbitaSide',pos:o},'*');}}setInterval(w,500);[800,2500,5000].forEach(function(t){setTimeout(function(){w(true);},t);});setTimeout(function(){s(true);},2500);})();</script></body></html>
