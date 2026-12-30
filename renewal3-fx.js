@@ -120,7 +120,7 @@
     function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow','display'].forEach(function(k){top.style.removeProperty(k);});}
     var lt=setInterval(lock,500);
     /* 모바일(2026-12-31 사용자 요청): 활동명 입력 없이 로고 → 슬로건만 차례로, 낮은 띠. 잠그지 않음 */
-    if(mob){unlock();passed=true;Q.classList.add('pass');dy=Math.round((449-384)/2);}
+    if(mob){unlock();passed=true;} /* 그림은 본문 파일(renewal3.html의 #mi)이 그림 */
     document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button,[onclick]');if(t&&!OV.contains(t))unlock();},true);
     /* 다 나온 뒤 아래로 MORE번 더 내리면 넘어감. 첫 번째에 안내 문구를 보여 줌
        휠은 100px·0.15초마다 한 번으로 셈(트랙패드가 한꺼번에 세지 않게), 위로 올리거나 5초 쉬면 처음부터 */
@@ -231,9 +231,9 @@
     function nudgeR(n){if(n.offsetWidth>=W-2){n.style.setProperty('padding-left',W<1180+SIDE*2?SIDE+'px':'','important');n.style.setProperty('box-sizing','border-box','important');return;}
       n.style.removeProperty('left');n.style.removeProperty('max-width');if(getComputedStyle(n).position==='static')n.style.position='relative';if(n.offsetWidth>W-SIDE-20)n.style.setProperty('max-width',(W-SIDE-20)+'px','important');
       var d=SIDE+10-(n.getBoundingClientRect().left+window.scrollX);if(d>0)n.style.setProperty('left',Math.ceil(d)+'px','important');}
-    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;var mk=W>760?.66:.52;if(mob)H=Math.round(384*mk)+72;else if(flat)H=Math.max(520,Math.round(H*.86));
+    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(mob){set(ST,{display:'none'});set(OV,{display:'none'});room();return;}if(flat)H=Math.max(520,Math.round(H*.86));
       set(ST,{'margin':'0',width:W+'px',height:(flat?H:H+LEN+HOLD)+'px'});set(C,{height:H+'px'});
-      var k=mob?mk:Math.min(1,(W-48)/450,(H-60)/449);bk=k;B.style.transformOrigin='0 0';bx=Math.round((W-450*k)/2);by=Math.round((H-449*k)/2);B.style.left=bx+'px';B.style.top=by+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';place();
+      var k=Math.min(1,(W-48)/450,(H-60)/449);bk=k;B.style.transformOrigin='0 0';bx=Math.round((W-450*k)/2);by=Math.round((H-449*k)/2);B.style.left=bx+'px';B.style.top=by+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';place();
       var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});
       set(OV,{top:Math.round(ST.getBoundingClientRect().top-top.getBoundingClientRect().top)+'px',width:W+'px'});set(OV,flat?{height:H+'px'}:{bottom:'0'});
       navPlace();room();lock();if(flat)side(0);else go();}
