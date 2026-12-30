@@ -161,7 +161,7 @@
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaCart'){cartN=Math.max(0,+e.data.n||0);if(!kFly)badge();}});
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaScroll'){forced=held='';navState();}});
     window.addEventListener('scroll',navState,{passive:true});
-    if(!flat){var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
+    if(!flat){var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js?v=2';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
     /* 본문의 팝업과 이동 위치가 바에 가리지 않게 바 높이를 본문에 알려 줌 */
     function tell(){try{f.contentWindow.postMessage({type:'orbitaBar',h:BAR},'*');}catch(e){}}
     f.addEventListener('load',tell);tell();setTimeout(tell,1500);setTimeout(tell,4000);
