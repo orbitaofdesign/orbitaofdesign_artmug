@@ -63,7 +63,7 @@
     var Q=S.querySelector('.w');
     /* 상단 바: 사이드 바의 로고 / 아이콘 / 문의·후기 구성을 그대로 가로로. 아이콘 색은 사용자 색상표 */
     NS.innerHTML='<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0;cursor:inherit}'+
-      '.n{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.5vw,24px);width:100%;max-width:'+BW+'px;height:'+BAR+'px;margin:0 auto;padding:0 16px;background:#514D45;pointer-events:auto}'+
+      '.n{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.5vw,24px);width:100%;height:'+BAR+'px;padding:0 16px;background:#514D45;pointer-events:auto}'+
       '.n>svg{display:block;flex:none;width:48px;height:48px}.n hr{flex:none;width:1px;height:40px;border:0;background:#777166}'+
       '.n button{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:0;background:none;color:#C4BEB2;font-size:26px;transition:background-color .18s,color .18s;--orb-accent:#FFD040}'+
       '.n button:hover,.n button:focus-visible{background:#625E55;color:#F8F6F0}.n button:focus-visible{outline:2px solid #FFD040;outline-offset:2px}'+
@@ -77,13 +77,15 @@
     function gutL(){return Math.max(0,Math.round((W-BW)/2));}
     function small(){var c=S.querySelector('.c');return Math.min(H,Math.round(c.offsetTop+c.offsetHeight-(Q.offsetHeight-(c.offsetTop+c.offsetHeight)))+PAD*2);}
     /* 대문 높이를 h로. 바가 이미 위에 붙어 있으면 읽던 본문이 움직이지 않게 스크롤을 같이 맞춤 */
-    function tall(h){var b0=ST.getBoundingClientRect().bottom-BAR;PH=h;lay();var b1=ST.getBoundingClientRect().bottom-BAR,over=Math.min(0,b0)-Math.min(0,b1);if(over>0)window.scrollTo({top:window.scrollY-over,behavior:'instant'});go();}
+    function tall(h){var b0=ST.getBoundingClientRect().bottom-BAR;PH=h;lay();var b1=ST.getBoundingClientRect().bottom-BAR,over=Math.min(0,b0)-Math.min(0,b1);if(over>0)window.scrollTo({top:window.scrollY-over,behavior:'instant'});go();
+      /* 스크롤 없이 본문이 올라오므로, 아트머그 쪽 연결 코드가 보이는 위치를 본문에 다시 알리게 함(안 하면 본문의 나타나는 효과가 멈춤) */
+      window.dispatchEvent(new Event('scroll'));}
     function lay(){set(ST,{height:(PH+LEN+HOLD+BAR)+'px'});set(C,{height:PH+'px'});set(OV,{top:Math.round(ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top)+'px'});}
     /* 좁히기. 한 번 줄어들면 새로고침 전까지 유지 */
-    function slim(){if(narrow||!shown||cur<LEN||window.scrollY<introY()+HOLD+8)return;collapse();if(!done&&LEN)return;narrow=true;if(!calm)set(C,{transition:'clip-path .7s cubic-bezier(.4,0,.2,1)'});circle(1);
-      var h0=PH,h1=small(),t0=0,R=document.documentElement,a=R.style.overflowAnchor;R.style.overflowAnchor='none';
-      requestAnimationFrame(function t(n){t0=t0||n;var u=calm?1:Math.min(1,(n-t0)/700);tall(Math.round(h0+(h1-h0)*u*u*(3-2*u)));if(u<1)requestAnimationFrame(t);else setTimeout(function(){R.style.overflowAnchor=a;},100);});}
-    function circle(p){if(narrow)p=1;C.style.setProperty('clip-path',p>=1?edge():'circle('+(DOT+(Math.ceil(Math.hypot(W,H)/2)+2-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
+    function slim(){if(narrow||!shown||cur<LEN||window.scrollY<introY()+HOLD+8)return;var a=document.documentElement.style.overflowAnchor;collapse();if(!done&&LEN)return;narrow=true;if(!calm){set(C,{transition:'clip-path .7s cubic-bezier(.4,0,.2,1)'});N.style.transition='clip-path .7s cubic-bezier(.4,0,.2,1)';}circle(1);
+      var h0=PH,h1=small(),t0=0,R=document.documentElement;R.style.overflowAnchor='none';
+      requestAnimationFrame(function t(n){t0=t0||n;var u=calm?1:Math.min(1,(n-t0)/700);tall(Math.round(h0+(h1-h0)*u*u*(3-2*u)));if(u<1)requestAnimationFrame(t);else setTimeout(function(){R.style.overflowAnchor=a;window.dispatchEvent(new Event('scroll'));},100);});}
+    function circle(p){if(narrow)p=1;N.style.clipPath=edge();C.style.setProperty('clip-path',p>=1?edge():'circle('+(DOT+(Math.ceil(Math.hypot(W,H)/2)+2-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
     /* ---- 상단 바 아이콘: 이동할 곳은 본문(iframe)이 알려 주는 위치와 아트머그의 문의·후기 ---- */
     var N=NS.querySelector('.n'),NAV=[['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['cart','장바구니'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
     ['wheel','touchmove','keydown'].forEach(function(k){window.addEventListener(k,function(e){if(k==='keydown'&&!/^(Arrow|Page|Home|End| )/.test(e.key))return;forced='';},{passive:true});});
@@ -135,12 +137,12 @@
     var kP=KS.querySelector('.p'),kB=KS.querySelector('.s'),kF=KS.querySelector('.f'),kT=KS.querySelector('footer');
     function kSay(m){try{f.contentWindow.postMessage(m,'*');}catch(e){}}
     function kPlace(){var r=f.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,on=r.top<h*.5;
-      var gut=w-r.right+20,wide=!flat&&gut>=256;if(on&&wide!==kWide){kWide=wide;kOpen=wide;kP.classList.toggle('wide',wide);}
+      var gut=w-r.right,wide=!flat&&gut>=240;if(on&&wide!==kWide){kWide=wide;kOpen=wide;kP.classList.toggle('wide',wide);}
       /* 접으면 동그란 버튼은 상단 바가 없는 폰·터치에서만. PC는 상단 바 장바구니 아이콘으로 다시 엶 (2026-12-31 사용자 요청) */
       on=on&&(kOpen||flat);KP.style.setProperty('display',on?'block':'none','important');if(!on)return;setTimeout(kBar,0);
       kP.hidden=!kOpen;kF.hidden=kOpen;['left','right','top','bottom','width'].forEach(function(k){KP.style.removeProperty(k);});
       if(!kOpen){set(KP,{right:'16px',bottom:Math.round(Math.max(16,h*.14))+'px'});return;}
-      if(wide){var cw=Math.min(340,Math.floor(gut-16)),t=Math.round(Math.max(24,h*.1));set(KP,{left:Math.round(w-gut+(gut-cw)/2)+'px',top:t+'px',width:cw+'px'});kP.style.maxHeight=(h-t-72)+'px';}
+      if(wide){var cw=Math.min(340,Math.floor(gut-20)),t=Math.round(Math.max(24,h*.1));set(KP,{left:Math.round(w-gut+(gut-cw)/2)+'px',top:t+'px',width:cw+'px'});kP.style.maxHeight=(h-t-72)+'px';}
       else{set(KP,{right:'12px',bottom:'12px',width:Math.min(360,w-24)+'px'});kP.style.maxHeight=Math.round(w<=760?h*.75:h-BAR-24)+'px';}}
     /* 스크롤 막대가 생겨도 좌우 여백이 같게 */
     function kBar(){kB.style.paddingRight=Math.max(0,10-(kB.offsetWidth-kB.clientWidth))+'px';}
@@ -168,12 +170,12 @@
     /* 본문은 가운데. 세로 사이드 바가 없어 옆으로 밀지 않음 */
     function room(){var w=Math.min(BW,W);set(f,{width:w+'px','max-width':'none','margin-left':'0px'});var L=f.getBoundingClientRect().left+window.scrollX;set(f,{'margin-left':(gutL()-L)+'px'});}
     function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat){set(ST,{display:'none'});set(OV,{display:'none'});return;}
-      N.style.margin='0 0 0 '+gutL()+'px';if(!narrow)PH=H;set(ST,{margin:'0',width:W+'px'});lay();
+      if(!narrow)PH=H;set(ST,{margin:'0',width:W+'px'});lay();
       var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});
       set(OV,{top:Math.round(ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top)+'px',width:W+'px'});room();go();}
     /* 원이 다 퍼지고 스크롤이 멈추면, 퍼지는 데 쓴 스크롤 거리를 없애서 그냥 화면 한 장(대문)으로 남김. 보이는 화면은 그대로 */
     var idle=0;
-    function collapse(){if(done||!LEN||!shown)return;var y=window.scrollY,s=absY(ST);if(cur<LEN||y<s+LEN)return;done=true;var x=LEN+HOLD,R=document.documentElement,a=R.style.overflowAnchor;R.style.overflowAnchor='none';LEN=HOLD=0;size();window.scrollTo({top:Math.max(s,y-x),behavior:'instant'});pin();requestAnimationFrame(function(){requestAnimationFrame(function(){R.style.overflowAnchor=a;});});}
+    function collapse(){if(done||!LEN||!shown)return;var y=window.scrollY,s=absY(ST);if(cur<LEN||y<s+LEN)return;done=true;var x=LEN+HOLD,R=document.documentElement,a=R.style.overflowAnchor;R.style.overflowAnchor='none';LEN=HOLD=0;size();window.scrollTo({top:Math.max(s,y-x),behavior:'instant'});pin();requestAnimationFrame(function(){requestAnimationFrame(function(){if(!narrow)R.style.overflowAnchor=a;});});}
     function goal(){return Math.max(0,Math.min(LEN,-ST.getBoundingClientRect().top));}
     function pin(){var y=-OV.getBoundingClientRect().top,m=y>60?'fixed':y<30?'sticky':'';if(m&&NB.style.position!==m)NB.style.setProperty('position',m,'important');if(m==='fixed')set(NB,{left:'0',width:W+'px'});
       if(armed){var d=Math.abs(window.scrollY-introY());if(d<4)here=true;else if(here&&d>H*.5)arm(false);}}
