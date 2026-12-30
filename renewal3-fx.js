@@ -57,7 +57,7 @@
       '.w>*{opacity:0;transform:translateY(16px)}.on>*{opacity:1;transform:none;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1)}.on>.a{transition-delay:.1s}.on>.b{transition-delay:.75s}.on>.c{transition-delay:1.25s}'+
       'svg{display:block;width:224px;height:224px}.b{margin-top:52px;font-size:30px;line-height:44px;letter-spacing:.12em}.c{margin-top:4px;font-size:44px;line-height:60px;letter-spacing:-.05em;color:#FFD040}'+
       /* 일러스트: 진하기 .62, 왼쪽 글자 자리는 바탕색으로 덮음 */
-      '.art{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity 1.4s ease-out}.art.ok.on{opacity:1}.art canvas,.art b,.art i{position:absolute;left:0;top:0;width:100%;height:100%;display:block}.art canvas,.art b{opacity:.62}.art b{background:center/cover no-repeat}.art i{background:linear-gradient(90deg,#514D45 4%,rgba(81,77,69,.93) 22%,rgba(81,77,69,.72) 37%,rgba(81,77,69,.34) 51%,rgba(81,77,69,0) 68%)}'+
+      '.art{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity 1.4s ease-out}.art.ok.on{opacity:1}.art video,.art canvas,.art b,.art i{position:absolute;left:0;top:0;width:100%;height:100%;display:block}.art video,.art canvas,.art b{opacity:.62}.art b{background:center/cover no-repeat}.art i{background:linear-gradient(90deg,#514D45 4%,rgba(81,77,69,.93) 22%,rgba(81,77,69,.72) 37%,rgba(81,77,69,.34) 51%,rgba(81,77,69,0) 68%)}'+
       '.h{position:absolute;left:var(--l,6vw);bottom:14px;font-size:17px;line-height:28px;color:#C4BEB2;visibility:hidden}.arm .h{visibility:visible}'+
       /* 줄어든 뒤의 대문: 로고 144(2026-12-31 사용자 요청), 로고와 슬로건 사이 32 */
       '.sm>.a{width:144px;height:144px;transition:width .7s cubic-bezier(.4,0,.2,1),height .7s cubic-bezier(.4,0,.2,1),opacity .3s,transform .3s}.sm>.b{margin-top:32px;transition:margin .7s cubic-bezier(.4,0,.2,1),opacity .3s,transform .3s}.nt>*{transition:none!important}'+
@@ -77,7 +77,7 @@
       '<nav class="n" aria-label="바로 가기"></nav>';
     /* 대문 일러스트 (2026-12-31 사용자 요청): 로고·슬로건 뒤에 옅게 깔리는 레이어 모션. 왼쪽은 글자 자리라 진한 색으로 덮고 오른쪽으로 갈수록 드러남.
        원이 다 퍼진 뒤 나타나고, 대문이 화면에 보일 때만 움직임. 원본·모션 설명은 프로젝트 문서 orbita/일러스트-모션.md. ART_O: 진하기 */
-    var AB=S.querySelector('.art'),AC=AB.querySelector('canvas'),HA=0,HB=0,aDraw=null,aSeen=false,aX=0,aY=0,aMX=0,aMY=0;
+    var AB=S.querySelector('.art'),AC=AB.querySelector('canvas'),HA=0,HB=0,aDraw=null,aFilm=null,aSeen=false,aX=0,aY=0,aMX=0,aMY=0;
     function art(){var u=!narrow?0:HA>HB?Math.max(0,Math.min(1,(HA-PH)/(HA-HB))):1;
       /* 전체 화면: 화면을 꽉 채우고 오른쪽으로 조금 밀기 / 줄어든 뒤: 본문 폭 안에서 얼굴이 보이게 위쪽을 맞춤 */
       var h0=HA||PH,w0=Math.max(W,h0*16/9),x0=(W-w0)/2+W*.09,y0=-(w0*9/16-h0)*.3,nw=Math.min(BW,W),w1=nw*.94,x1=gutL()+nw-w1+nw*.03,y1=-w1*9/16*.015,m=function(a,b){return a+(b-a)*u;};
@@ -86,7 +86,11 @@
     function artLoad(){var P=BASE+'renewal/intro-art/',ld=function(s){return new Promise(function(r,j){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){r(i);};i.onerror=j;i.src=P+s;});};
       function still(){AC.style.display='none';AB.querySelector('b').style.backgroundImage='url("'+P+'still.webp")';AB.classList.add('ok');}
       var g=null;try{g=!calm&&AC.getContext('webgl',{alpha:false,antialias:false,failIfMajorPerformanceCaveat:true});}catch(e){}
-      if(!g){still();return;}
+      /* 그래픽 가속이 꺼진 PC: 같은 모션을 미리 찍어 둔 반복 영상(12초)으로. 영상도 안 되면 정지 그림 */
+      function film(){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.preload='auto';v.poster=P+'still.webp';v.src=P+'loop.mp4';v.onerror=still;AC.style.display='none';AB.insertBefore(v,AC);v.addEventListener('loadeddata',function(){AB.classList.add('ok');});
+        aFilm=function(){if(aSeen){var q=v.play();if(q&&q.catch)q.catch(function(){});}else v.pause();};
+        new IntersectionObserver(function(e){aSeen=e[e.length-1].isIntersecting;aFilm();}).observe(C);}
+      if(!g){if(calm)still();else film();return;}
       AC.addEventListener('webglcontextlost',function(){aDraw=null;still();});
       Promise.all(['bg.webp','girl.webp','star.webp','win.webp','glow.webp','p3.webp','w.png'].map(ld)).then(function(I){
         var sh=function(t,s){var o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o;},p=g.createProgram();
