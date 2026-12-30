@@ -1162,6 +1162,19 @@ window.__orbitaApp=function(){
     tidy(it,v);freeB(id);if(PACK[id])absorb(id);bundle();if(window.__orbGa)window.__orbGa('cart_add',{item:fullName(it)});update();}
   function ctDel(id){if(id==='__etc'){etcIn=false;undo={id:id,n:'기타 디자인 문의'};return update();}
     undo={id:id,v:picked[id],i:order.indexOf(id),n:label(byId[id])};freeB(id);delete picked[id];order=order.filter(function(x){return x!==id;});update();}
+  /* 담기 버튼으로 다시 빼기 (2026-12-31 사용자 요청). 자동으로 묶인 패키지 안의 품목이면 묶음을 풀고 그것만 뺀 뒤, 남은 것이 다른 패키지와 같으면 다시 묶음.
+     패키지를 직접 담은 경우 안의 품목 하나만 뺄 수는 없음(false) */
+  function unpack(p,id){var b=((typeof p==='string'?picked[p]:p.v)||{}).__b;if(!b||b.own)return null;var out=[],ok=false;
+    b.keep.forEach(function(x){if(x.id===id){ok=true;return;}if(!ok&&PACK[x.id]&&within(HAS[id],HAS[x.id])){var q=unpack(x,id);if(q){ok=true;out=out.concat(q);return;}}out.push(x);});return ok?out:null;}
+  function canOut(id){if(id==='__etc')return etcIn;if(picked[id])return true;var h=holder(id);return !!h&&!!unpack(h,id);}
+  function ctOut(id,o){var v=picked[id],h=v?'':holder(id);
+    if(h){var L=unpack(h,id);if(!L)return false;var i=order.indexOf(h);delete picked[h];order.splice(i,1);L.forEach(function(x,n){picked[x.id]=x.v;order.splice(i+n,0,x.id);});undo=null;freeB(id);bundle();update();return true;}
+    if(id==='__etc'?!etcIn:!v)return false;
+    /* 배너: 종류를 여러 개 담았으면 지금 보고 있는 종류만 */
+    if(o){var it=byId[id],a=sel(v,o.k).filter(function(x){return x!==o.o;});if(it.f.some(function(f){return f.meta&&!f.page&&(f.k===o.k?a:sel(v,f.k)).some(function(q){return isBase(f.meta[q]);});})){undo=null;v[o.k]=a;if(!a.length)delete v[o.k];tidy(it,v);delete v.__b;bundle();update();return true;}}
+    ctDel(id);return true;}
+  /* 담자마자 한 번 더 눌려서 바로 빠지는 것 방지 */
+  var addT=0;
   function ctUndo(){var u=undo;undo=null;if(!u)return;if(u.id==='__etc')etcIn=true;else if(!picked[u.id]){picked[u.id]=u.v;order.splice(u.i,0,u.id);}update();}
   function lastBase(it,v,f,o){if(!isBase(f.meta[o])||it.price)return false;var n=0;it.f.forEach(function(x){if(x.meta)sel(v,x.k).forEach(function(q){if(isBase(x.meta[q]))n++;});});return n<=1;}
   function ctOpt(id,k,i){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0],o=f.opts[i],a=sel(v,k),on=a.indexOf(o)>-1;undo=null;
@@ -1239,24 +1252,24 @@ window.__orbitaApp=function(){
       if(o)r={id:sb.id,o:{k:f.k,o:o},t:nm(o),p:won(+f.meta[o].price),n:f.meta[o].pm==='basePer'?'1개당':''};});
     return r;}
   function inCart(r){return r.id==='__etc'?etcIn:!!holder(r.id)||!!picked[r.id]&&(!r.o||sel(picked[r.id],r.o.k).indexOf(r.o.o)>-1);}
-  function addBtn(on,inP,sm){return on?ico('check')+'<span>'+(sm?(inP?'포함':'담김')+' · 보기':(inP?'패키지에 포함':'담김')+' · 장바구니 보기')+'</span>':ico('cart')+'<span>장바구니 담기</span>';}
+  function addBtn(on,inP,sm,out){return on?ico('check')+'<span>'+(out?(inP?(sm?'포함':'패키지에 포함'):'담김')+' · 빼기':sm?'포함 · 보기':'패키지에 포함 · 장바구니 보기')+'</span>':ico('cart')+'<span>장바구니 담기</span>';}
   function barDraw(){var a=window.__ctCur||[];barR=find(a[0],a[1],a[2]);bar.hidden=!barR;if(!barR)return;var on=inCart(barR);
-    var h='<div class="ct-bt"><span class="ct-name">'+esc(barR.t)+'</span>'+(barR.n?'<span class="ct-note">'+esc(barR.n)+'</span>':'')+'</div><span class="ct-price'+(barR.tbd?' ct-tbd':'')+'">'+barR.p+'</span><button type="button" class="ct-btn'+(on?' is-in':' ct-main')+'" data-ct="bar" data-key="bar">'+addBtn(on,!!holder(barR.id))+'</button>';
+    var h='<div class="ct-bt"><span class="ct-name">'+esc(barR.t)+'</span>'+(barR.n?'<span class="ct-note">'+esc(barR.n)+'</span>':'')+'</div><span class="ct-price'+(barR.tbd?' ct-tbd':'')+'">'+barR.p+'</span><button type="button" class="ct-btn'+(on?' is-in':' ct-main')+'" data-ct="bar" data-key="bar">'+addBtn(on,!!holder(barR.id),false,on&&canOut(barR.id))+'</button>';
     if(h!==barH)put(bar,barH=h);}
   window.__ctSel=barDraw;
   document.querySelectorAll('.pk-card').forEach(function(c){var b=c.querySelector('.pk-ask'),p=c.querySelector('.pk-price');if(b&&p){b.classList.add('ct-btn');p.appendChild(b);}});
-  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id]||holder(id))goTo('#sec-cart');else{fly(b);ctAdd(id);pop(b);}}
+  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id]||holder(id)){if(Date.now()-addT<700)return;if(!ctOut(id))goTo('#sec-cart');}else{addT=Date.now();fly(b);ctAdd(id);pop(b);}}
   /* 담기 애니메이션: 누른 버튼 자리를 바깥에 알림. 날아가는 아이콘은 바깥(cartpanel.js)이 그림 */
   function fly(b){if(!cHi||!b)return;var r=(b.querySelector('.ct-cart')||b).getBoundingClientRect();parent.postMessage({type:'orbitaCartFly',x:r.left+r.width/2,y:r.top+r.height/2},'*');}
 
   function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH){put(ctEl,ctH=h);ctPost();}h=formHTML();if(h!==cfH)put(cfEl,cfH=h);h=addHTML('form');if(h!==caH)put(caEl,caH=h);etcBox.hidden=!etcIn;
-    barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var pi=b.getAttribute('data-pk'),hd=holder(pi),on=!!picked[pi]||!!hd,st=on+hd;if(b.__on===st)return;b.__on=st;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on,!!hd,true);});
+    barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var pi=b.getAttribute('data-pk'),hd=holder(pi),on=!!picked[pi]||!!hd,co=on&&canOut(pi),st=on+hd+co;if(b.__on===st)return;b.__on=st;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on,!!hd,true,co);});
   }
   function ctPost(){if(inIframe)parent.postMessage({type:'orbitaCart',n:ids().length,html:ctH},'*');}
   document.addEventListener('mouseover',function(e){var T=e.target.closest&&e.target.closest('button,header,.ct-cart'),c=T&&(T.matches('.ct-cart')?T:T.querySelector('.ct-cart'));if(!c||!window.OrbIcons||e.relatedTarget&&T.contains(e.relatedTarget)||!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;window.OrbIcons.make(c).play();});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ct]');if(b)ctAct(b.getAttribute('data-ct'),b.getAttribute('data-id'),b.getAttribute('data-k'),b.getAttribute('data-i'),b.getAttribute('data-d'),b.getAttribute('data-to'),b);});
   function ctAct(a,id,k,i,d,to,b){if(/^(del|opt|step|write|split)$/.test(a)&&!(picked[id]||id==='__etc'&&etcIn))return;
-    if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{fly(bar.querySelector('.ct-btn'));ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
+    if(a==='bar'){if(!barR)return;if(inCart(barR)){if(Date.now()-addT<700)return;if(!ctOut(barR.id,barR.o))goTo('#sec-cart');}else{addT=Date.now();fly(bar.querySelector('.ct-btn'));ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
     else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='split')split(id);else if(a==='opt')ctOpt(id,k,+i);else if(a==='step')ctStep(id,k,+d);
     else if(a==='addui')addUi(k,i);else if(a==='addit')addIt(id,k,d,+i);else if(a==='go')goTo(to);else if(a==='write')openModal(byId[id],b);
     if(/^(del|undo|split|opt|step|addit)$/.test(a))mSync();}
