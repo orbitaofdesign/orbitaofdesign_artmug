@@ -215,7 +215,7 @@ html body .pk-was{grid-column:1;grid-row:1;font-size:13px;line-height:18px}
 html body .pk-now{grid-column:1;grid-row:2;font-size:21px;line-height:26px}
 html body .pk-price .pk-ask{grid-column:2;grid-row:1/3;align-self:center;height:40px !important;padding:0 14px !important;font-size:14px}
 /* 박스 전체를 더 촘촘하게 */
-html body .orbita-faq{gap:8px;margin-top:8px}
+html body .orbita-faq{gap:8px;margin-top:0}
 html body .orbita-item{padding:10px 20px 10px 16px;border-radius:10px}
 html body .orbita-body{margin-top:8px;line-height:24px}
 html body .ct-btn{height:40px;padding:0 16px}
@@ -235,7 +235,6 @@ html body #af .af-row{padding:18px 0}
 html body .cb-card{padding:12px}
 @media (max-width:960px){html body .pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){html body .pk-grid{grid-template-columns:minmax(0,1fr)}html body .pk-price{padding-top:12px}html body .pk-price .pk-ask{width:auto !important;margin:0 !important}html body .ct-bar{padding:12px 14px}html body .cf-item{padding:12px 14px}}
-html body #sec-notice+div{padding:10px 20px 10px 16px !important;border-radius:10px !important}
 /* 필독 안내사항: 한 줄 두 개 (2026-12-31 사용자 요청) */
 html body .orbita-faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
 html body .orbita-item{padding-right:16px}
@@ -246,8 +245,8 @@ html body .nt-l li{position:relative;padding-left:12px}
 html body .nt-l li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
 html body .nt-n{margin:4px 0 0;padding-left:12px}
 html body .nt-l+.nt-n{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-html body #sec-notice+div strong{font-weight:700;color:var(--ink)}
 @media (max-width:760px){html body .orbita-faq{grid-template-columns:minmax(0,1fr)}}
+html body .orbita-refund{color:var(--taupe)}html body .orbita-refund strong{font-weight:700;color:var(--ink)}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -290,10 +289,6 @@ html body #sec-notice+div strong{font-weight:700;color:var(--ink)}
 
     <!-- 공지사항 -->
     <div id="sec-notice" class="orb-sec" style="font-size:22px;font-weight:700;color:#35322D;margin:0 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">필독 안내사항</div>
-    <div style="background:#FFF0B8;border:1px solid #D5CFC2;border-radius:12px;padding:16px 30px 16px 20px;font-size:15px;color:#514D45;">
-      <div style="display:flex;align-items:flex-start;gap:12px;"><span class="orbita-num orbita-info" aria-hidden="true"><span class="orbita-digit" style="transform:translate(0.5px,1px);">i</span></span><div style="line-height:1.7;">신청 전 아래 안내사항과 작업 샘플을 반드시 확인해 주세요.<br><strong>신청서 제출 시 아래 사항을 모두 확인하고 동의한 것으로 간주합니다.</strong><br>공지사항 미숙지로 인해 발생하는 불이익은 신청자 본인에게 있습니다.</div></div>
-    </div>
-
     <!-- 필독 안내사항 항목 (번호 + 펼치기) -->
     <div class="orbita-faq">
       <details class="orbita-item">
@@ -330,6 +325,8 @@ html body #sec-notice+div strong{font-weight:700;color:var(--ink)}
       </details>
     </div>
     <p class="orbita-refund" style="margin:14px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ 환불은 아트머그 환불 규정에 따릅니다.</p>
+    <p class="orbita-refund" style="margin:2px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ <strong>신청서 제출 시 위 사항을 모두 확인하고 동의한 것으로 간주합니다.</strong></p>
+    <p class="orbita-refund" style="margin:2px 0 0;padding-left:4px;font-size:14px;color:#514D45;line-height:22px;">※ 공지사항 미숙지로 인해 발생하는 불이익은 신청자 본인에게 있습니다.</p>
 
     <!-- 포트폴리오 -->
     <div class="pk-divider" role="separator"></div>
