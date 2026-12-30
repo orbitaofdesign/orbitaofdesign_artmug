@@ -129,7 +129,7 @@
     function pass(){if(passed||locked)return;passed=true;Q.classList.add('pass');dy=Math.round((449-384)/2);place();}
     function place(){Z.style.left=B.style.left;Z.style.top=(by+dy*bk)+'px';Z.style.transform=B.style.transform;Z.style.transformOrigin='0 0';}
     /* ---- 사이드 바 아이콘: 순서와 구분선은 PSD 그대로. 이동할 곳은 본문(iframe)이 알려 주는 위치와 아트머그의 문의·후기 ---- */
-    var N=S.querySelector('.n'),NAV=[['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 안내'],['partners','협업 작가 안내'],['cart','장바구니'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
+    var N=S.querySelector('.n'),NAV=[['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['cart','장바구니'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
     ['wheel','touchmove','keydown'].forEach(function(k){window.addEventListener(k,function(e){if(k==='keydown'&&!/^(Arrow|Page|Home|End| )/.test(e.key))return;forced='';},{passive:true});});
     function navBuild(){if(flat)return;
       N.innerHTML='<hr><hr>';NAV.forEach(function(a){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;

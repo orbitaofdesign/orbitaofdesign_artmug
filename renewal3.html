@@ -310,9 +310,9 @@ html body .ct-empty>.ct-cart{width:36px;height:36px}
       <div class="pf-groups" id="pf-groups" hidden></div>
     </div>
 
-    <!-- 패키지 안내 -->
+    <!-- 패키지 품목 -->
     <div class="pk-divider" role="separator"></div>
-    <div id="sec-package" class="orb-sec" style="font-size:22px;font-weight:700;color:#35322D;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">패키지 안내</div>
+    <div id="sec-package" class="orb-sec" style="font-size:22px;font-weight:700;color:#35322D;margin:56px 0 16px;padding-left:14px;border-left:5px solid #ffd040;line-height:20px;">패키지 품목</div>
     <div class="pk-grid">
       <div class="pk-card" data-pk="chzzk-a">
         <div class="pk-head"><span class="pk-cat pk-cat-chzzk">CHZZK</span><span class="pk-name">PACKAGE A</span><button type="button" class="pk-ask" data-pk="chzzk-a">이 구성으로 문의</button></div>
@@ -533,7 +533,7 @@ window.__orbitaApp=function(){
       if(n>0)out.push({n:lab,p:p*n,base:m.pm==='basePer'});});});
     return out;}
   var ITEMS=compile(FORM);
-  /* 패키지 안내 카드 가격도 같은 가격으로 */
+  /* 패키지 품목 카드 가격도 같은 가격으로 */
   (function(){FORM.forEach(function(s){if(s.g!=='p')return;var c=document.querySelector('.pk-card[data-pk="'+s.id+'"]');if(!c)return;var nw=c.querySelector('.pk-now'),ws=c.querySelector('.pk-was');
     if(nw&&s.price!=null&&s.price!=='')nw.textContent=fmtN(s.price)+'원';
     if(ws){var on=s.was!=null&&s.was!==''&&+s.was>0;ws.hidden=!on;if(on)ws.textContent=fmtN(s.was)+'원';}});})();
@@ -792,7 +792,7 @@ window.__orbitaApp=function(){
   if(window.ORBITA)window.ORBITA.openItem=function(id){var it=byId[id];if(!it)return;var w=form.querySelector('.af-item[data-id="'+id+'"]');if(!w)return;w.scrollIntoView({block:'center'});
     if(pageField(it)){var hd=w.querySelector('.af-xhead'),pn=w.querySelector('.af-pick');if(pn&&pn.hidden)hd.click();var sb=subsOf(it).filter(function(x){return x&&hasQ(x);})[0]||subsOf(it)[0];var r=sb&&w.querySelector('[data-go="'+sb.id+'"]');if(sb&&r)openModal(sb,r);}
     else openModal(it,w);};
-  /* 패키지 안내 '이 구성으로 문의' → 신청 양식 팝업과 연결 */
+  /* 패키지 품목 '이 구성으로 문의' → 신청 양식 팝업과 연결 */
   document.querySelectorAll('.pk-ask').forEach(function(b){b.addEventListener('click',function(){pkClick(b);});});
   function syncAsk(){ctSync();}
   /* 마감일 */
@@ -1078,7 +1078,7 @@ window.__orbitaApp=function(){
   function addUi(w,i){if(!(w in addAt))return;addAt[w]=i==='x'?null:+i;ctSync();}
   function addIt(id,w,k,i){var it=byId[id],o=null;if(id!=='__etc'&&!it)return;if(k){var f=it.f.filter(function(x){return x.k===k;})[0];if(!f||!f.opts[i])return;o={k:k,o:f.opts[i]};}if(w in addAt)addAt[w]=null;ctAdd(id,o);}
   function cartHTML(q){var L=ids(),u=undo?'<div class="ct-undo" role="status"><span>'+esc(undo.n)+' 품목을 삭제했어요.</span><button type="button" data-ct="undo" data-key="undo">되돌리기</button></div>':'';
-    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><span>포트폴리오나 패키지 안내에서 필요한 품목을 담아 주세요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>'+addHTML('cart');
+    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><span>포트폴리오나 패키지 품목에서 필요한 품목을 담아 주세요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>'+addHTML('cart');
     return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul>'+addHTML('cart')+'<div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p><span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
   function formHTML(){var L=order;
     if(!ids().length)return '<div class="ct-empty ct-empty-s"><p>아직 담은 품목이 없어요</p><span>장바구니에 담은 품목만 여기에서 작성할 수 있어요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
@@ -1488,7 +1488,7 @@ window.__orbitaApp=function(){
 /* ===== 리모컨: 파트 바로가기 (스크롤 따라 이동) ===== */
 (function(){
   if(window.__orbitaCompact) return; /* 한 화면 시안은 MENU 없음 */
-  var SECS=[['sec-notice','필독 안내사항','필독 안내'],['sec-package','패키지 안내','패키지'],['sec-collab','협업 작가 안내','협업 작가'],['sec-form','신청 양식','신청 양식'],['sec-portfolio','포트폴리오','포트폴리오']];
+  var SECS=[['sec-notice','필독 안내사항','필독 안내'],['sec-package','패키지 품목','패키지'],['sec-collab','협업 작가 안내','협업 작가'],['sec-form','신청 양식','신청 양식'],['sec-portfolio','포트폴리오','포트폴리오']];
   var secs=SECS.map(function(s){var el=document.getElementById(s[0]);return {id:s[0],name:el?(el.textContent.trim()||s[1]):s[1],el:el};}).filter(function(s){return s.el&&!s.el.hidden&&!s.el.closest('.orb-del');});
   if(!secs.length) return;
   var inIframe=false; try{inIframe=window.self!==window.top;}catch(e){inIframe=true;}
