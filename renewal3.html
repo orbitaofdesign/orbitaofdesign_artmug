@@ -196,6 +196,7 @@ html body .pk-price .pk-ask.ct-main{border-color:var(--yellow) !important}html b
 html body .ct-cart{display:block;flex:none;width:20px;height:20px;line-height:0;--orb-accent:#8A6918}html body .ct-cart svg{display:block;width:100%;height:100%;margin:0;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}html body .ct-cart .oi-x{stroke:var(--orb-accent);opacity:0}
 html body .ct-main .ct-cart{--orb-accent:#F8F6F0}
 html body .ct-empty>.ct-cart{width:36px;height:36px}
+html body .ct-bd{margin-top:8px;padding:8px 12px;border-radius:8px;background:#FFF0B8;color:#514D45}html body .ct-bd p{margin:0;font-size:13px;line-height:20px}html body .ct-bd b{font-weight:700;color:#35322D}html body .ct-bd button{margin-top:2px;padding:2px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;line-height:20px;color:#8A6918;text-decoration:underline;text-underline-offset:3px}
 </style></head><body>
 <!-- 오르비타 디자인 커미션 · 아트머그 본문용 (가로 1180px · 인라인 스타일 전용) -->
 <!-- [ ] 부분을 원하는 내용으로 바꾸고, 이미지 주소는 src="" 안에 넣어 주세요. -->
@@ -781,7 +782,7 @@ window.__orbitaApp=function(){
       var a=e.target.closest('[data-act]'); if(!a) return;
       var act=a.getAttribute('data-act');
       if(act==='cancel') return closeModal();
-      if(act==='remove'){delete picked[it.id];order=order.filter(function(x){return x!==it.id;});refreshBtn(it.id);closeModal();return update();}
+      if(act==='remove'){closeModal();return ctDel(it.id);}
       if(act==='save'){var nv={};it.f.forEach(function(f){if(f.type==='sec'||!shown(f,it,uid))return;nv[f.k]=readField(f,uid);if(f.extra){var xs={};modal.querySelectorAll('.af-mfield[data-k="'+f.k+'"] .af-xin').forEach(function(x){if(!x.hidden&&x.value.trim())xs[x.getAttribute('data-opt')]=x.value.trim();});nv[f.k+'__x']=xs;}});nv.__w=1;picked[it.id]=nv;if(order.indexOf(it.id)<0)order.push(it.id);refreshBtn(it.id);setErr(2,'');closeModal();update();}
     });
     document.addEventListener('keydown',onKey);
@@ -1022,20 +1023,67 @@ window.__orbitaApp=function(){
     [].forEach.call(modal.querySelector('.af-mbody').children,function(c){if(c.classList.contains('af-msec')){end();last=c;any=false;return;}
       if(!c.classList.contains('af-mfield'))return;if(K[c.getAttribute('data-k')])c.hidden=true;if(!c.hidden)any=true;});end();}
   function tidy(it,v){it.f.forEach(function(f){if(f.type==='sec'||f.page)return;if(!shownV(f,it,v)){delete v[f.k];delete v[f.k+'__x'];}else if(f.type==='count'&&!v[f.k])v[f.k]=1;});}
+  /* 자동 묶기 (2026-12-31 사용자 요청): 각각 담은 품목이 패키지 구성과 같으면 그 패키지로 바꿈. 고른 옵션과 적은 내용도 옮김.
+     패키지에 없는 옵션(장 수 추가, 팀 스케줄표 등)을 고른 품목은 묶지 않음. '개별로 되돌리기'를 누르면 그 패키지는 다시 묶지 않음 */
+  var ATOM={chat:['s-overlay','채팅화면'],game:['s-overlay','게임화면'],load:['s-overlay','로딩화면',{motion:'',texts:''}],off:['s-overlay','오프라인 화면',{motion:'',texts:''}],
+    rt:['s-poster','RT 공개 포스터',{rt:'poster'}],logo:['s-logo','로고',{use:'logoUse',script:'logoScript'}],ppt:['s-ppt','',{ppt:'ppt',pages:'pptPages'}],
+    sch:['s-schedule','일반',{opts:'scheduleOff',offText:'offText'}],ban:['s-banner','치지직',{chz:'',chzKinds:'bannerKinds'}],ch:['s-channelart','유튜브 채널아트',{texts:'channelText'}],
+    cafe:['s-fancafe','',{cafeName:'cafeName',cafePlat:'cafePlat',opts:'cafeOpts',cafeLinks:'cafeLinks'}]};
+  var PACK={full:['chat','game','rt','logo','ppt','sch'],'debut-b':['rt','logo','ppt','sch'],'debut-a':['rt','logo','ppt'],'chzzk-b':['ban','ch','cafe'],'chzzk-a':['ban','ch'],'overlay-a':['chat','game'],'overlay-b':['load','off']};
+  var HAS={},noB={};
+  Object.keys(PACK).forEach(function(k){if(byId[k])HAS[k]=PACK[k];});
+  Object.keys(ATOM).forEach(function(a){var x=ATOM[a],it=byId[x[0]];if(!it)return;if(!x[1]){HAS[it.id]=[a];return;}var s=pageField(it)&&subsOf(it).filter(function(q){return q.kind.indexOf(x[1])===0;})[0];if(s)HAS[s.id]=[a];});
+  function within(a,b){return !!a&&!!b&&a.every(function(x){return b.indexOf(x)>-1;});}
+  /* 이 품목이 들어 있는, 이미 담긴 패키지 */
+  function holder(id){if(!HAS[id]||picked[id])return '';return order.filter(function(p){return PACK[p]&&p!==id&&within(HAS[id],HAS[p]);})[0]||'';}
+  function optOf(f,o){return f.opts.filter(function(x){return nm(x)===nm(o);})[0];}
+  /* 품목 하나의 옵션·내용을 패키지 칸으로. 옮길 수 없는 것이 있으면 false */
+  function move(id,v,P,nv){var it=byId[id],pk=byId[P],a=HAS[id],map=it.g==='s'?ATOM[a[0]][2]||{}:null,pg=it.parent?pageField(it.parent).k:'';
+    if((v.people||1)>1)return false;
+    return Object.keys(v).every(function(k){if(k===pg||k==='people'||k.indexOf('__')===0)return true;var x=/__x$/.test(k),b=x?k.slice(0,-3):k,val=v[k];
+      if(val==null||val===''||(typeof val==='object'&&!Object.keys(val).length))return true;
+      if(!x&&b==='chz')return sel(v,b).every(function(o){return isBase(byId[id].f.filter(function(f){return f.k==='chz';})[0].meta[o]);});
+      if(a.length===1&&(a[0]==='load'||a[0]==='off')){if(b==='motion'){if(/안/.test(val))return true;(nv.__m=nv.__m||[]).push(a[0]);return true;}if(b==='texts'){nv.texts=(nv.texts?nv.texts+'\n':'')+it.kind+': '+val;return true;}return false;}
+      var t=map?map[b]:b,f=t&&pk.f.filter(function(q){return q.k===t;})[0];if(!f)return false;
+      if(x){nv[t+'__x']=val;return true;}
+      if(f.opts&&f.opts.length&&f.type!=='text'){var c=sel(v,b).map(function(o){return optOf(f,o);});if(c.some(function(o){return !o;})||(f.type==='radio'&&c.length>1))return false;nv[t]=f.type==='radio'?c[0]:c;return true;}
+      nv[t]=Array.isArray(val)?val.slice():val;return true;});}
+  function cost(id){var c=itemCalc(id);return c.sub-c.disc-(c.cb?c.cb.p:0);}
+  function join(P,parts,own){var nv={},names=[],was=0,sv=0;if(!parts.every(function(id){return move(id,picked[id],P,nv);}))return false;
+    if(nv.__m){var pf=byId[P].f,m=pf.filter(function(f){return f.k==='motion';})[0],w=pf.filter(function(f){return f.k==='motionWhich';})[0];if(!m||!w)return false;nv.motion=m.opts[0];nv.motionWhich=w.opts[nv.__m.length>1?2:nv.__m[0]==='load'?0:1];delete nv.__m;}
+    var need=parts.filter(function(id){return writeFields(byId[id],picked[id]).length;}),keep=parts.map(function(id){return {id:id,v:picked[id]};});
+    parts.forEach(function(id){var v=picked[id];was+=cost(id);sv+=v.__b?v.__b.sv:0;names=names.concat(v.__b&&!v.__b.own?v.__b.names:[label(byId[id])]);});
+    var old=picked[P];picked[P]=nv;var now=cost(P);
+    if(!own&&now>was){if(old)picked[P]=old;else delete picked[P];return false;}
+    if(need.length&&need.every(function(id){return picked[id].__w;}))nv.__w=1;
+    nv.__b={names:names,sv:own?0:was-now+sv,own:own,keep:keep};
+    var at=order.indexOf(parts[0]);if(own)order=order.filter(function(x){return x!==P;});order.splice(Math.min(at,order.length),0,P);
+    parts.forEach(function(id){delete picked[id];});order=order.filter(function(x){return parts.indexOf(x)<0;});return true;}
+  function bundle(){for(var go=true;go;)go=Object.keys(PACK).some(function(P){if(!byId[P]||picked[P]||noB[P])return false;
+      var parts=order.filter(function(id){return within(HAS[id],HAS[P]);}),all=[];parts.forEach(function(id){all=all.concat(HAS[id]);});
+      if(parts.length<2||all.length!==HAS[P].length||!within(HAS[P],all))return false;return join(P,parts,false);});}
+  /* 패키지를 직접 담았을 때: 이미 담아 둔 같은 구성은 그 안으로 합침 */
+  function absorb(P){var parts=order.filter(function(id){return id!==P&&within(HAS[id],HAS[P]);}).filter(function(id){return move(id,picked[id],P,{});}),seen=[];
+    parts=parts.filter(function(id){var d=HAS[id].some(function(a){return seen.indexOf(a)>-1;});seen=seen.concat(HAS[id]);return !d;});if(parts.length)join(P,parts,true);}
+  function split(P){var v=picked[P];if(!v||!v.__b)return;var i=order.indexOf(P);delete picked[P];order.splice(i,1);
+    v.__b.keep.forEach(function(x,n){picked[x.id]=x.v;order.splice(i+n,0,x.id);});Object.keys(PACK).forEach(function(q){if(within(HAS[q],HAS[P]))noB[q]=1;});undo=null;update();}
+  function freeB(id){Object.keys(noB).forEach(function(q){if(HAS[id]&&HAS[id].some(function(a){return (HAS[q]||[]).indexOf(a)>-1;}))delete noB[q];});}
+  function bdHTML(id){var b=picked[id].__b;if(!b)return '';return '<div class="ct-bd"><p>'+esc(b.names.join(' + '))+'<br>'+(b.own?'이 패키지에 들어 있어서 합쳤어요':'패키지로 자동 변경'+(b.sv>0?' · <b>'+won(b.sv)+' 할인</b>':''))+'</p><button type="button" data-ct="split" data-id="'+id+'" data-key="'+id+'/split">개별로 되돌리기</button></div>';}
+
   function ctAdd(id,o){undo=null;setErr(2,'');if(id==='__etc'){etcIn=true;return update();}
     var it=byId[id];if(!it)return;var v=picked[id];if(!v){v=picked[id]={};if(it.parent)v[pageField(it.parent).k]=it.pv;order.push(id);}
     if(o){var a=sel(v,o.k).slice();if(a.indexOf(o.o)<0)a.push(o.o);v[o.k]=a;}
-    tidy(it,v);if(window.__orbGa)window.__orbGa('cart_add',{item:fullName(it)});update();}
+    tidy(it,v);freeB(id);if(PACK[id])absorb(id);bundle();if(window.__orbGa)window.__orbGa('cart_add',{item:fullName(it)});update();}
   function ctDel(id){if(id==='__etc'){etcIn=false;undo={id:id,n:'기타 디자인 문의'};return update();}
-    undo={id:id,v:picked[id],i:order.indexOf(id),n:label(byId[id])};delete picked[id];order=order.filter(function(x){return x!==id;});update();}
+    undo={id:id,v:picked[id],i:order.indexOf(id),n:label(byId[id])};freeB(id);delete picked[id];order=order.filter(function(x){return x!==id;});update();}
   function ctUndo(){var u=undo;undo=null;if(!u)return;if(u.id==='__etc')etcIn=true;else if(!picked[u.id]){picked[u.id]=u.v;order.splice(u.i,0,u.id);}update();}
   function lastBase(it,v,f,o){if(!isBase(f.meta[o])||it.price)return false;var n=0;it.f.forEach(function(x){if(x.meta)sel(v,x.k).forEach(function(q){if(isBase(x.meta[q]))n++;});});return n<=1;}
   function ctOpt(id,k,i){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0],o=f.opts[i],a=sel(v,k),on=a.indexOf(o)>-1;undo=null;
     if(on&&lastBase(it,v,f,o))return;
     if(f.type==='radio'){if(on)delete v[k];else v[k]=o;}
     else{if(!on&&f.max&&a.length>=f.max)return;v[k]=on?a.filter(function(x){return x!==o;}):f.opts.filter(function(x){return x===o||a.indexOf(x)>-1;});if(!v[k].length)delete v[k];}
-    tidy(it,v);update();}
-  function ctStep(id,k,d){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0];undo=null;v[k]=Math.max(1,Math.min(f.max||10,(+v[k]||1)+d));update();}
+    tidy(it,v);delete v.__b;bundle();update();}
+  function ctStep(id,k,d){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0];undo=null;v[k]=Math.max(1,Math.min(f.max||10,(+v[k]||1)+d));delete v.__b;bundle();update();}
   function label(it){return it.g==='p'?it.cat+' '+it.name:(it.title||it.name);}
   function pill(it){if(it.g==='p')return '<span class="pk-cat'+(it.chz?' pk-cat-chzzk':'')+'">'+esc(it.cat)+'</span>';return it.parent&&it.parent.name!==it.kind?'<span class="ct-cat">'+esc(it.parent.name)+'</span>':'';}
   function short(it){return it.g==='p'?it.name:it.parent?it.kind:it.name;}
@@ -1057,7 +1105,7 @@ window.__orbitaApp=function(){
     it.f.forEach(function(f){if(f.type==='sec'){sec=f.label;return;}if(K[f.k]&&shownV(f,it,v))o+=optRow(it,v,f,sec);});
     var off=c.disc?'팀 할인 '+Math.round(c.rate*100)+'%':c.cb?'협업 할인 '+Math.round(c.cb.rate*100)+'%':'',cut=c.disc||(c.cb?c.cb.p:0);
     return '<li class="ct-item" data-item="'+id+'"><div class="ct-top">'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span>'+(it.knote?'<span class="ct-note">'+esc(it.knote)+'</span>':'')+'<span class="ct-price">'+(cut?'<small>'+off+'</small><del>'+won(c.sub)+'</del>':'')+won(c.sub-cut)+'</span>'+delBtn(id,label(it))+'</div>'+
-      (it.incl&&it.incl.length?'<p class="ct-incl">'+it.incl.map(esc).join(' · ')+'</p>':'')+(o?'<div class="ct-opts">'+o+'</div>':'')+'</li>';}
+      (it.incl&&it.incl.length?'<p class="ct-incl">'+it.incl.map(esc).join(' · ')+'</p>':'')+bdHTML(id)+(o?'<div class="ct-opts">'+o+'</div>':'')+'</li>';}
   function delBtn(id,n){return '<button type="button" class="ct-del" data-ct="del" data-id="'+id+'" data-key="'+id+'/del" aria-label="'+esc(n)+' 삭제">'+ico('trash')+'<span>삭제</span></button>';}
   function ids(){return order.concat(etcIn?['__etc']:[]);}
   /* 품목 추가: 품목 → 세부 품목. 장바구니 창(cart)과 신청 양식(form)이 따로 열림. null 닫힘, -1 품목 고르기, 0~ 세부 품목 */
@@ -1071,7 +1119,7 @@ window.__orbitaApp=function(){
     CATS.push({n:'기타 디자인 문의',d:[{id:'__etc',t:'기타 디자인 문의',p:'상담 후 안내'}],one:true});return CATS;}
   function addHTML(w){var s=addAt[w],B=function(i,c,h,k){return '<button type="button" class="'+c+'" data-ct="addui" data-k="'+w+'" data-i="'+i+'" data-key="add/'+w+'/'+k+'">'+h+'</button>';};
     if(s===null)return '<div class="ct-add">'+B('-1','ct-addb',ico('plus')+'<span>품목 추가</span>','open')+'</div>';
-    function pick(d,cls,name){var on=inCart(d);return '<button type="button" class="'+cls+(on?' is-in':'')+'"'+(on?' disabled':'')+' data-ct="addit" data-id="'+d.id+'"'+(d.o?' data-d="'+d.o.k+'" data-i="'+d.i+'"':'')+' data-k="'+w+'" data-key="add/'+w+'/'+d.id+(d.o?d.i:'')+'"><span>'+esc(name||d.t)+(d.n?'<small>'+esc(d.n)+'</small>':'')+'</span><em>'+(on?'담김':d.p)+'</em></button>';}
+    function pick(d,cls,name){var on=inCart(d);return '<button type="button" class="'+cls+(on?' is-in':'')+'"'+(on?' disabled':'')+' data-ct="addit" data-id="'+d.id+'"'+(d.o?' data-d="'+d.o.k+'" data-i="'+d.i+'"':'')+' data-k="'+w+'" data-key="add/'+w+'/'+d.id+(d.o?d.i:'')+'"><span>'+esc(name||d.t)+(d.n?'<small>'+esc(d.n)+'</small>':'')+'</span><em>'+(on?holder(d.id)?'패키지에 포함':'담김':d.p)+'</em></button>';}
     var C=cats(),c=C[s],h='<div class="ct-add is-open" role="group" aria-label="품목 추가"><div class="ct-ah">'+(c?B('-1','ct-ab',ico('left')+'<span>품목</span>','back'):'')+'<b>'+(c?esc(c.n)+' · 세부 품목 선택':'품목 선택')+'</b>'+B('x','ct-ax',ico('x')+'<span>닫기</span>','close')+'</div><div class="'+(c?'ct-ad':'ct-ac')+'">';
     h+=c?c.d.map(function(d){return pick(d,'ct-ai');}).join(''):C.map(function(x,i){return x.one?pick(x.d[0],'ct-ai',x.n):B(i,'ct-ai','<span>'+esc(x.n)+'</span>'+ico('right'),'c'+i);}).join('');
     return h+'</div></div>';}
@@ -1083,7 +1131,7 @@ window.__orbitaApp=function(){
   function formHTML(){var L=order;
     if(!ids().length)return '<div class="ct-empty ct-empty-s"><p>아직 담은 품목이 없어요</p><span>장바구니에 담은 품목만 여기에서 작성할 수 있어요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
     return (L.length?'<ul class="cf-list">'+L.map(function(id){var it=byId[id],v=picked[id],c=itemCalc(id),w=writeFields(it,v).length,s=[];
-      if(v.people>1)s.push(v.people+'명');partsOf(it,v).forEach(function(p){if(!(it.parent&&it.hprice&&p.base))s.push(p.n);});if(c.cb)s.push(c.cb.who+' 협업');
+      if(v.__b&&!v.__b.own)s.push(v.__b.names.join(' + ')+' 묶음');if(v.people>1)s.push(v.people+'명');partsOf(it,v).forEach(function(p){if(!(it.parent&&it.hprice&&p.base))s.push(p.n);});if(c.cb)s.push(c.cb.who+' 협업');
       return '<li class="cf-item'+(v.__w?' is-done':'')+'">'+'<div class="cf-t"><div>'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span></div><p>'+(s.length?esc(s.join(', ')):'추가 옵션 없음')+'</p></div>'+
         (w?'<button type="button" class="ct-btn'+(v.__w?'':' ct-main')+'" data-ct="write" data-id="'+id+'" data-key="'+id+'/w" aria-haspopup="dialog">'+(v.__w?ico('check')+'작성 완료 · 수정':'내용 작성')+'</button>':'<span class="cf-no">따로 적을 내용이 없어요</span>')+'</li>';}).join('')+'</ul>':'');}
   function put(el,h){var a=document.activeElement,k=a&&el.contains(a)&&a.getAttribute('data-key');el.innerHTML=h;if(k){var n=el.querySelector('[data-key="'+k+'"]')||(/^add/.test(k)?el.querySelector('[data-key^="add"]'):null);if(n&&!n.disabled)n.focus({preventScroll:true});}}
@@ -1103,29 +1151,29 @@ window.__orbitaApp=function(){
     sb.f.forEach(function(f){if(r||!f.meta||f.page||!shownV(f,sb,v))return;var B=f.opts.filter(function(o){return isBase(f.meta[o]);}),o=B.filter(function(o){return g&&nm(o).indexOf(g)===0;})[0]||(g?null:B[0]);
       if(o)r={id:sb.id,o:{k:f.k,o:o},t:nm(o),p:won(+f.meta[o].price),n:f.meta[o].pm==='basePer'?'1개당':''};});
     return r;}
-  function inCart(r){return r.id==='__etc'?etcIn:!!picked[r.id]&&(!r.o||sel(picked[r.id],r.o.k).indexOf(r.o.o)>-1);}
-  function addBtn(on){return on?ico('check')+'<span>담김 · 장바구니 보기</span>':ico('cart')+'<span>장바구니 담기</span>';}
+  function inCart(r){return r.id==='__etc'?etcIn:!!holder(r.id)||!!picked[r.id]&&(!r.o||sel(picked[r.id],r.o.k).indexOf(r.o.o)>-1);}
+  function addBtn(on,inP){return on?ico('check')+'<span>'+(inP?'패키지에 포함':'담김')+' · 장바구니 보기</span>':ico('cart')+'<span>장바구니 담기</span>';}
   function barDraw(){var a=window.__ctCur||[];barR=find(a[0],a[1],a[2]);bar.hidden=!barR;if(!barR)return;var on=inCart(barR);
-    var h='<div class="ct-bt"><span class="ct-name">'+esc(barR.t)+'</span>'+(barR.n?'<span class="ct-note">'+esc(barR.n)+'</span>':'')+'</div><span class="ct-price'+(barR.tbd?' ct-tbd':'')+'">'+barR.p+'</span><button type="button" class="ct-btn'+(on?' is-in':' ct-main')+'" data-ct="bar" data-key="bar">'+addBtn(on)+'</button>';
+    var h='<div class="ct-bt"><span class="ct-name">'+esc(barR.t)+'</span>'+(barR.n?'<span class="ct-note">'+esc(barR.n)+'</span>':'')+'</div><span class="ct-price'+(barR.tbd?' ct-tbd':'')+'">'+barR.p+'</span><button type="button" class="ct-btn'+(on?' is-in':' ct-main')+'" data-ct="bar" data-key="bar">'+addBtn(on,!!holder(barR.id))+'</button>';
     if(h!==barH)put(bar,barH=h);}
   window.__ctSel=barDraw;
   document.querySelectorAll('.pk-card').forEach(function(c){var b=c.querySelector('.pk-ask'),p=c.querySelector('.pk-price');if(b&&p){b.classList.add('ct-btn');p.appendChild(b);}});
-  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id])goTo('#sec-cart');else{ctAdd(id);pop(b);}}
+  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id]||holder(id))goTo('#sec-cart');else{ctAdd(id);pop(b);}}
 
   function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH){put(ctEl,ctH=h);ctPost();}h=formHTML();if(h!==cfH)put(cfEl,cfH=h);h=addHTML('form');if(h!==caH)put(caEl,caH=h);etcBox.hidden=!etcIn;cfB.hidden=!n;
-    barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var on=!!picked[b.getAttribute('data-pk')];if(b.__on===on)return;b.__on=on;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on);});
+    barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var pi=b.getAttribute('data-pk'),hd=holder(pi),on=!!picked[pi]||!!hd,st=on+hd;if(b.__on===st)return;b.__on=st;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on,!!hd);});
   }
   function ctPost(){if(inIframe)parent.postMessage({type:'orbitaCart',n:ids().length,html:ctH},'*');}
   document.addEventListener('mouseover',function(e){var T=e.target.closest&&e.target.closest('button,header,.ct-cart'),c=T&&(T.matches('.ct-cart')?T:T.querySelector('.ct-cart'));if(!c||!window.OrbIcons||e.relatedTarget&&T.contains(e.relatedTarget)||!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;window.OrbIcons.make(c).play();});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ct]');if(b)ctAct(b.getAttribute('data-ct'),b.getAttribute('data-id'),b.getAttribute('data-k'),b.getAttribute('data-i'),b.getAttribute('data-d'),b.getAttribute('data-to'),b);});
-  function ctAct(a,id,k,i,d,to,b){if(/^(del|opt|step|write)$/.test(a)&&!(picked[id]||id==='__etc'&&etcIn))return;
+  function ctAct(a,id,k,i,d,to,b){if(/^(del|opt|step|write|split)$/.test(a)&&!(picked[id]||id==='__etc'&&etcIn))return;
     if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
-    else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='opt')ctOpt(id,k,+i);else if(a==='step')ctStep(id,k,+d);
+    else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='split')split(id);else if(a==='opt')ctOpt(id,k,+i);else if(a==='step')ctStep(id,k,+d);
     else if(a==='addui')addUi(k,i);else if(a==='addit')addIt(id,k,d,+i);else if(a==='go')goTo(to);else if(a==='write')openModal(byId[id],b);}
   /* 양식 초기화: 적은 내용만 지우고 장바구니(품목·옵션)는 그대로 */
   function ctKeep(){order.forEach(function(id){var it=byId[id],K=cartKeys(it),v=picked[id];Object.keys(v).forEach(function(k){if(!K[k]&&!(it.parent&&k===pageField(it.parent).k))delete v[k];});});}
   window.addEventListener('load',ctPost);
-  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi')ctPost();else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go|addui|addit)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
+  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi')ctPost();else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go|addui|addit|split)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
   update();
 })();
 
