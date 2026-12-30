@@ -193,9 +193,9 @@
       var n=o.querySelectorAll('.ct-chip.is-on').length,sh=!kFold[id];o.hidden=!sh;b.setAttribute('aria-expanded',sh);b.innerHTML='<span>옵션 선택'+(n?' <em>'+n+'개 골랐어요</em>':'')+'</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="'+(sh?'m18 15-6-6-6 6':'m6 9 6 6 6-6')+'"/></svg>';});}
     function kDraw(d){var a=KS.activeElement,k=a&&a.getAttribute('data-key'),y=kB.scrollTop,t=document.createElement('div');t.innerHTML=String(d.html||'');
       var sum=t.querySelector('.ct-sum');kT.innerHTML='';if(sum)kT.appendChild(sum);kB.innerHTML='';while(t.firstChild)kB.appendChild(t.firstChild);
-      /* 새로 담은 품목만 옵션을 펼치고 그 자리로 이동 */
+      /* 새로 담은 품목은 옵션을 접어 두고 그 자리로 이동. 이미 있던 품목은 펼친 상태 그대로 */
       var now={},add=null;[].forEach.call(kB.querySelectorAll('.ct-item'),function(li){var id=li.getAttribute('data-item');now[id]=1;if(!kNew[id])add=li;});
-      if(add)Object.keys(now).forEach(function(id){kFold[id]=id!==add.getAttribute('data-item');});kNew=now;kFolds();
+      Object.keys(now).forEach(function(id){if(!kNew[id])kFold[id]=true;});kNew=now;kFolds();
       kN=Math.max(0,+d.n||0);[].forEach.call(KS.querySelectorAll('.c'),function(c){c.textContent=kN;c.hidden=!kN;});kF.setAttribute('aria-label','장바구니 열기'+(kN?', '+kN+'개 담김':''));
       kPlace();var ad=kB.querySelector('.ct-add.is-open');kB.scrollTop=add?Math.max(0,add.offsetTop-12):ad?Math.min(ad.offsetTop-12,Math.max(y,ad.offsetTop+ad.offsetHeight+12-kB.clientHeight)):y;
       if(k){var n=KS.querySelector('[data-key="'+k+'"]')||KS.querySelector(/^add/.test(k)?'[data-key^="add"]':'[data-key="undo"]');if(n&&!n.disabled)n.focus({preventScroll:true});}}
