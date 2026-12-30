@@ -1204,7 +1204,7 @@ window.__orbitaApp=function(){
   function addUi(w,i){if(!(w in addAt))return;addAt[w]=i==='x'?null:+i;ctSync();}
   function addIt(id,w,k,i){var it=byId[id],o=null;if(id!=='__etc'&&!it)return;if(k){var f=it.f.filter(function(x){return x.k===k;})[0];if(!f||!f.opts[i])return;o={k:k,o:f.opts[i]};}if(w in addAt)addAt[w]=null;ctAdd(id,o);}
   function cartHTML(q){var L=ids(),u=undo?'<div class="ct-undo" role="status"><span>'+esc(undo.n)+' 품목을 삭제했어요.</span><button type="button" data-ct="undo" data-key="undo">되돌리기</button></div>':'';
-    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><span>포트폴리오나 패키지 품목에서 필요한 품목을 담아 주세요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>'+addHTML('cart');
+    if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>'+addHTML('cart');
     return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul>'+addHTML('cart')+'<div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p><span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
   function formHTML(){var L=order;
     if(!ids().length)return '<div class="ct-empty ct-empty-s"><p>아직 담은 품목이 없어요</p><span>장바구니에 담은 품목만 여기에서 작성할 수 있어요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
@@ -1236,7 +1236,9 @@ window.__orbitaApp=function(){
     if(h!==barH)put(bar,barH=h);}
   window.__ctSel=barDraw;
   document.querySelectorAll('.pk-card').forEach(function(c){var b=c.querySelector('.pk-ask'),p=c.querySelector('.pk-price');if(b&&p){b.classList.add('ct-btn');p.appendChild(b);}});
-  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id]||holder(id))goTo('#sec-cart');else{ctAdd(id);pop(b);}}
+  function pkClick(b){var id=b.getAttribute('data-pk');if(picked[id]||holder(id))goTo('#sec-cart');else{fly(b);ctAdd(id);pop(b);}}
+  /* 담기 애니메이션: 누른 버튼 자리를 바깥에 알림. 날아가는 아이콘은 바깥(cartpanel.js)이 그림 */
+  function fly(b){if(!cHi||!b)return;var r=(b.querySelector('.ct-cart')||b).getBoundingClientRect();parent.postMessage({type:'orbitaCartFly',x:r.left+r.width/2,y:r.top+r.height/2},'*');}
 
   function ctSync(){var q=quote(),n=ids().length,h=cartHTML(q);if(h!==ctH){put(ctEl,ctH=h);ctPost();}h=formHTML();if(h!==cfH)put(cfEl,cfH=h);h=addHTML('form');if(h!==caH)put(caEl,caH=h);etcBox.hidden=!etcIn;
     barDraw();document.querySelectorAll('.pk-ask').forEach(function(b){var pi=b.getAttribute('data-pk'),hd=holder(pi),on=!!picked[pi]||!!hd,st=on+hd;if(b.__on===st)return;b.__on=st;b.classList.toggle('is-in',on);b.classList.toggle('ct-main',!on);b.innerHTML=addBtn(on,!!hd,true);});
@@ -1245,7 +1247,7 @@ window.__orbitaApp=function(){
   document.addEventListener('mouseover',function(e){var T=e.target.closest&&e.target.closest('button,header,.ct-cart'),c=T&&(T.matches('.ct-cart')?T:T.querySelector('.ct-cart'));if(!c||!window.OrbIcons||e.relatedTarget&&T.contains(e.relatedTarget)||!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;window.OrbIcons.make(c).play();});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ct]');if(b)ctAct(b.getAttribute('data-ct'),b.getAttribute('data-id'),b.getAttribute('data-k'),b.getAttribute('data-i'),b.getAttribute('data-d'),b.getAttribute('data-to'),b);});
   function ctAct(a,id,k,i,d,to,b){if(/^(del|opt|step|write|split)$/.test(a)&&!(picked[id]||id==='__etc'&&etcIn))return;
-    if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
+    if(a==='bar'){if(!barR)return;if(inCart(barR))goTo('#sec-cart');else{fly(bar.querySelector('.ct-btn'));ctAdd(barR.id,barR.o);pop(bar.querySelector('.ct-btn'));}}
     else if(a==='del')ctDel(id);else if(a==='undo')ctUndo();else if(a==='split')split(id);else if(a==='opt')ctOpt(id,k,+i);else if(a==='step')ctStep(id,k,+d);
     else if(a==='addui')addUi(k,i);else if(a==='addit')addIt(id,k,d,+i);else if(a==='go')goTo(to);else if(a==='write')openModal(byId[id],b);
     if(/^(del|undo|split|opt|step|addit)$/.test(a))mSync();}
