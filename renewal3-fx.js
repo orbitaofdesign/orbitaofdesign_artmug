@@ -30,147 +30,71 @@
   var bandH=0;function band(){var i=BD.firstChild,r=BD.getBoundingClientRect(),y=f.getBoundingClientRect().top-r.top;i.style.left=-(r.left+window.scrollX)+'px';i.style.top=(y-(bandH?2:0))+'px';i.style.width=document.documentElement.clientWidth+'px';i.style.height=(bandH?bandH+2:0)+'px';}
   window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaIntroH'){bandH=Math.round(+e.data.h)||0;band();}});
   window.addEventListener('resize',band);setInterval(band,1500);
-  /* 시안 3 인트로 (사용자 PSD '인트로로그인_화면'):
-     스크롤하면 가운데 점이 진한 원으로 퍼져 화면을 덮고 → 로고 → 활동명 입력 → 건너뛰기 → 접속하기가 순서대로 나타남
-     LEN: 다 덮일 때까지, HOLD: 덮인 뒤 화면이 멈춰 있는 스크롤 거리(px). 폰·터치는 화면 고정 없이 한 번만 짧게 퍼짐
-     HOLD 뒤로는 진한 화면이 왼쪽 사이드 바(SIDE 폭 80 확정, 나머지는 PSD(폭 100)의 비율 SK, RAD 모서리, LG 로고 크기, LX·LY 로고 위치)로 줄어들고 페이지 끝까지 고정됨
-     접속하기·건너뛰기를 누르면 자동으로 줄어들며 본문이 올라옴 (AUTO: 걸리는 시간 ms)
-     인트로가 다 나온 뒤 아래로 MORE번 더 스크롤하면 넘어감 (적어 둔 이름이 있으면 그 이름으로)
-     본문으로 한 번 넘어간 뒤 다시 올라오면 입력 칸 대신 로고 + 슬로건이 나옴 (새로고침하면 다시 입력 화면)
-     입력한 이름은 저장하지 않고 본문 신청 양식의 활동명 칸에만 채움 */
+  /* 시안 3 인트로·상단 바 (2026-12-31 사용자 요청으로 바꿈. 이전 버전: spread.bak4-sidebar.js)
+     스크롤하면 가운데 점이 진한 원으로 퍼져 화면을 덮고 → 로고 → 슬로건 두 줄이 차례로 나타남. 활동명 입력·잠금 없음
+     다 나온 뒤에는 접히거나 사라지지 않고 대문처럼 그 자리에 남음(일반 화면처럼 스크롤로 지나가고 다시 올라오면 그대로 있음)
+     LEN: 다 덮일 때까지, HOLD: 덮인 뒤 멈춰 있는 스크롤 거리(px). 한 번 다 나오면 이 거리는 없앰(collapse)
+     상단 바: 대문 바로 아래에 붙어 있다가 화면 위에 닿으면 페이지 끝까지 고정. BAR 높이. 폰·터치는 바 없음(대문은 본문 파일의 #mi가 그림) */
   var introY=null,BASE=((document.currentScript&&document.currentScript.src)||'').replace(/[^\/]*$/,'');
-  (function(){var LEN=600,HOLD=120,SIDE=80,SK=SIDE/100,RAD=30*SK,LG=60*SK,LX=20*SK,LY=80,AUTO=1500,MORE=3,DOT=5,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mob=matchMedia('(max-width:760px),(hover:none)').matches,flat=calm||mob;
-    var ST=document.createElement('div'),OV=document.createElement('div'),C=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false;
-    ST.id='orbita-spread';OV.id='orbita-side';OV.appendChild(C);
+  (function(){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=matchMedia('(max-width:760px),(hover:none)').matches,LEN=calm?0:600,HOLD=calm?0:120,BAR=flat?0:72,DOT=5;
+    var ST=document.createElement('div'),C=document.createElement('div'),OV=document.createElement('div'),NB=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false,done=false;
+    ST.id='orbita-spread';OV.id='orbita-top';ST.appendChild(C);OV.appendChild(NB);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
     function set(e,o){for(var k in o)e.style.setProperty(k,o[k],'important');}
-    set(ST,{position:'relative',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'0'});
-    set(C,{position:flat?'relative':'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',background:'#514D45','will-change':'clip-path'});
+    set(ST,{position:'relative',padding:'0',border:'0','max-width':'none','z-index':'0','pointer-events':'none','overflow-anchor':'none'});
+    set(C,{position:'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',background:'#514D45'});
     f.parentNode.insertBefore(ST,BD);
-    /* 사이드 바가 페이지 끝까지 붙어 있도록, 인트로 위치부터 페이지 끝까지 닿는 투명한 층 안에서 고정(sticky) */
+    /* 상단 바가 페이지 끝까지 붙어 있도록, 대문 아래부터 페이지 끝까지 닿는 투명한 층 안에서 고정 */
     if(getComputedStyle(top).position==='static')top.style.setProperty('position','relative','important');
-    set(OV,{position:'absolute',left:'0',margin:'0',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'5'});top.appendChild(OV);
-    /* 인트로 글꼴: 함렛(Hahmlet, OFL). 굵기 340 */
+    set(OV,{position:'absolute',left:'0',bottom:'0',margin:'0',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'5'});top.appendChild(OV);
+    set(NB,{position:'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',height:BAR+'px'});
     var gl=document.createElement('link');gl.rel='stylesheet';gl.href='https://fonts.googleapis.com/css2?family=Hahmlet:wght@300..500&display=swap';document.head.appendChild(gl);
-    /* 아트머그 스타일이 섞이지 않게 따로 떼어 그림. 좌표는 PSD(1920×1080)의 가운데 450×449 영역 기준 */
-    var S=C.attachShadow({mode:'open'});
+    /* 아트머그 스타일이 섞이지 않게 따로 떼어 그림. 로고 224, 글자 크기는 PSD 기준 */
+    var S=C.attachShadow({mode:'open'}),NS=NB.attachShadow({mode:'open'});
     S.innerHTML='<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0;cursor:inherit}'+
-      '.b,.t{position:absolute;width:450px;height:449px;transform-origin:50% 50%;pointer-events:none;color:#F8F6F0;font-family:Hahmlet,"Noto Serif KR",serif;font-weight:340;letter-spacing:-.05em;-webkit-font-smoothing:antialiased}'+
-      '.i{position:absolute;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .2s,transform .2s,visibility 0s .2s}'+
-      '.on .i{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}'+
-      '.on .i1{transition-delay:.1s}.on .i2{transition-delay:.75s}.on .i3{transition-delay:1.25s}.on .i4{transition-delay:1.6s}'+
-      '.g{position:absolute;left:0;top:0;width:224px;height:224px;transform-origin:0 0}.i1{left:0;top:0;width:224px;height:224px}.i2{left:0;top:284px;width:450px;height:80px}.i3,.i4{top:409px;width:200px;height:40px}.i3{left:0}.i4{left:250px}'+
-      '.t{display:none;text-align:center;white-space:nowrap}.pass .b{display:none}.pass .t{display:block}.t .i{left:-75px;width:600px}.t .i2{top:276px;height:44px;font-size:30px;line-height:44px;letter-spacing:.12em;text-indent:.12em}.t .i3{top:324px;height:60px;font-size:44px;line-height:60px;color:#FFD040}.t .i4{display:none;top:430px;height:28px;font-size:17px;line-height:28px;letter-spacing:0;color:#C4BEB2}.arm .t .i4{display:block}.t.on .i{pointer-events:none}'+
-      /* 사이드 바 아이콘 (사용자 PSD '본문.psd' + 색상표) */
-      '.n{position:absolute;left:0;top:0;width:'+SIDE+'px;height:100%;opacity:0;transition:opacity .25s;pointer-events:none}.n.on{opacity:1}'+
-      '.n hr{position:absolute;left:'+10*SK+'px;width:'+80*SK+'px;height:1px;border:0;background:#777166}'+
-      '.n button{position:absolute;left:50%;padding:0;border:0;border-radius:15px;background:none;color:#C4BEB2;display:grid;place-items:center;transform:translate(-50%,-50%);transition:background-color .18s,color .18s;--orb-accent:#FFD040}'+
-      '.n.on button{pointer-events:auto}.n button:hover,.n button:focus-visible{background:#625E55;border:0;color:#F8F6F0}.n button:focus-visible{outline:2px solid #FFD040;outline-offset:2px}'+
+      '.w{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F8F6F0;text-align:center;white-space:nowrap;font-family:Hahmlet,"Noto Serif KR",serif;font-weight:340;-webkit-font-smoothing:antialiased}'+
+      '.w>*{opacity:0;transform:translateY(16px)}.on>*{opacity:1;transform:none;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.2,1)}.on>.a{transition-delay:.1s}.on>.b{transition-delay:.75s}.on>.c{transition-delay:1.25s}'+
+      'svg{display:block;width:224px;height:224px}.b{margin-top:52px;font-size:30px;line-height:44px;letter-spacing:.12em;text-indent:.12em}.c{margin-top:4px;font-size:44px;line-height:60px;letter-spacing:-.05em;color:#FFD040}'+
+      '.h{position:absolute;left:0;right:0;bottom:40px;font-size:17px;line-height:28px;color:#C4BEB2;visibility:hidden}.arm .h{visibility:visible}'+
+      '@media (max-height:560px){svg{width:150px;height:150px}.b{margin-top:28px;font-size:22px;line-height:32px}.c{font-size:32px;line-height:44px}}'+
+      '@media (prefers-reduced-motion:reduce){.w>*{transition:none!important}}</style>'+
+      '<div class="w"><svg class="a" viewBox="0 0 224 224" role="img" aria-label="오르비타 로고"><path fill="#F8F6F0" fill-rule="evenodd" d="M204.637 112C204.637 114.827 205.573 117.435 207.152 119.532L206.726 119.108L169.246 156.826C168.412 156.401 167.468 156.159 166.468 156.159C163.083 156.159 160.338 158.903 160.338 162.289C160.338 163.303 160.586 164.259 161.022 165.102L119.383 207.005L119.329 207.005C117.267 205.517 114.737 204.637 112 204.637C109.263 204.637 106.733 205.517 104.671 207.005L104.617 207.005L62.978 165.102C63.414 164.259 63.662 163.303 63.662 162.289C63.662 158.903 60.917 156.159 57.532 156.159C56.532 156.159 55.588 156.401 54.754 156.826L17.274 119.108L16.846 119.535C18.426 117.437 19.363 114.828 19.363 112C19.363 105.089 13.771 99.485 6.866 99.464C11.649 58.920 39.341 25.391 76.643 12.178C49.659 25.322 31.065 53.011 31.065 85.045C31.065 129.783 67.332 166.050 112.070 166.050C156.807 166.050 193.075 129.783 193.075 85.045C193.075 53.163 174.656 25.585 147.880 12.366C184.918 25.706 212.374 59.110 217.135 99.464C210.229 99.485 204.637 105.089 204.637 112ZM71.741 99.188L73.128 102.392C73.128 102.392 58.046 111.788 81.349 120.504C81.429 120.376 81.477 120.230 81.488 120.080C81.502 119.884 81.452 119.690 81.349 119.522C77.865 109.678 74.382 99.834 70.899 89.990C70.899 89.990 104.761 66.032 104.203 33.016L110.050 33.016L110.050 84.143C107.701 89.130 102.679 95.473 92.219 97.644C92.219 97.644 108.541 99.932 112.005 117.430L112.005 117.430C115.468 99.937 131.781 97.649 131.781 97.649C121.312 95.476 116.294 89.120 113.950 84.131L113.950 33.016L119.796 33.016C119.238 66.032 153.094 89.990 153.094 89.990C149.612 99.834 146.129 109.678 142.647 119.522C142.543 119.690 142.494 119.884 142.507 120.080C142.518 120.230 142.566 120.376 142.646 120.504C165.946 111.788 150.866 102.392 150.866 102.392L152.253 99.188C154.218 99.188 180.694 109.100 164.378 122.305C147.283 134.721 112 134.146 112 134.146C112 134.146 76.712 134.721 59.614 122.305C43.296 109.100 69.776 99.188 71.741 99.188Z"/><path fill="#FFD040" fill-rule="evenodd" d="M217.035 118.965C213.188 118.965 210.070 115.847 210.070 112C210.070 108.153 213.188 105.035 217.035 105.035C220.882 105.035 224 108.153 224 112C224 115.847 220.882 118.965 217.035 118.965ZM120.354 97.651C120.354 97.651 113.463 98.617 112 106.009L112 106.009C110.537 98.615 103.642 97.649 103.642 97.649C111.047 96.111 112 89.293 112 89.293L112 89.297C112 89.297 112.953 96.114 120.354 97.651ZM87.346 136.376C95.516 137.586 103.741 138.192 112 138.193C120.260 138.193 128.486 137.588 136.657 136.378C135.217 140.186 133.778 143.993 132.338 147.801C132.338 148.776 132.338 149.751 132.338 150.726C132.601 151.622 132.876 152.489 133.174 153.373C133.605 154.649 134.063 155.885 134.567 157.134C127.195 159.081 119.625 160.063 112 160.063C104.375 160.063 96.805 159.081 89.433 157.134C89.937 155.886 90.395 154.651 90.826 153.376C91.125 152.491 91.399 151.623 91.662 150.726C91.662 149.751 91.662 148.776 91.662 147.801C90.223 143.993 88.785 140.184 87.346 136.376ZM163.559 56.020C164.428 55.563 165.417 55.303 166.468 55.303C169.930 55.303 172.736 58.110 172.736 61.572C172.736 62.636 172.470 63.637 172.003 64.515L189.987 82.607C189.987 82.607 190.141 86.767 189.569 88.597L168.601 67.468C167.935 67.709 167.217 67.841 166.468 67.841C163.006 67.841 160.199 65.034 160.199 61.572C160.199 60.806 160.337 60.073 160.588 59.394L114.860 13.316C113.987 13.709 113.020 13.930 112 13.930C111.016 13.930 110.081 13.725 109.232 13.358L63.444 59.486C63.674 60.139 63.801 60.840 63.801 61.572C63.801 65.034 60.994 67.841 57.532 67.841C56.817 67.841 56.131 67.719 55.490 67.499L34.547 88.597C33.976 86.767 34.129 82.607 34.129 82.607L52.039 64.593C51.545 63.697 51.264 62.668 51.264 61.572C51.264 58.110 54.070 55.303 57.532 55.303C58.615 55.303 59.634 55.578 60.523 56.061L105.934 10.387C105.363 9.376 105.035 8.209 105.035 6.965C105.035 3.118 108.153 -0 112 -0C115.847 -0 118.965 3.118 118.965 6.965C118.965 8.174 118.657 9.311 118.115 10.302L163.559 56.020ZM13.930 112C13.930 115.847 10.812 118.965 6.965 118.965C3.118 118.965 -0 115.847 -0 112C-0 108.153 3.118 105.035 6.965 105.035C10.812 105.035 13.930 108.153 13.930 112ZM14.069 122.305L51.742 160.279C51.523 160.909 51.403 161.585 51.403 162.289C51.403 165.674 54.147 168.418 57.532 168.418C58.219 168.418 58.879 168.303 59.495 168.095L101.413 210.348L101.486 210.348C100.215 212.302 99.471 214.631 99.464 217.134C51.013 211.418 12.582 172.987 6.866 124.536C9.666 124.528 12.251 123.601 14.333 122.042L14.069 122.305ZM112 210.070C115.847 210.070 118.965 213.188 118.965 217.035C118.965 220.882 115.847 224 112 224C108.153 224 105.035 220.882 105.035 217.035C105.035 213.188 108.153 210.070 112 210.070ZM164.506 168.095C165.122 168.303 165.781 168.418 166.468 168.418C169.853 168.418 172.597 165.674 172.597 162.289C172.597 161.585 172.477 160.910 172.259 160.281L209.935 122.305L209.682 122.053C211.762 123.606 214.341 124.528 217.134 124.536C211.418 172.987 172.987 211.418 124.536 217.134C124.529 214.631 123.785 212.302 122.514 210.348L122.587 210.348L164.506 168.095Z"/></svg><p class="b">당신의 상상을 현실로!</p><p class="c">오르비타 디자인 커미션</p><p class="h">화면을 클릭하면 필독 안내사항으로 넘어가요.</p></div>';
+    var Q=S.querySelector('.w');
+    /* 상단 바: 사이드 바의 로고 / 아이콘 / 문의·후기 구성을 그대로 가로로. 아이콘 색은 사용자 색상표 */
+    NS.innerHTML='<style>:host{display:block}*{box-sizing:border-box;margin:0;padding:0;cursor:inherit}'+
+      '.n{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.5vw,24px);height:'+BAR+'px;padding:0 16px;background:#514D45;border-radius:0 0 24px 24px;pointer-events:auto}'+
+      '.n>svg{display:block;flex:none;width:48px;height:48px}.n hr{flex:none;width:1px;height:40px;border:0;background:#777166}'+
+      '.n button{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:12px;background:none;color:#C4BEB2;font-size:26px;transition:background-color .18s,color .18s;--orb-accent:#FFD040}'+
+      '.n button:hover,.n button:focus-visible{background:#625E55;color:#F8F6F0}.n button:focus-visible{outline:2px solid #FFD040;outline-offset:2px}'+
       '.n button i{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:8px;background:#FFD040;color:#514D45;font:500 11px/16px Paperlogy,sans-serif;text-align:center}.n button.cur i{background:#F8F6F0;color:#514D45}'+
       '.n button.cur,.n button.cur:hover,.n button.cur:focus-visible{background:#FFD040;color:#514D45;--orb-accent:#F8F6F0}.n button.off{opacity:.45}'+
-      '.orb-icon{display:block;width:1em;height:1em;line-height:0}.orb-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.orb-icon .oi-x{stroke:var(--orb-accent,currentColor);opacity:0}'+
-      'svg{display:block}.u{position:absolute;left:20px;top:9px}'+
-      'input{position:absolute;left:0;top:0;width:100%;height:79px;padding:0 0 31px 81px;border:0;border-radius:0;background:none;outline:0;font:inherit;font-size:36px;letter-spacing:inherit;color:#F8F6F0;caret-color:#FFD040;-webkit-appearance:none}'+
-      'input::placeholder{color:#F8F6F0;opacity:1;transition:opacity .2s}input:focus::placeholder{opacity:.45}'+
-      '.l{position:absolute;left:0;bottom:0;width:100%;height:1px;background:#F8F6F0;transition:background-color .2s}input:focus~.l{background:#FFD040}'+
-      '.m{position:absolute;left:0;top:372px;width:100%;text-align:center;font-size:16px;line-height:24px;color:#FFD040;opacity:0;transition:opacity .2s}.m.on{opacity:1}'+
-      'button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #F8F6F0;border-radius:0;background:none;color:#F8F6F0;font:inherit;font-size:20px;line-height:1;letter-spacing:inherit}'+
-      'button span,button svg{transition:none}button:hover,button:focus-visible{background:#FFD040;border-color:#FFD040;color:#514D45;outline:0}'+
-      '@media (prefers-reduced-motion:reduce){.i,.on .i{transition:none!important}}</style>'+
-      '<div class="w"><div class="g"><div class="i i1"><svg width="224" height="224" viewBox="0 0 224 224" role="img" aria-label="오르비타 로고"><path fill="#F8F6F0" fill-rule="evenodd" d="M204.637 112C204.637 114.827 205.573 117.435 207.152 119.532L206.726 119.108L169.246 156.826C168.412 156.401 167.468 156.159 166.468 156.159C163.083 156.159 160.338 158.903 160.338 162.289C160.338 163.303 160.586 164.259 161.022 165.102L119.383 207.005L119.329 207.005C117.267 205.517 114.737 204.637 112 204.637C109.263 204.637 106.733 205.517 104.671 207.005L104.617 207.005L62.978 165.102C63.414 164.259 63.662 163.303 63.662 162.289C63.662 158.903 60.917 156.159 57.532 156.159C56.532 156.159 55.588 156.401 54.754 156.826L17.274 119.108L16.846 119.535C18.426 117.437 19.363 114.828 19.363 112C19.363 105.089 13.771 99.485 6.866 99.464C11.649 58.920 39.341 25.391 76.643 12.178C49.659 25.322 31.065 53.011 31.065 85.045C31.065 129.783 67.332 166.050 112.070 166.050C156.807 166.050 193.075 129.783 193.075 85.045C193.075 53.163 174.656 25.585 147.880 12.366C184.918 25.706 212.374 59.110 217.135 99.464C210.229 99.485 204.637 105.089 204.637 112ZM71.741 99.188L73.128 102.392C73.128 102.392 58.046 111.788 81.349 120.504C81.429 120.376 81.477 120.230 81.488 120.080C81.502 119.884 81.452 119.690 81.349 119.522C77.865 109.678 74.382 99.834 70.899 89.990C70.899 89.990 104.761 66.032 104.203 33.016L110.050 33.016L110.050 84.143C107.701 89.130 102.679 95.473 92.219 97.644C92.219 97.644 108.541 99.932 112.005 117.430L112.005 117.430C115.468 99.937 131.781 97.649 131.781 97.649C121.312 95.476 116.294 89.120 113.950 84.131L113.950 33.016L119.796 33.016C119.238 66.032 153.094 89.990 153.094 89.990C149.612 99.834 146.129 109.678 142.647 119.522C142.543 119.690 142.494 119.884 142.507 120.080C142.518 120.230 142.566 120.376 142.646 120.504C165.946 111.788 150.866 102.392 150.866 102.392L152.253 99.188C154.218 99.188 180.694 109.100 164.378 122.305C147.283 134.721 112 134.146 112 134.146C112 134.146 76.712 134.721 59.614 122.305C43.296 109.100 69.776 99.188 71.741 99.188Z"/><path fill="#FFD040" fill-rule="evenodd" d="M217.035 118.965C213.188 118.965 210.070 115.847 210.070 112C210.070 108.153 213.188 105.035 217.035 105.035C220.882 105.035 224 108.153 224 112C224 115.847 220.882 118.965 217.035 118.965ZM120.354 97.651C120.354 97.651 113.463 98.617 112 106.009L112 106.009C110.537 98.615 103.642 97.649 103.642 97.649C111.047 96.111 112 89.293 112 89.293L112 89.297C112 89.297 112.953 96.114 120.354 97.651ZM87.346 136.376C95.516 137.586 103.741 138.192 112 138.193C120.260 138.193 128.486 137.588 136.657 136.378C135.217 140.186 133.778 143.993 132.338 147.801C132.338 148.776 132.338 149.751 132.338 150.726C132.601 151.622 132.876 152.489 133.174 153.373C133.605 154.649 134.063 155.885 134.567 157.134C127.195 159.081 119.625 160.063 112 160.063C104.375 160.063 96.805 159.081 89.433 157.134C89.937 155.886 90.395 154.651 90.826 153.376C91.125 152.491 91.399 151.623 91.662 150.726C91.662 149.751 91.662 148.776 91.662 147.801C90.223 143.993 88.785 140.184 87.346 136.376ZM163.559 56.020C164.428 55.563 165.417 55.303 166.468 55.303C169.930 55.303 172.736 58.110 172.736 61.572C172.736 62.636 172.470 63.637 172.003 64.515L189.987 82.607C189.987 82.607 190.141 86.767 189.569 88.597L168.601 67.468C167.935 67.709 167.217 67.841 166.468 67.841C163.006 67.841 160.199 65.034 160.199 61.572C160.199 60.806 160.337 60.073 160.588 59.394L114.860 13.316C113.987 13.709 113.020 13.930 112 13.930C111.016 13.930 110.081 13.725 109.232 13.358L63.444 59.486C63.674 60.139 63.801 60.840 63.801 61.572C63.801 65.034 60.994 67.841 57.532 67.841C56.817 67.841 56.131 67.719 55.490 67.499L34.547 88.597C33.976 86.767 34.129 82.607 34.129 82.607L52.039 64.593C51.545 63.697 51.264 62.668 51.264 61.572C51.264 58.110 54.070 55.303 57.532 55.303C58.615 55.303 59.634 55.578 60.523 56.061L105.934 10.387C105.363 9.376 105.035 8.209 105.035 6.965C105.035 3.118 108.153 -0 112 -0C115.847 -0 118.965 3.118 118.965 6.965C118.965 8.174 118.657 9.311 118.115 10.302L163.559 56.020ZM13.930 112C13.930 115.847 10.812 118.965 6.965 118.965C3.118 118.965 -0 115.847 -0 112C-0 108.153 3.118 105.035 6.965 105.035C10.812 105.035 13.930 108.153 13.930 112ZM14.069 122.305L51.742 160.279C51.523 160.909 51.403 161.585 51.403 162.289C51.403 165.674 54.147 168.418 57.532 168.418C58.219 168.418 58.879 168.303 59.495 168.095L101.413 210.348L101.486 210.348C100.215 212.302 99.471 214.631 99.464 217.134C51.013 211.418 12.582 172.987 6.866 124.536C9.666 124.528 12.251 123.601 14.333 122.042L14.069 122.305ZM112 210.070C115.847 210.070 118.965 213.188 118.965 217.035C118.965 220.882 115.847 224 112 224C108.153 224 105.035 220.882 105.035 217.035C105.035 213.188 108.153 210.070 112 210.070ZM164.506 168.095C165.122 168.303 165.781 168.418 166.468 168.418C169.853 168.418 172.597 165.674 172.597 162.289C172.597 161.585 172.477 160.910 172.259 160.281L209.935 122.305L209.682 122.053C211.762 123.606 214.341 124.528 217.134 124.536C211.418 172.987 172.987 211.418 124.536 217.134C124.529 214.631 123.785 212.302 122.514 210.348L122.587 210.348L164.506 168.095Z"/></svg></div></div><form class="b" autocomplete="off" novalidate>'+
-      '<div class="i i2"><svg class="u" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>'+
-      '<input type="text" name="orbita-visitor" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="활동명" placeholder="활동명을 입력해 보세요."><i class="l"></i></div>'+
-      '<p class="m" role="status"></p><button type="button" class="i i3"><span>건너뛰기</span></button>'+
-      '<button type="submit" class="i i4"><span>접속하기</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button></form><div class="t"><p class="i i2">당신의 상상을 현실로!</p><p class="i i3">오르비타 디자인 커미션</p><p class="i i4">화면을 클릭하면 필독 안내사항으로 넘어가요.</p></div></div><nav class="n" aria-label="바로 가기"></nav>';
-    var B=S.querySelector('.b'),G=S.querySelector('.g'),Z=S.querySelector('.t'),Q=S.querySelector('.w'),passed=false,dy=0,bx=0,by=0,bk=1,I=S.querySelector('input'),M=S.querySelector('.m');
-    function msg(t){if(t)M.textContent=t;M.classList.toggle('on',!!t);}
-    function enter(v){msg('');I.blur();unlock();if(v)try{f.contentWindow.postMessage({type:'orbitaName',name:v},'*');}catch(e){}
-      glide();}
-    /* 접힘(2026-12-31 사용자 요청): 본문은 처음부터 제자리에 있고, 그 위를 덮은 인트로만 왼쪽으로 접힘. 다 접힐 때까지 스크롤 고정.
-       q는 스크롤이 아니라 시간으로 움직임. mode i=인트로, b=본문 */
-    var mode='i',Qn=0,busy=0,clickAt=0,drag=false,lid=document.createElement('div');
-    set(lid,{position:'fixed',left:'0',top:'0',width:'100%',height:'100%',margin:'0',padding:'0','z-index':'2147483000',background:'transparent',display:'none'});document.body.appendChild(lid);
-    lid.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});lid.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
-    window.addEventListener('keydown',function(e){if(busy===2&&/^(Arrow|Page|Home|End| )/.test(e.key))e.preventDefault();},true);
-    document.addEventListener('click',function(){clickAt=Date.now();},true);
-    document.addEventListener('pointerdown',function(e){drag=e.clientX>=document.documentElement.clientWidth;},true);window.addEventListener('pointerup',function(){drag=false;},true);window.addEventListener('mouseup',function(){drag=false;},true);
-    window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaScroll')clickAt=Date.now();});
-    function bodyY(){return Math.round(pos.notice==null?absY(f):Math.max(absY(f),dest('notice')));}
-    function jump(y){if(Math.abs(window.scrollY-y)>.6)window.scrollTo({top:y,behavior:'instant'});}
-    /* to=1 접기, 0 펼치기. hold=스크롤을 붙들 위치(함수), 없으면 스크롤은 그대로 두고 모양만 바뀜 */
-    function fold(to,hold,ms,done){var my=fold.id=(fold.id||0)+1,t0=0,q0=Qn;mode=to?'b':'i';busy=hold?2:1;set(lid,{display:hold?'block':'none'});if(hold)jump(hold());
-      if(to){cur=LEN;circle(1);}
-      requestAnimationFrame(function t(n){if(my!==fold.id)return;t0=t0||n;var u=Math.min(1,(n-t0)/ms);if(hold)jump(hold());Qn=q0+(to-q0)*u;side(Qn);kPlace();
-        if(u<1){requestAnimationFrame(t);return;}
-        if(done)done();var end=hold&&(to?hold:introY);setTimeout(function(){if(my!==fold.id)return;busy=0;set(lid,{display:'none'});go();},hold?180:0);if(end){jump(end());var k=0;(function keep(){if(my!==fold.id||k++>9||!busy)return;jump(end());requestAnimationFrame(keep);})();}});}
-    function glide(){if(calm||flat){window.scrollTo({top:bodyY(),behavior:calm?'auto':'smooth'});return;}fold(1,bodyY,AUTO*.8);}
-    function unglide(){var y=Math.max(window.scrollY,bodyY()-60);fold(0,function(){return y;},AUTO*.6,function(){cur=LEN;jump(introY());});}
-    function check(){if(flat||locked||busy)return;var y=window.scrollY,p1=introY(),p2=bodyY(),soft=drag||Date.now()-clickAt<1500;
-      if(mode==='i'&&y>p1+20){if(soft||y>p2+H)fold(1,null,500);else glide();}
-      else if(mode==='b'&&y<p2-60){if(soft||y<p1-H)fold(0,null,500);else unglide();}}
-    B.addEventListener('submit',function(e){e.preventDefault();var v=I.value.trim();if(!v){msg('활동명을 입력하거나 건너뛰기를 눌러 주세요.');I.focus({preventScroll:true});return;}enter(v);});
-    S.querySelector('.i3').addEventListener('click',function(){enter('');});
-    I.addEventListener('input',function(){msg('');});
-    ['keydown','keyup','keypress'].forEach(function(k){B.addEventListener(k,function(e){e.stopPropagation();});});
-    /* 접속하기·건너뛰기(또는 MENU·페이지 버튼)를 누르기 전까지는 페이지가 인트로에서 끝나게 함.
-       스크롤을 되돌리는 방식이 아니라 아래쪽을 잠시 잘라 두는 것이라 떨림이 없음. 새로고침하면 다시 잠김 */
-    var locked=true,shownAt=0,mt=0,tY=0;
-    function lock(){if(!locked)return;var h=Math.round(ST.getBoundingClientRect().top-top.getBoundingClientRect().top)+(flat?0:LEN)+H;
-      if(top.__h!==h||top.style.overflow!=='clip'){top.__h=h;set(top,{height:h+'px','min-height':'0',overflow:'clip',display:'flow-root'});}}
-    function unlock(){if(!locked)return;locked=false;clearInterval(lt);['height','min-height','overflow','display'].forEach(function(k){top.style.removeProperty(k);});}
-    var lt=setInterval(lock,500);
-    /* 모바일(2026-12-31 사용자 요청): 활동명 입력 없이 로고 → 슬로건만 차례로, 낮은 띠. 잠그지 않음 */
-    if(mob){unlock();passed=true;} /* 그림은 본문 파일(renewal3.html의 #mi)이 그림 */
-    document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button,[onclick]');if(t&&!OV.contains(t))unlock();},true);
-    /* 다 나온 뒤 아래로 MORE번 더 내리면 넘어감. 첫 번째에 안내 문구를 보여 줌
-       휠은 100px·0.15초마다 한 번으로 셈(트랙패드가 한꺼번에 세지 않게), 위로 올리거나 5초 쉬면 처음부터 */
-    var more=0,sum=0,lastN=0;
-    function count(){var n=Date.now();if(!locked||!shown||n-shownAt<2300)return;if(flat?ST.getBoundingClientRect().top>H*.4:window.scrollY<introY()-4)return;
-      if(n-lastN<150)return;if(n-lastN>5000)more=0;lastN=n;sum=0;more++;
-      if(more>=MORE){enter(I.value.trim());return;}
-      if(more===1){msg('활동명을 입력하거나, 스크롤을 더 내리면 넘어가요.');clearTimeout(mt);mt=setTimeout(function(){msg('');},3500);}}
-    window.addEventListener('wheel',function(e){if(e.ctrlKey)return;if(e.deltaY<0){more=0;sum=0;return;}sum+=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*600:e.deltaY;if(sum>=90)count();},{passive:true});
-    window.addEventListener('touchstart',function(e){tY=e.touches[0].clientY;},{passive:true});
-    window.addEventListener('touchend',function(e){var d=tY-e.changedTouches[0].clientY;if(d>30)count();else if(d<-30)more=0;},{passive:true});
-    window.addEventListener('keydown',function(e){if(/^(ArrowDown|PageDown|End| )$/.test(e.key)&&!/^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)&&e.target!==C)count();});
-    function show(v){if(v===shown)return;shown=v;shownAt=Date.now();B.classList.toggle('on',v);G.classList.toggle('on',v);Z.classList.toggle('on',v);if(!v)msg('');}
-    function R(){return Math.ceil(Math.hypot(W,H)/2)+2;}
-    function circle(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(R()-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
-    /* q: 0=화면 전체, 1=사이드 바 */
-    function side(q){var e=q*q*(3-2*q),o=Math.max(0,1-q*4),k=bk+(LG/224-bk)*e;
-      G.style.transform='translate('+((bx+113*bk)*(1-e)+LX*e).toFixed(2)+'px,'+((by+dy*bk)*(1-e)+LY*e).toFixed(2)+'px) scale('+k.toFixed(5)+')';
-      B.style.opacity=o;B.style.visibility=o?'visible':'hidden';B.inert=!o;Z.style.opacity=o;navShow(!flat&&e>.96);if(armed){if(q<.02)here=true;else if(here&&q>=1)arm(false);}if(q>=1&&!flat)pass();
-      if(e>0)C.style.setProperty('clip-path','inset(0px '+((W-SIDE)*e).toFixed(1)+'px 0px 0px round 0px '+(RAD*e).toFixed(1)+'px '+(RAD*e).toFixed(1)+'px 0px)','important');}
-    /* 화면에서 완전히 사라진(사이드 바로 줄어든) 순간에 바꿔서 바뀌는 모습이 보이지 않음. 로고+슬로건 높이(384)에 맞춰 가운데로 */
-    function pass(){if(passed||locked)return;passed=true;Q.classList.add('pass');dy=Math.round((449-384)/2);place();}
-    function place(){Z.style.left=B.style.left;Z.style.top=(by+dy*bk)+'px';Z.style.transform=B.style.transform;Z.style.transformOrigin='0 0';}
-    /* ---- 사이드 바 아이콘: 순서와 구분선은 PSD 그대로. 이동할 곳은 본문(iframe)이 알려 주는 위치와 아트머그의 문의·후기 ---- */
-    var N=S.querySelector('.n'),NAV=[['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['cart','장바구니'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
+      '.orb-icon{display:block;width:1em;height:1em;line-height:0}.orb-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.orb-icon .oi-x{stroke:var(--orb-accent,currentColor);opacity:0}</style>'+
+      '<nav class="n" aria-label="바로 가기"><svg viewBox="0 0 224 224" aria-hidden="true"><path fill="#F8F6F0" fill-rule="evenodd" d="M204.637 112C204.637 114.827 205.573 117.435 207.152 119.532L206.726 119.108L169.246 156.826C168.412 156.401 167.468 156.159 166.468 156.159C163.083 156.159 160.338 158.903 160.338 162.289C160.338 163.303 160.586 164.259 161.022 165.102L119.383 207.005L119.329 207.005C117.267 205.517 114.737 204.637 112 204.637C109.263 204.637 106.733 205.517 104.671 207.005L104.617 207.005L62.978 165.102C63.414 164.259 63.662 163.303 63.662 162.289C63.662 158.903 60.917 156.159 57.532 156.159C56.532 156.159 55.588 156.401 54.754 156.826L17.274 119.108L16.846 119.535C18.426 117.437 19.363 114.828 19.363 112C19.363 105.089 13.771 99.485 6.866 99.464C11.649 58.920 39.341 25.391 76.643 12.178C49.659 25.322 31.065 53.011 31.065 85.045C31.065 129.783 67.332 166.050 112.070 166.050C156.807 166.050 193.075 129.783 193.075 85.045C193.075 53.163 174.656 25.585 147.880 12.366C184.918 25.706 212.374 59.110 217.135 99.464C210.229 99.485 204.637 105.089 204.637 112ZM71.741 99.188L73.128 102.392C73.128 102.392 58.046 111.788 81.349 120.504C81.429 120.376 81.477 120.230 81.488 120.080C81.502 119.884 81.452 119.690 81.349 119.522C77.865 109.678 74.382 99.834 70.899 89.990C70.899 89.990 104.761 66.032 104.203 33.016L110.050 33.016L110.050 84.143C107.701 89.130 102.679 95.473 92.219 97.644C92.219 97.644 108.541 99.932 112.005 117.430L112.005 117.430C115.468 99.937 131.781 97.649 131.781 97.649C121.312 95.476 116.294 89.120 113.950 84.131L113.950 33.016L119.796 33.016C119.238 66.032 153.094 89.990 153.094 89.990C149.612 99.834 146.129 109.678 142.647 119.522C142.543 119.690 142.494 119.884 142.507 120.080C142.518 120.230 142.566 120.376 142.646 120.504C165.946 111.788 150.866 102.392 150.866 102.392L152.253 99.188C154.218 99.188 180.694 109.100 164.378 122.305C147.283 134.721 112 134.146 112 134.146C112 134.146 76.712 134.721 59.614 122.305C43.296 109.100 69.776 99.188 71.741 99.188Z"/><path fill="#FFD040" fill-rule="evenodd" d="M217.035 118.965C213.188 118.965 210.070 115.847 210.070 112C210.070 108.153 213.188 105.035 217.035 105.035C220.882 105.035 224 108.153 224 112C224 115.847 220.882 118.965 217.035 118.965ZM120.354 97.651C120.354 97.651 113.463 98.617 112 106.009L112 106.009C110.537 98.615 103.642 97.649 103.642 97.649C111.047 96.111 112 89.293 112 89.293L112 89.297C112 89.297 112.953 96.114 120.354 97.651ZM87.346 136.376C95.516 137.586 103.741 138.192 112 138.193C120.260 138.193 128.486 137.588 136.657 136.378C135.217 140.186 133.778 143.993 132.338 147.801C132.338 148.776 132.338 149.751 132.338 150.726C132.601 151.622 132.876 152.489 133.174 153.373C133.605 154.649 134.063 155.885 134.567 157.134C127.195 159.081 119.625 160.063 112 160.063C104.375 160.063 96.805 159.081 89.433 157.134C89.937 155.886 90.395 154.651 90.826 153.376C91.125 152.491 91.399 151.623 91.662 150.726C91.662 149.751 91.662 148.776 91.662 147.801C90.223 143.993 88.785 140.184 87.346 136.376ZM163.559 56.020C164.428 55.563 165.417 55.303 166.468 55.303C169.930 55.303 172.736 58.110 172.736 61.572C172.736 62.636 172.470 63.637 172.003 64.515L189.987 82.607C189.987 82.607 190.141 86.767 189.569 88.597L168.601 67.468C167.935 67.709 167.217 67.841 166.468 67.841C163.006 67.841 160.199 65.034 160.199 61.572C160.199 60.806 160.337 60.073 160.588 59.394L114.860 13.316C113.987 13.709 113.020 13.930 112 13.930C111.016 13.930 110.081 13.725 109.232 13.358L63.444 59.486C63.674 60.139 63.801 60.840 63.801 61.572C63.801 65.034 60.994 67.841 57.532 67.841C56.817 67.841 56.131 67.719 55.490 67.499L34.547 88.597C33.976 86.767 34.129 82.607 34.129 82.607L52.039 64.593C51.545 63.697 51.264 62.668 51.264 61.572C51.264 58.110 54.070 55.303 57.532 55.303C58.615 55.303 59.634 55.578 60.523 56.061L105.934 10.387C105.363 9.376 105.035 8.209 105.035 6.965C105.035 3.118 108.153 -0 112 -0C115.847 -0 118.965 3.118 118.965 6.965C118.965 8.174 118.657 9.311 118.115 10.302L163.559 56.020ZM13.930 112C13.930 115.847 10.812 118.965 6.965 118.965C3.118 118.965 -0 115.847 -0 112C-0 108.153 3.118 105.035 6.965 105.035C10.812 105.035 13.930 108.153 13.930 112ZM14.069 122.305L51.742 160.279C51.523 160.909 51.403 161.585 51.403 162.289C51.403 165.674 54.147 168.418 57.532 168.418C58.219 168.418 58.879 168.303 59.495 168.095L101.413 210.348L101.486 210.348C100.215 212.302 99.471 214.631 99.464 217.134C51.013 211.418 12.582 172.987 6.866 124.536C9.666 124.528 12.251 123.601 14.333 122.042L14.069 122.305ZM112 210.070C115.847 210.070 118.965 213.188 118.965 217.035C118.965 220.882 115.847 224 112 224C108.153 224 105.035 220.882 105.035 217.035C105.035 213.188 108.153 210.070 112 210.070ZM164.506 168.095C165.122 168.303 165.781 168.418 166.468 168.418C169.853 168.418 172.597 165.674 172.597 162.289C172.597 161.585 172.477 160.910 172.259 160.281L209.935 122.305L209.682 122.053C211.762 123.606 214.341 124.528 217.134 124.536C211.418 172.987 172.987 211.418 124.536 217.134C124.529 214.631 123.785 212.302 122.514 210.348L122.587 210.348L164.506 168.095Z"/></svg></nav>';
+    function show(v){if(done)v=true;if(v===shown)return;shown=v;Q.classList.toggle('on',v);}
+    function circle(p){C.style.setProperty('clip-path',p>=1?'none':'circle('+(DOT+(Math.ceil(Math.hypot(W,H)/2)+2-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
+    /* ---- 상단 바 아이콘: 이동할 곳은 본문(iframe)이 알려 주는 위치와 아트머그의 문의·후기 ---- */
+    var N=NS.querySelector('.n'),NAV=[['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['cart','장바구니'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
     ['wheel','touchmove','keydown'].forEach(function(k){window.addEventListener(k,function(e){if(k==='keydown'&&!/^(Arrow|Page|Home|End| )/.test(e.key))return;forced='';},{passive:true});});
-    function navBuild(){if(flat)return;
-      N.innerHTML='<hr><hr>';NAV.forEach(function(a){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
-        b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen)kSet(false);else kSet(true);return;}var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];if(a[0]==='intro')arm(true);navState();if(a[0]==='intro'&&mode==='b'){clickAt=0;unglide();return;}window.scrollTo({top:Math.max(0,Math.round(y)),behavior:'smooth'});});
+    function navBuild(){
+      NAV.forEach(function(a,i){if(i===0||i===8)N.appendChild(document.createElement('hr'));var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
+        b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen)kSet(false);else kSet(true);return;}var y=dest(a[0]);if(y==null)return;forced=a[0]==='intro'?'':a[0];if(a[0]==='intro')arm(true);navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:calm?'auto':'smooth'});});
         b.addEventListener('mouseenter',function(){tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
         if(window.OrbIcons)window.OrbIcons.make(b.firstChild);});
       navPlace();navState();badge();}
+    function navPlace(){}
+    /* 이름표는 바 아래에 */
     function tip(b,a){untip();TIP=document.createElement('div');TIP.textContent=a[0]==='event'&&dest('event')==null?'진행 중인 이벤트가 없어요':a[1];var q=b.getBoundingClientRect();
-      set(TIP,{position:'fixed',left:(SIDE+10)+'px',top:Math.round(q.top+q.height/2-18)+'px',height:'36px',padding:'0 14px',margin:'0','border-radius':'8px',background:'#514D45',color:'#F8F6F0',font:"500 15px/36px 'Paperlogy',sans-serif",'white-space':'nowrap','pointer-events':'none','z-index':'9990'});document.body.appendChild(TIP);}
+      set(TIP,{position:'fixed',left:'0',top:Math.round(NB.getBoundingClientRect().bottom+8)+'px',height:'36px',padding:'0 14px',margin:'0','border-radius':'8px',background:'#514D45',color:'#F8F6F0',font:"500 15px/36px 'Paperlogy',sans-serif",'white-space':'nowrap','pointer-events':'none','z-index':'9990'});document.body.appendChild(TIP);
+      TIP.style.setProperty('left',Math.round(Math.max(8,Math.min(W-TIP.offsetWidth-8,q.left+q.width/2-TIP.offsetWidth/2)))+'px','important');}
     function untip(){if(TIP)TIP.remove();TIP=null;}
     function absY(e){return e?e.getBoundingClientRect().top+window.scrollY:null;}
-    function dest(k){if(k==='intro')return introY();if(k==='inquiry'||k==='review'){var y=absY(document.getElementById(k==='inquiry'?'cont_qna':'cont_after'));return y==null?null:y-40;}
-      return pos[k]==null?null:absY(f)+pos[k]-40;}
-    /* 창 높이 600~1168에서 간격만 부드럽게 줄어듦 (1168이 PSD) */
-    function navPlace(){var u=Math.max(-.2,Math.min(1,(H-600)/568)),m=function(a,b){return Math.round(a+(b-a)*u);};LY=m(16,80)+(60-LG)/2;if(flat||!N.firstChild)return;
-      var hr=N.querySelectorAll('hr');hr[0].style.top=m(86,180)+'px';hr[1].style.top=m(464,926)+'px';
-      var z=Math.min(60*SK,2*Math.floor((46+44*u-4)/2)),ic=Math.min(SK<1?26:32,2*Math.round(z*.31));
-      NAV.forEach(function(a,i){var b=btn[a[0]],y=i<8?m(114+46*i,235+90*i):i===8?m(492,982):m(538,1073);b.style.top=y+'px';b.style.width=b.style.height=z+'px';b.style.borderRadius=Math.round(z/4)+'px';b.firstChild.style.fontSize=ic+'px';});}
-    function navState(){if(flat||!btn.intro)return;var p=window.scrollY+H*.35,best='notice',by0=-1;
+    function dest(k){var g=BAR+24;if(k==='intro')return introY();if(k==='inquiry'||k==='review'){var y=absY(document.getElementById(k==='inquiry'?'cont_qna':'cont_after'));return y==null?null:y-g;}
+      return pos[k]==null?null:absY(f)+pos[k]-g;}
+    function navState(){if(flat||!btn.intro)return;var p=window.scrollY+BAR+(H-BAR)*.35,best='notice',by0=-1;
       NAV.forEach(function(a){var y=a[0]==='intro'?null:dest(a[0]);if(y!=null&&y<=p&&y>by0){by0=y;best=a[0];}});
       if(window.scrollY+H>=document.documentElement.scrollHeight-4&&dest('review')!=null)best='review';if(forced)best=forced;
       if(best!==cur1){cur1=best;NAV.forEach(function(a){var on=a[0]===best;btn[a[0]].classList.toggle('cur',on);if(on)btn[a[0]].setAttribute('aria-current','true');else btn[a[0]].removeAttribute('aria-current');});}
       btn.event.classList.toggle('off',dest('event')==null);}
-    function navShow(v){if(N.classList.contains('on')!==v){N.classList.toggle('on',v);N.inert=!v;if(!v)untip();}}
-    N.inert=true;
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaSide'){pos=e.data.pos||{};navState();}});
     /* 장바구니에 담긴 개수 */
     var cartN=0;function badge(){var b=btn.cart;if(!b)return;var i=b.querySelector('i');if(!cartN){if(i)i.remove();}else{if(!i){i=document.createElement('i');i.setAttribute('aria-hidden','true');b.appendChild(i);}i.textContent=cartN;}b.setAttribute('aria-label','장바구니'+(cartN?', '+cartN+'개 담김':''));}
@@ -178,10 +102,13 @@
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaScroll'){forced='';navState();}});
     window.addEventListener('scroll',navState,{passive:true});
     if(!flat){var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
-    /* 사이드 바의 인트로 아이콘으로 올라온 경우: 화면을 한 번 클릭(또는 엔터)하면 필독 안내사항으로. 본문으로 돌아가면 해제 */
+    /* 본문의 팝업과 이동 위치가 바에 가리지 않게 바 높이를 본문에 알려 줌 */
+    function tell(){try{f.contentWindow.postMessage({type:'orbitaBar',h:BAR},'*');}catch(e){}}
+    f.addEventListener('load',tell);tell();setTimeout(tell,1500);setTimeout(tell,4000);
+    /* 바의 인트로 아이콘으로 올라온 경우: 화면을 한 번 클릭(또는 엔터)하면 필독 안내사항으로. 직접 내려가면 해제 */
     var armed=false,here=false;
-    function arm(v){armed=v;here=false;Q.classList.toggle('arm',v);set(C,{'pointer-events':v?'auto':'none',cursor:'inherit'});}
-    function back(){if(!armed||!here)return;arm(false);glide();}
+    function arm(v){armed=v;here=false;Q.classList.toggle('arm',v);set(C,{'pointer-events':v?'auto':'none'});}
+    function back(){if(!armed||!here)return;arm(false);var y=dest('notice');window.scrollTo({top:Math.round(y==null?absY(f)-BAR:y),behavior:calm?'auto':'smooth'});}
     C.addEventListener('click',back);
     window.addEventListener('keydown',function(e){if(e.key==='Enter'&&armed&&here){e.preventDefault();back();}});
     /* ---- 장바구니 창: 오른쪽 여백에 고정되어 스크롤을 따라다님(예전 MENU 자리). 내용은 본문(iframe)이 만들어 보내고 누른 것만 되돌려 줌.
@@ -193,14 +120,14 @@
     document.body.appendChild(KP);
     var kP=KS.querySelector('.p'),kB=KS.querySelector('.s'),kF=KS.querySelector('.f'),kT=KS.querySelector('footer');
     function kSay(m){try{f.contentWindow.postMessage(m,'*');}catch(e){}}
-    function kPlace(){var r=f.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,on=!locked&&(flat?r.top<h*.5:mode==='b'&&Qn>.75);
+    function kPlace(){var r=f.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,on=r.top<h*.5;
       var gut=w-r.right+20,wide=!flat&&gut>=256;if(on&&wide!==kWide){kWide=wide;kOpen=wide;kP.classList.toggle('wide',wide);}
-      /* 접으면 동그란 버튼은 사이드 바가 없는 폰·터치에서만. PC는 사이드 바 장바구니 아이콘으로 다시 엶 (2026-12-31 사용자 요청) */
+      /* 접으면 동그란 버튼은 상단 바가 없는 폰·터치에서만. PC는 상단 바 장바구니 아이콘으로 다시 엶 (2026-12-31 사용자 요청) */
       on=on&&(kOpen||flat);KP.style.setProperty('display',on?'block':'none','important');if(!on)return;setTimeout(kBar,0);
       kP.hidden=!kOpen;kF.hidden=kOpen;['left','right','top','bottom','width'].forEach(function(k){KP.style.removeProperty(k);});
       if(!kOpen){set(KP,{right:'16px',bottom:Math.round(Math.max(16,h*.14))+'px'});return;}
-      if(wide){var cw=Math.min(340,Math.floor(gut-16)),t=Math.round(Math.max(24,h*.1));set(KP,{left:Math.round(w-gut+(gut-cw)/2)+'px',top:t+'px',width:cw+'px'});kP.style.maxHeight=(h-t-72)+'px';}
-      else{set(KP,{right:'12px',bottom:'12px',width:Math.min(360,w-24)+'px'});kP.style.maxHeight=Math.round(w<=760?h*.75:h-24)+'px';}}
+      if(wide){var cw=Math.min(340,Math.floor(gut-16)),t=Math.round(Math.max(BAR+24,h*.1));set(KP,{left:Math.round(w-gut+(gut-cw)/2)+'px',top:t+'px',width:cw+'px'});kP.style.maxHeight=(h-t-72)+'px';}
+      else{set(KP,{right:'12px',bottom:'12px',width:Math.min(360,w-24)+'px'});kP.style.maxHeight=Math.round(w<=760?h*.75:h-BAR-24)+'px';}}
     /* 스크롤 막대가 생겨도 좌우 여백이 같게 */
     function kBar(){kB.style.paddingRight=Math.max(0,10-(kB.offsetWidth-kB.clientWidth))+'px';}
     function kSet(o,fc){kOpen=o;untip();kPlace();if(fc)(o?KS.querySelector('.x'):flat?kF:btn.cart||kF).focus({preventScroll:true});}
@@ -223,30 +150,26 @@
     window.addEventListener('message',function(e){if(e.source!==f.contentWindow||!e.data)return;if(e.data.type==='orbitaCart')kDraw(e.data);else if(e.data.type==='orbitaCartOpen')kShow();});
     window.addEventListener('scroll',kPlace,{passive:true});window.addEventListener('resize',kPlace);setInterval(kPlace,700);
     f.addEventListener('load',function(){kSay({type:'orbitaCartHi'});});kSay({type:'orbitaCartHi'});
-    function draw(x){circle(Math.min(1,x/LEN));if(!busy)side(Qn);}
-    /* 사이드 바와 본문·문의·후기가 겹치지 않게, 좁은 화면에서는 본문을 오른쪽으로 밀고 폭을 맞춤 */
-    function room(){if(flat)return;var w=Math.min(1180,W-SIDE);set(f,{width:w+'px','max-width':'none','margin-left':'0px'});
-      var L=f.getBoundingClientRect().left+window.scrollX;set(f,{'margin-left':(Math.max(SIDE,Math.round((W-w)/2))-L)+'px'});
-      var past=false;[].forEach.call(top.children,function(n){if(n===OV)return;if(n.contains(f)){past=true;[].forEach.call(n.querySelectorAll(':scope > div > ul,:scope > ul'),nudgeR);return;}if(past)nudgeR(n);});}
-    function nudgeR(n){if(n.offsetWidth>=W-2){n.style.setProperty('padding-left',W<1180+SIDE*2?SIDE+'px':'','important');n.style.setProperty('box-sizing','border-box','important');return;}
-      n.style.removeProperty('left');n.style.removeProperty('max-width');if(getComputedStyle(n).position==='static')n.style.position='relative';if(n.offsetWidth>W-SIDE-20)n.style.setProperty('max-width',(W-SIDE-20)+'px','important');
-      var d=SIDE+10-(n.getBoundingClientRect().left+window.scrollX);if(d>0)n.style.setProperty('left',Math.ceil(d)+'px','important');}
-    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(mob){set(ST,{display:'none'});set(OV,{display:'none'});room();return;}if(flat)H=Math.max(520,Math.round(H*.86));
-      set(ST,{'margin':'0',width:W+'px',height:(flat?H:H+LEN+HOLD)+'px'});set(C,{height:H+'px'});
-      var k=Math.min(1,(W-48)/450,(H-60)/449);bk=k;B.style.transformOrigin='0 0';bx=Math.round((W-450*k)/2);by=Math.round((H-449*k)/2);B.style.left=bx+'px';B.style.top=by+'px';B.style.transform=k<1?'scale('+k.toFixed(4)+')':'none';place();
+    function draw(x){circle(LEN?Math.min(1,x/LEN):1);}
+    /* 본문은 가운데. 세로 사이드 바가 없어 옆으로 밀지 않음 */
+    function room(){var w=Math.min(1180,W);set(f,{width:w+'px','max-width':'none','margin-left':'0px'});var L=f.getBoundingClientRect().left+window.scrollX;set(f,{'margin-left':(Math.round((W-w)/2)-L)+'px'});}
+    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat){set(ST,{display:'none'});set(OV,{display:'none'});return;}
+      set(ST,{margin:'0',width:W+'px',height:(H+LEN+HOLD+BAR)+'px'});set(C,{height:H+'px'});
       var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});
-      set(OV,{top:Math.round(ST.getBoundingClientRect().top-top.getBoundingClientRect().top)+'px',width:W+'px'});set(OV,flat?{height:H+'px'}:{bottom:'0'});
-      navPlace();room();lock();if(flat)side(0);else go();}
-    function goal(){return mode==='b'?LEN:Math.max(0,Math.min(LEN,-ST.getBoundingClientRect().top));}
+      set(OV,{top:Math.round(ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top)+'px',width:W+'px'});room();go();}
+    /* 원이 다 퍼지고 스크롤이 멈추면, 퍼지는 데 쓴 스크롤 거리를 없애서 그냥 화면 한 장(대문)으로 남김. 보이는 화면은 그대로 */
+    var idle=0;
+    function collapse(){if(done||!LEN||!shown)return;var y=window.scrollY,s=absY(ST);if(cur<LEN||y<s+LEN)return;done=true;var x=LEN+HOLD,R=document.documentElement,a=R.style.overflowAnchor;R.style.overflowAnchor='none';LEN=HOLD=0;size();window.scrollTo({top:Math.max(s,y-x),behavior:'instant'});pin();requestAnimationFrame(function(){requestAnimationFrame(function(){R.style.overflowAnchor=a;});});}
+    function goal(){return Math.max(0,Math.min(LEN,-ST.getBoundingClientRect().top));}
+    function pin(){var y=-OV.getBoundingClientRect().top,m=y>60?'fixed':y<30?'sticky':'';if(m&&NB.style.position!==m)NB.style.setProperty('position',m,'important');if(m==='fixed')set(NB,{left:'0',width:W+'px'});
+      if(armed){var d=Math.abs(window.scrollY-introY());if(d<4)here=true;else if(here&&d>H*.5)arm(false);}}
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
-    function pin(){var y=-ST.getBoundingClientRect().top,m=y>60?'fixed':y<30?'sticky':'';if(m&&C.style.position!==m)C.style.setProperty('position',m,'important');}
-    function step(n){raf=0;pin();var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.5?g:cur+d*(1-Math.exp(-dt/75));draw(cur);if(cur!==g)raf=requestAnimationFrame(step);else last=0;}
+    function step(n){raf=0;pin();var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.5?g:cur+d*(1-Math.exp(-dt/75));draw(cur);if(cur!==g)raf=requestAnimationFrame(step);else{last=0;if(!done){clearTimeout(idle);idle=setTimeout(collapse,160);}}}
     function go(){if(!raf)raf=requestAnimationFrame(step);}
-    introY=function(){return Math.round(window.scrollY+ST.getBoundingClientRect().top+(flat?0:LEN));};
-    size();if(flat)circle(calm?1:0);else draw(0);var sw=W;window.addEventListener('resize',function(){if(flat&&document.documentElement.clientWidth===sw)return;sw=document.documentElement.clientWidth;size();});window.addEventListener('load',size);setTimeout(size,1500);if(window.ResizeObserver)new ResizeObserver(function(){var y=ST.getBoundingClientRect().top-top.getBoundingClientRect().top;if(Math.abs(y-parseFloat(OV.style.top||0))>1)size();}).observe(top);
-    if(flat)new IntersectionObserver(function(){if(ST.getBoundingClientRect().bottom<=0){pass();side(0);}}).observe(ST);
-    if(!flat)window.addEventListener('scroll',function(){check();go();},{passive:true});
-    else if(!calm)new IntersectionObserver(function(es,o){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;requestAnimationFrame(function t(n){t0=t0||n;var p=Math.min(1,(n-t0)/900);circle(p);if(p<1)requestAnimationFrame(t);});},{threshold:.45}).observe(ST);
+    introY=function(){return flat?absY(f):Math.round(absY(ST)+LEN);};
+    size();if(!flat){draw(0);window.addEventListener('scroll',go,{passive:true});}
+    window.addEventListener('resize',size);window.addEventListener('load',size);setTimeout(size,1500);
+    if(window.ResizeObserver&&!flat)new ResizeObserver(function(){var y=ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top;if(Math.abs(y-parseFloat(OV.style.top||0))>1)size();}).observe(top);
   })();
   for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bp.style.overflow!=='clip'&&(bo.overflowX!=='visible'||bo.overflowY!=='visible'))bp.style.setProperty('overflow','visible','important');}
   /* 위쪽 경계가 소수점 위치라 1px 어긋나 보이는 것 방지 */
