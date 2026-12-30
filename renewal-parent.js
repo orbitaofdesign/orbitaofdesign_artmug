@@ -4,5 +4,5 @@
 (function(){if(window.__orbitaL)return;window.__orbitaL=1;
   var B='https://orbitaofdesign.github.io/orbitaofdesign_artmug/',n=(/[?&]sian=(\d+)/.exec(location.search)||[])[1]||'3';
   var S={'2':['renewal2.html','renewal2-fx.js'],'3':['renewal3.html','renewal3-fx.js']}[n]||null,f=document.getElementById('orbita-frame');
-  if(S&&f)f.src=B+S[0]+'?t='+Date.now();
+  if(f)f.src=B+(S?S[0]+'?t=':'renewal.html?sian=1&t=')+Date.now();
   var j=document.createElement('script');j.src=B+(S?S[1]:'renewal-fx.js')+'?t='+Date.now();document.body.appendChild(j);})();

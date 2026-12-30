@@ -160,32 +160,32 @@ html body .pf-gg-h{color:var(--taupe) !important}
 html body .pf-gg-h .pf-caret{border-color:var(--taupe) !important}
 html body #ct-part[hidden]{display:none !important}
 /* 품목 추가 (2026-12-31) */
-html body #cf-add button{all:unset;box-sizing:border-box;cursor:pointer;transition:border-color .18s,color .18s}
-html body #cf-add button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-html body #cf-add :is(.ct-addb){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:1px dashed var(--field);border-radius:12px;font-size:15px;font-weight:700;line-height:20px}
-html body #cf-add :is(.ct-add.is-open){padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-html body #cf-add :is(.ct-ah){display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:10px}
-html body #cf-add :is(.ct-ah b){flex:1;min-width:0;font-size:15px;font-weight:700;line-height:20px;color:var(--ink)}
-html body #cf-add :is(.ct-ab){flex:none;display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:20px;color:var(--ink)}
-html body #cf-add :is(.ct-ab svg){width:16px;height:16px}
-html body #cf-add :is(.ct-ax){flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--sub)}
-html body #cf-add :is(.ct-ax span){display:none}
-html body #cf-add :is(.ct-ac,.ct-ad){display:grid;gap:6px}
-html body #cf-add :is(.ct-ai){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--ivory);font-size:15px;font-weight:500;line-height:20px;color:var(--ink);text-align:left}
-html body #cf-add :is(.ct-ai small){display:block;font-size:13px;font-weight:400;line-height:18px;color:var(--sub)}
-html body #cf-add :is(.ct-ai em){flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
-html body #cf-add :is(.ct-ai svg){width:16px;height:16px;color:var(--sub)}
-html body #cf-add :is(.ct-ai.is-in){opacity:.55}
-html body #cf-add :is(.ct-ai.is-in em){color:var(--sub)}
-html body #cf-add{margin-top:2px}
-html body #cf-add .ct-addb{height:52px;border-color:var(--field);color:var(--taupe)}
-html body #cf-add .ct-add.is-open{padding:16px 20px 20px}
-html body #cf-add .ct-ah b{font-size:16px}
-html body #cf-add :is(.ct-ac){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-html body #cf-add :is(.ct-ad){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-html body #cf-add .ct-ai:disabled{cursor:default}
-@media (hover:hover){html body #cf-add :is(.ct-ai:not(:disabled),.ct-ab):hover{border-color:var(--yellow)}html body #cf-add .ct-addb:hover{border-color:var(--taupe);border-style:solid}html body #cf-add .ct-ax:hover{color:var(--ink)}}
-@media (max-width:760px){html body #cf-add :is(.ct-ac,.ct-ad){grid-template-columns:minmax(0,1fr)}html body #cf-add .ct-add.is-open{padding:14px}html body #cf-add button{transition:none}}
+html body :is(#cf-add,#ct) :where(.ct-add) button{all:unset;box-sizing:border-box;cursor:pointer;transition:border-color .18s,color .18s}
+html body :is(#cf-add,#ct) button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html body :is(#cf-add,#ct) :is(.ct-addb){display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:1px dashed var(--field);border-radius:12px;font-size:15px;font-weight:700;line-height:20px}
+html body :is(#cf-add,#ct) :is(.ct-add.is-open){padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+html body :is(#cf-add,#ct) :is(.ct-ah){display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:10px}
+html body :is(#cf-add,#ct) :is(.ct-ah b){flex:1;min-width:0;font-size:15px;font-weight:700;line-height:20px;color:var(--ink)}
+html body :is(#cf-add,#ct) :is(.ct-ab){flex:none;display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:20px;color:var(--ink)}
+html body :is(#cf-add,#ct) :is(.ct-ab svg){width:16px;height:16px}
+html body :is(#cf-add,#ct) :is(.ct-ax){flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--sub)}
+html body :is(#cf-add,#ct) :is(.ct-ax span){display:none}
+html body :is(#cf-add,#ct) :is(.ct-ac,.ct-ad){display:grid;gap:6px}
+html body :is(#cf-add,#ct) :is(.ct-ai){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--ivory);font-size:15px;font-weight:500;line-height:20px;color:var(--ink);text-align:left}
+html body :is(#cf-add,#ct) :is(.ct-ai small){display:block;font-size:13px;font-weight:400;line-height:18px;color:var(--sub)}
+html body :is(#cf-add,#ct) :is(.ct-ai em){flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body :is(#cf-add,#ct) :is(.ct-ai svg){width:16px;height:16px;color:var(--sub)}
+html body :is(#cf-add,#ct) :is(.ct-ai.is-in){opacity:.55}
+html body :is(#cf-add,#ct) :is(.ct-ai.is-in em){color:var(--sub)}
+html body #cf-add{margin-top:2px}html body #ct .ct-add{margin-top:8px}
+html body :is(#cf-add,#ct) .ct-addb{height:52px;border-color:var(--field);color:var(--taupe)}
+html body :is(#cf-add,#ct) .ct-add.is-open{padding:16px 20px 20px}
+html body :is(#cf-add,#ct) .ct-ah b{font-size:16px}
+html body :is(#cf-add,#ct) :is(.ct-ac){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body :is(#cf-add,#ct) :is(.ct-ad){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body :is(#cf-add,#ct) .ct-ai:disabled{cursor:default}
+@media (hover:hover){html body :is(#cf-add,#ct) :is(.ct-ai:not(:disabled),.ct-ab):hover{border-color:var(--yellow)}html body :is(#cf-add,#ct) .ct-addb:hover{border-color:var(--taupe);border-style:solid}html body :is(#cf-add,#ct) .ct-ax:hover{color:var(--ink)}}
+@media (max-width:760px){html body :is(#cf-add,#ct) :is(.ct-ac,.ct-ad){grid-template-columns:minmax(0,1fr)}html body :is(#cf-add,#ct) .ct-add.is-open{padding:14px}html body :is(#cf-add,#ct) button{transition:none}}
 html body .pk-price .pk-ask:not(.ct-main){background:var(--beige) !important}html body .pk-price .pk-ask:not(.ct-main):hover{background:var(--line) !important}
 html body .pk-full svg.orbita-tip-i [stroke]{stroke:var(--yellow)}html body .pk-full svg.orbita-tip-i [fill]:not([fill=none]){fill:var(--yellow)}
 html body .cf-on>.af-etc,html body .cf-on>.af-etc:is(.is-on,:hover){background:var(--card);border-color:var(--line);box-shadow:none}
@@ -224,10 +224,10 @@ html body :is(.ct-list,.cf-list){gap:8px}
 html body .cf-item{padding:10px 12px 10px 16px;border-radius:10px}
 html body .cf-t p{margin-top:0}
 html body .ct-name{font-size:17px;line-height:26px}
-html body #cf-add .ct-addb{height:44px;border-radius:10px}
-html body #cf-add .ct-add.is-open{padding:12px 16px 16px;border-radius:10px}
-html body #cf-add .ct-ah{margin-bottom:8px}
-html body #cf-add .ct-ai{min-height:40px;padding:6px 12px}
+html body :is(#cf-add,#ct) .ct-addb{height:44px;border-radius:10px}
+html body :is(#cf-add,#ct) .ct-add.is-open{padding:12px 16px 16px;border-radius:10px}
+html body :is(#cf-add,#ct) .ct-ah{margin-bottom:8px}
+html body :is(#cf-add,#ct) .ct-ai{min-height:40px;padding:6px 12px}
 html body .cf-on>.af-etc{border-radius:10px;margin-top:0}
 html body .cf-on>.af-etc .af-xhead{padding:10px 16px}
 html body .cf-on>.af-etc .af-etc-p{padding:0 16px 14px}
@@ -1139,8 +1139,9 @@ window.__orbitaApp=function(){
   function pill(it){if(it.g==='p')return '<span class="pk-cat'+(it.chz?' pk-cat-chzzk':'')+'">'+esc(it.cat)+'</span>';return it.parent&&it.parent.name!==it.kind?'<span class="ct-cat">'+esc(it.parent.name)+'</span>':'';}
   function short(it){return it.g==='p'?it.name:it.parent?it.kind:it.name;}
   /* 아트머그 안에서는 장바구니가 본문이 아니라 오른쪽 창(바깥 renewal3-fx.js)에 나옴 */
-  if(inIframe)$('ct-part').hidden=true;
-  function goTo(sel){if(sel==='#sec-cart'&&inIframe){parent.postMessage({type:'orbitaCartOpen'},'*');return;}var e=document.querySelector(sel);if(!e)return;var y=Math.max(0,Math.round(e.getBoundingClientRect().top+window.scrollY-40));if(inIframe)parent.postMessage({type:'orbitaScroll',top:y},'*');else window.scrollTo({top:y,behavior:'smooth'});}
+  /* 바깥 스크립트가 없는 환경이면(6초 안에 신호가 없으면) 본문 안에 그대로 보여 줌 */
+  var cHost=inIframe;if(inIframe){$('ct-part').hidden=true;setTimeout(function(){if(!cHi){cHost=false;$('ct-part').hidden=false;}},6000);}var cHi=false;
+  function goTo(sel){if(sel==='#sec-cart'&&cHost){parent.postMessage({type:'orbitaCartOpen'},'*');return;}var e=document.querySelector(sel);if(!e)return;var y=Math.max(0,Math.round(e.getBoundingClientRect().top+window.scrollY-40));if(inIframe)parent.postMessage({type:'orbitaScroll',top:y},'*');else window.scrollTo({top:y,behavior:'smooth'});}
 
   function optRow(it,v,f,sec){
     var id=it.id,t=(f.label||'').replace(/^\d+\.\s*/,''),own=/^\d+\./.test(f.label||''),s=it.g==='p'&&sec&&!own?sec.replace(/^\d+\.\s*/,''):'';var cutT=t.split(' - ');if(!s&&cutT.length===2){s=cutT[0];t=cutT[1];}
@@ -1224,7 +1225,7 @@ window.__orbitaApp=function(){
   /* 양식 초기화: 적은 내용만 지우고 장바구니(품목·옵션)는 그대로 */
   function ctKeep(){order.forEach(function(id){var it=byId[id],K=cartKeys(it),v=picked[id];Object.keys(v).forEach(function(k){if(!K[k]&&!(it.parent&&k===pageField(it.parent).k))delete v[k];});});}
   window.addEventListener('load',ctPost);
-  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi')ctPost();else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go|addui|addit|split)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
+  window.addEventListener('message',function(e){if(!inIframe||e.source!==parent||!e.data)return;if(e.data.type==='orbitaCartHi'){cHi=cHost=true;$('ct-part').hidden=true;ctPost();}else if(e.data.type==='orbitaCartAct'){var d=e.data.d||{};if(/^(del|opt|step|undo|go|addui|addit|split)$/.test(d.ct))ctAct(d.ct,d.id,d.k,d.i,d.d,d.to);}});
   update();
 })();
 
