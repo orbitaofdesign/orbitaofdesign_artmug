@@ -125,12 +125,12 @@
       requestAnimationFrame(function t(n){t0=t0||n;var u=now?1:Math.min(1,(n-t0)/700);tall(Math.round(h0+(h1-h0)*u*u*(3-2*u)));if(u<1)requestAnimationFrame(t);else setTimeout(function(){R.style.overflowAnchor=a;window.dispatchEvent(new Event('scroll'));if(end)end();ready();},100);});}
     function circle(p){if(narrow)p=1;N.style.clipPath=edge();C.style.setProperty('clip-path',p>=1?(wide?'inset(0px 0px 0px 0px)':edge()):'circle('+(DOT+(Math.ceil(Math.hypot(W,H)/2)+2-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
     /* ---- 상단 바 아이콘: 이동할 곳은 본문(iframe)이 알려 주는 위치와 아트머그의 문의·후기 ---- */
-    var N=NS.querySelector('.n'),NAV=[['cart','장바구니'],['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced='',held=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
+    var N=NS.querySelector('.n'),NAV=[['cart','장바구니'],['intro','인트로'],['notice','필독 안내사항'],['usage','디자인 사용 범위'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced='',held=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
     ['wheel','touchmove','keydown'].forEach(function(k){window.addEventListener(k,function(e){if(k==='keydown'&&!/^(Arrow|Page|Home|End| )/.test(e.key))return;letGo();},{passive:true});});
     /* 아이콘으로 이동한 뒤 조금 움직인 정도로는 선택이 다른 파트로 넘어가지 않게 */
     function letGo(){if(forced)held=forced;forced='';}
     function navBuild(){
-      NAV.forEach(function(a,i){if(i===1||i===8)N.appendChild(document.createElement('hr'));var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
+      NAV.forEach(function(a,i){if(i===1||i===9)N.appendChild(document.createElement('hr'));var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
         b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen)kSet(false);else kSet(true);return;}var y=dest(a[0]);if(y==null)return;if(a[0]==='intro'){forced=held='';navState();if(narrow){grow(true);return;}}else forced=a[0];navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:calm?'auto':'smooth'});
           /* 막 연 직후에는 이미지가 늦게 자리 잡아 위치가 바뀌므로, 이동이 끝난 뒤 한 번 더 맞춤 */
           setTimeout(function(){var z=dest(a[0]);if(forced===a[0]&&z!=null&&Math.abs(z-window.scrollY)>3&&Math.abs(z-window.scrollY)<400)window.scrollTo({top:Math.round(z),behavior:calm?'auto':'smooth'});},1200);});
