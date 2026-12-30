@@ -1,4 +1,4 @@
-/* ORBITA 아이콘 10종 + 움직임
+/* ORBITA 아이콘 11종 + 움직임
    모양: Lucide (ISC License, lucide.dev) / 움직임: 직접 작성
    사용: <span data-orb-icon="package"></span>  → OrbIcons.mount()
    재생: 마우스를 올릴 때 한 번 (가까운 [data-orb-hover]가 있으면 그 영역 기준).
@@ -270,6 +270,26 @@
           if (u <= 0 || u >= 1) return ray(e['r' + i], r, 0, 0);
           ray(e['r' + i], r, 2.6 * Math.pow(u, 1.8), Math.max(2.6 * Math.pow(u, 1.8) + .02, 2.6 * (1 - Math.pow(1 - u, 2))));
         });
+      }
+    };
+  })();
+
+  /* ---------- USAGE: shield-check (디자인 사용 범위, 2026-12-31). 참고: flaticon 7920891 — 방패를 비스듬한 빛이 훑고 지나감 ---------- */
+  (function () {
+    var D = 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z';
+    var x = track([0, -11, .12, -11, .95, 35, 1.6, 35]), sc = track([0, 1, .16, .94, .42, 1.05, .66, 1, 1.02, 1, 1.16, 1.06, 1.36, 1, 1.6, 1]);
+    var out = track([0, 1, .06, 1, .26, 0, 1.6, 0]), dr = track([0, 0, .72, 0, 1.12, 1, 1.6, 1]);
+    ICONS.usage = {
+      label: 'USAGE', dur: 1.5,
+      svg: '<clipPath id="{id}"><path d="' + D + '"/></clipPath><g data-p="g"><g clip-path="url(#{id})"><g data-p="b">' +
+        '<path data-p="s0" class="oi-x" d="M4 -3L-8 27" style="stroke-width:5.4;stroke-linecap:butt"/><path data-p="s1" class="oi-x" d="M9.2 -3L-2.8 27" style="stroke-width:1.6;stroke-linecap:butt"/></g></g>' +
+        P('sh', D) + '<path data-p="ck" pathLength="1" d="m9 12 2 2 4-4"/></g>',
+      draw: function (e, t) {
+        var k = sc(t), v = x(t), on = v > -10.9 && v < 34.9 ? 1 : 0, a = t < .5 ? out(t) : dr(t);
+        e.g.setAttribute('transform', 'translate(12 12) scale(' + f(k) + ') translate(-12 -12)');
+        e.b.setAttribute('transform', 'translate(' + f(v) + ' 0)'); e.s0.style.opacity = e.s1.style.opacity = on;
+        // 체크: 끝에서부터 지워졌다가 빛이 지나간 뒤 다시 그려짐
+        e.ck.style.opacity = a < .02 ? 0 : 1; e.ck.style.strokeDasharray = a > .995 ? 'none' : f(a) + ' 2';
       }
     };
   })();
