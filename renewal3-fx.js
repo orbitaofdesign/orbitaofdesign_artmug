@@ -33,11 +33,11 @@
   /* 시안 3 인트로·상단 바 (2026-12-31 사용자 요청으로 바꿈. 이전 버전: spread.bak4-sidebar.js)
      스크롤하면 가운데 점이 진한 원으로 퍼져 화면을 덮고 → 로고 → 슬로건 두 줄이 차례로 나타남. 활동명 입력·잠금 없음
      다 나온 뒤에는 접히거나 사라지지 않고 대문처럼 그 자리에 남음(일반 화면처럼 스크롤로 지나가고 다시 올라오면 그대로 있음)
-     화면 전체를 채우는 것은 처음 한 번뿐. 다 나온 뒤 스크롤을 내리기 시작하면 본문 폭(BW 1180)으로 좁아지고 높이도 줄어듦(로고·슬로건 위아래 여백 PAD). 그대로 유지. 모서리는 둥글지 않음. 상단 바도 같은 폭
-     LEN: 다 덮일 때까지, HOLD: 덮인 뒤 멈춰 있는 스크롤 거리(px). 한 번 다 나오면 이 거리는 없앰(collapse)
+     화면 전체를 채우는 것은 처음 한 번뿐. 로고·슬로건이 다 나오면 저절로 본문 폭(BW 1180)으로 좁아지고 높이도 줄어듦(로고·슬로건 위아래 여백 PAD). 그대로 유지. 모서리는 둥글지 않음. 상단 바도 같은 폭
+     LEN: 다 덮일 때까지, HOLD: 빠르게 내려도 대문이 밀려 올라가지 않게 두는 여유(px). 한 번 다 나오면 이 거리는 없앰(collapse)
      상단 바: 대문 바로 아래에 붙어 있다가 화면 위에 닿으면 페이지 끝까지 고정. BAR 높이. 폰·터치는 바 없음(대문은 본문 파일의 #mi가 그림) */
   var introY=null,BASE=((document.currentScript&&document.currentScript.src)||'').replace(/[^\/]*$/,'');
-  (function(){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=matchMedia('(max-width:760px),(hover:none)').matches,LEN=calm?0:600,HOLD=calm?0:120,BAR=flat?0:72,DOT=5,BW=1180,PAD=56,narrow=false,PH=0;
+  (function(){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=matchMedia('(max-width:760px),(hover:none)').matches,LEN=calm?0:600,HOLD=calm?0:600,BAR=flat?0:72,DOT=5,BW=1180,PAD=56,narrow=false,PH=0;
     var ST=document.createElement('div'),C=document.createElement('div'),OV=document.createElement('div'),NB=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false,done=false;
     ST.id='orbita-spread';OV.id='orbita-top';ST.appendChild(C);OV.appendChild(NB);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
@@ -84,9 +84,9 @@
       window.dispatchEvent(new Event('scroll'));}
     function lay(){set(ST,{height:(PH+LEN+HOLD+BAR)+'px'});set(C,{height:PH+'px'});set(OV,{top:Math.round(ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top)+'px'});}
     /* 좁히기. 한 번 줄어들면 새로고침 전까지 유지 */
-    function slim(){if(narrow||!shown||cur<LEN||window.scrollY<introY()+HOLD+8)return;var a=document.documentElement.style.overflowAnchor;collapse();if(!done&&LEN)return;narrow=true;if(!calm){set(C,{transition:'clip-path .7s cubic-bezier(.4,0,.2,1)'});N.style.transition='clip-path .7s cubic-bezier(.4,0,.2,1)';}circle(1);
+    function slim(now,end){if(narrow||!shown||cur<LEN)return;var a=document.documentElement.style.overflowAnchor;collapse();if(!done&&LEN)return;narrow=true;if(!now){set(C,{transition:'clip-path .7s cubic-bezier(.4,0,.2,1)'});N.style.transition='clip-path .7s cubic-bezier(.4,0,.2,1)';}circle(1);
       var h0=PH,h1=small(),t0=0,R=document.documentElement;R.style.overflowAnchor='none';
-      requestAnimationFrame(function t(n){t0=t0||n;var u=calm?1:Math.min(1,(n-t0)/700);tall(Math.round(h0+(h1-h0)*u*u*(3-2*u)));if(u<1)requestAnimationFrame(t);else setTimeout(function(){R.style.overflowAnchor=a;window.dispatchEvent(new Event('scroll'));},100);});}
+      requestAnimationFrame(function t(n){t0=t0||n;var u=now?1:Math.min(1,(n-t0)/700);tall(Math.round(h0+(h1-h0)*u*u*(3-2*u)));if(u<1)requestAnimationFrame(t);else setTimeout(function(){R.style.overflowAnchor=a;window.dispatchEvent(new Event('scroll'));if(end)end();},100);});}
     function circle(p){if(narrow)p=1;N.style.clipPath=edge();C.style.setProperty('clip-path',p>=1?edge():'circle('+(DOT+(Math.ceil(Math.hypot(W,H)/2)+2-DOT)*p*p).toFixed(1)+'px at 50% 50%)','important');if(p>=1)show(true);else if(p<.94)show(false);}
     /* ---- 상단 바 아이콘: 이동할 곳은 본문(iframe)이 알려 주는 위치와 아트머그의 문의·후기 ---- */
     var N=NS.querySelector('.n'),NAV=[['cart','장바구니'],['intro','인트로'],['notice','필독 안내사항'],['event','이벤트'],['portfolio','포트폴리오'],['package','패키지 품목'],['partners','협업 작가 안내'],['application','신청 양식'],['inquiry','문의하기'],['review','후기']],pos={},btn={},cur1='',TIP=null,forced='',held=''; /* forced: 아이콘을 누른 뒤에는 손으로 스크롤하기 전까지 그 아이콘을 선택 상태로 */
@@ -222,15 +222,29 @@
       set(OV,{top:Math.round(ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top)+'px',width:W+'px'});room();go();}
     /* 원이 다 퍼지고 스크롤이 멈추면, 퍼지는 데 쓴 스크롤 거리를 없애서 그냥 화면 한 장(대문)으로 남김. 보이는 화면은 그대로 */
     var idle=0;
+    /* 스크롤 잠금 (2026-12-31 사용자 요청): 처음 내려올 때 원이 화면을 다 덮는 위치에서 멈추고, 로고·슬로건이 다 나온 뒤(REST) 대문이 줄어들면 풀림. 새로고침 전까지 한 번만.
+       손으로 내린 경우에만 잠금. 새로고침으로 아래쪽에서 시작하거나 다른 링크로 건너뛴 경우에는 잠그지 않고 줄어든 상태로 둠 */
+    var lk=false,inAt=0,bar=false,REST=2300,lid=document.createElement('div');
+    set(lid,{position:'fixed',left:'0',top:'0',width:'100%',height:'100%',margin:'0',padding:'0','z-index':'2147483000',background:'transparent',display:'none','touch-action':'none'});document.body.appendChild(lid);
+    ['wheel','touchmove'].forEach(function(k){window.addEventListener(k,function(e){inAt=Date.now();if(lk&&!e.ctrlKey&&e.cancelable)e.preventDefault();},{passive:false,capture:true});});
+    window.addEventListener('keydown',function(e){if(!/^(Arrow(Up|Down)|Page|Home|End| )/.test(e.key)||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;inAt=Date.now();if(lk)e.preventDefault();},true);
+    document.addEventListener('pointerdown',function(e){bar=e.button===1||e.clientX>=document.documentElement.clientWidth;},true);['pointerup','mouseup'].forEach(function(k){window.addEventListener(k,function(){if(bar)inAt=Date.now();bar=false;},true);});
+    function free(){if(!lk)return;lk=false;clearTimeout(lk0);set(lid,{display:'none'});}
+    var lk0=0;
+    function lock(){if(lk||narrow||calm||done)return;lk=true;set(lid,{display:'block'});lk0=setTimeout(free,8000);var t1=0;
+      requestAnimationFrame(function t(){if(!lk)return;var y=introY();if(Math.abs(window.scrollY-y)>.6)window.scrollTo({top:y,behavior:'instant'});
+        if(shown&&!t1)t1=Date.now();if(t1>0&&Date.now()-t1>REST){t1=-1;slim(false,free);if(!narrow)free();}requestAnimationFrame(t);});}
+    function gate(){if(narrow||lk||calm)return;if(window.scrollY>=introY()-1&&(bar||Date.now()-inAt<1200))lock();}
+    function skip(){if(!narrow&&!lk&&window.scrollY>=introY()-1)slim(true);}
     function collapse(){if(done||!LEN||!shown)return;var y=window.scrollY,s=absY(ST);if(cur<LEN||y<s+LEN)return;done=true;var x=LEN+HOLD,R=document.documentElement,a=R.style.overflowAnchor;R.style.overflowAnchor='none';LEN=HOLD=0;size();window.scrollTo({top:Math.max(s,y-x),behavior:'instant'});pin();requestAnimationFrame(function(){requestAnimationFrame(function(){if(!narrow)R.style.overflowAnchor=a;});});}
     function goal(){return Math.max(0,Math.min(LEN,-ST.getBoundingClientRect().top));}
     function pin(){var y=-OV.getBoundingClientRect().top,m=y>60?'fixed':y<30?'sticky':'';if(m&&NB.style.position!==m)NB.style.setProperty('position',m,'important');if(m==='fixed')set(NB,{left:'0',width:W+'px'});
       if(armed){var d=Math.abs(window.scrollY-introY());if(d<4)here=true;else if(here&&d>H*.5)arm(false);}}
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
-    function step(n){raf=0;pin();var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.5?g:cur+d*(1-Math.exp(-dt/75));draw(cur);slim();if(cur!==g)raf=requestAnimationFrame(step);else{last=0;if(!done){clearTimeout(idle);idle=setTimeout(collapse,160);}}}
+    function step(n){raf=0;pin();var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.5?g:cur+d*(1-Math.exp(-dt/(lk?140:75)));draw(cur);if(calm)slim(true);if(cur!==g)raf=requestAnimationFrame(step);else{last=0;if(!done){clearTimeout(idle);idle=setTimeout(skip,200);}}}
     function go(){if(!raf)raf=requestAnimationFrame(step);}
     introY=function(){return flat?absY(f):Math.round(absY(ST)+LEN);};
-    size();if(!flat){draw(0);window.addEventListener('scroll',go,{passive:true});}
+    size();if(!flat){draw(0);window.addEventListener('scroll',function(){gate();go();},{passive:true});}
     window.addEventListener('resize',size);window.addEventListener('load',size);setTimeout(size,1500);
     if(window.ResizeObserver&&!flat)new ResizeObserver(function(){var y=ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top;if(Math.abs(y-parseFloat(OV.style.top||0))>1)size();}).observe(top);
   })();
