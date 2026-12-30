@@ -275,7 +275,9 @@ html body :not(li,.has-text,#sq-x)::before,html body :not(.has-text,#sq-x)::afte
 html body :not(.orbita-item *)>.orbita-num:not(.orbita-info,#sq-x){width:26px !important;height:26px !important;box-sizing:border-box;padding:0 !important;justify-content:center !important;background:var(--beige) !important;color:var(--taupe) !important;box-shadow:none !important}
 /* 신청 품목 박스도 다른 입력 칸과 같은 외곽선. 작성을 마쳐도 색은 그대로(버튼으로만 표시) */
 html body :is(.cf-item,.cf-item.is-done,.cf-on>.af-etc,.cf-on>.af-etc:is(.is-on,:hover),.cf-on .ct-empty,#cf-add .ct-add.is-open){border-color:var(--field)}
-html body #sec-notice+div .nt-warn{display:block;flex:none;color:var(--taupe)}
+/* 맨 위 주의 문장 상자 (2026-12-31 사용자 요청): 딥 토프 바탕 + 흰 글자 + 노란 경고 표시 */
+html body #sec-notice+div{background:#514D45 !important;border-color:#514D45 !important;color:#FFFFFF !important}html body #sec-notice+div>div>div{color:#FFFFFF !important}
+html body #sec-notice+div .nt-warn{display:block;flex:none;color:#FFD040}
 /* 포트폴리오 메뉴 폭 = 아래 이름·금액 박스 폭 (2026-12-31 사용자 요청) */
 html body .pf-tabs{gap:8px}html body .pf-tabw{flex:1 1 auto}html body .pf-tab{width:100%;justify-content:center;padding:0 10px;white-space:nowrap}
 @media (min-width:1000px){html body .pf-tabs{flex-wrap:nowrap}}
