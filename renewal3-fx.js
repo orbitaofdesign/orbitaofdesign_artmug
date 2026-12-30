@@ -46,7 +46,7 @@
     f.parentNode.insertBefore(ST,BD);
     /* 상단 바가 페이지 끝까지 붙어 있도록, 대문 아래부터 페이지 끝까지 닿는 투명한 층 안에서 고정 */
     if(getComputedStyle(top).position==='static')top.style.setProperty('position','relative','important');
-    set(OV,{position:'absolute',left:'0',bottom:'0',margin:'0',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'5'});top.appendChild(OV);
+    set(OV,{position:'absolute',left:'0',bottom:'0',margin:'0',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'900'});top.appendChild(OV);
     set(NB,{position:'sticky',top:'0',margin:'0',padding:'0',width:'100%','max-width':'none',height:BAR+'px'});
     var gl=document.createElement('link');gl.rel='stylesheet';gl.href='https://fonts.googleapis.com/css2?family=Hahmlet:wght@300..500&display=swap';document.head.appendChild(gl);
     /* 아트머그 스타일이 섞이지 않게 따로 떼어 그림. 로고 224, 글자 크기는 PSD 기준 */
