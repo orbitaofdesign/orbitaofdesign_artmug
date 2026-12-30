@@ -216,6 +216,19 @@
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
     function step(n){raf=0;pin();var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.5?g:cur+d*(1-Math.exp(-dt/(lk?140:75)));draw(cur);if(calm)slim(true);if(cur!==g)raf=requestAnimationFrame(step);else{last=0;if(!done){clearTimeout(idle);idle=setTimeout(skip,200);}}}
     function go(){if(!raf)raf=requestAnimationFrame(step);}
+    /* 본문 위의 커서 (2026-12-31): 크롬은 긴 iframe 안에서 화면 한 장 높이보다 아래쪽이면 사용자 지정 커서를 무시하고 기본 커서로 되돌림(버그, 크기·형식 무관).
+       그래서 본문(iframe)에서는 커서를 숨기고, 본문이 알려 주는 마우스 위치에 같은 그림을 여기서 그림. 파이어폭스는 문제가 없어 원래 방식 그대로 */
+    (function(){if(flat||!matchMedia('(hover:hover) and (pointer:fine)').matches||/Firefox/.test(navigator.userAgent))return;
+      var P=document.createElement('img'),on=false,X=0,Y=0,sx=0,sy=0,sc=0;P.alt='';P.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABQUlEQVR42u2bMQ6CQBBFZ42exzPYWFp4HyvuY2Fpwxk8jwX2Q8LkZwYi8H4rLsnP/MfMsjRzGoZhMEGttWYr1sF2LgzYuwFHn/n77SotsHZmEAEM2DsD1D88X2/bEjOIAAbAgFzm/e+RqpmRZQQRwICdq0WZizKfZUKWGf5+KhOIAAbQB4j6XFwG+1mZkJ09qAAMwIBiBsyc2eo+ggrAAAzQGOB76Xg2+K/nOhWAARiwcB/gZgM796V7giOGdN/J9Tyzov0BIoABMKBYfr+gC64PmDFijGl7iBETiAAGwACT3s+Hs4F7Tst9RJTxx2l6/8CtFzGBCGAADKiVz6ja22czTwVgAAZY6nyAKvXcn/z+X+wrImYwCxABDKjtA7Ln9LLfK6iZpwIwAANq+4BqqUzgnCARwIBtMYDvBYgABiyqH+zSiwQ73ssRAAAAAElFTkSuQmCC';
+      set(P,{position:'fixed',left:'0',top:'0',width:'32px',height:'32px',margin:'0',padding:'0',border:'0','max-width':'none','pointer-events':'none','z-index':'2147483001','image-rendering':'pixelated','will-change':'transform',display:'none'});document.body.appendChild(P);
+      function hide(){if(on){on=false;set(P,{display:'none'});}}
+      window.addEventListener('scroll',function(){sc=Date.now();},{passive:true});
+      window.addEventListener('message',function(e){if(e.source!==f.contentWindow||!e.data||e.data.type!=='orbitaCur')return;var d=e.data;if(d.off)return hide();
+        /* 스크롤 중에는 본문 좌표가 어긋날 수 있어 화면 좌표의 변화량만 따라감 */
+        if(on&&Date.now()-sc<150){X+=d.sx-sx;Y+=d.sy-sy;}else{var r=f.getBoundingClientRect();X=r.left+d.x;Y=r.top+d.y;}sx=d.sx;sy=d.sy;
+        P.style.setProperty('transform','translate('+(Math.round(X)-2)+'px,'+(Math.round(Y)-2)+'px)','important');if(!on){on=true;set(P,{display:'block'});}});
+      ['mousemove','mouseover'].forEach(function(k){document.addEventListener(k,function(e){if(e.target!==f)hide();},true);});document.documentElement.addEventListener('mouseleave',hide);window.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==f)hide();},0);});
+      function tell(){try{f.contentWindow.postMessage({type:'orbitaCurOn'},'*');}catch(e){}}f.addEventListener('load',tell);tell();setTimeout(tell,1500);setTimeout(tell,4000);})();
     introY=function(){return flat?absY(f):Math.round(absY(ST)+LEN);};
     size();if(!flat){draw(0);window.addEventListener('scroll',function(){gate();go();},{passive:true});}
     window.addEventListener('resize',size);window.addEventListener('load',size);setTimeout(size,1500);
