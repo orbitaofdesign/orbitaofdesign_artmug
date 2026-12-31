@@ -641,7 +641,7 @@ window.__orbitaApp=function(){
     if(x.id==='s-fancafe'){F.unshift({k:'kind',type:'radio',label:'종류',t:'팬카페 종류',page:1,opts:[{id:'kind-1',label:'팬카페 배너&대문',price:+x.price||80000,pm:'base'}]});x.price=null;delete x.mincl;}
     if(x.id==='s-ppt'){F.forEach(function(f){if((f.k==='opts'||f.k==='pages')&&!f.show)f.show=A('kind','kind-1');});
       F.unshift({k:'kind',type:'radio',label:'PPT 종류',t:'PPT 종류',page:1,opts:[{id:'kind-1',label:'일반 PPT · 6장',price:+x.price||120000,pm:'base'},{id:'kind-2',label:'모션 PPT',note:'간단한 모션만 가능합니다.',price:40000,pm:'basePer',u:'장당',per:{k:'motN'}}]});
-      F.splice(1,0,{k:'smp',type:'checks',label:'샘플 모집',t:'샘플 모집',cart:1,hint:'6장보다 많으면 1장당 40,000원이 더해지고, 다른 할인과는 중복되지 않아요.',opts:[{id:'smp-1',label:'샘플 모집으로 신청 (6장 120,000원)'}],show:A('kind','kind-2')},{k:'motN',type:'count',label:'모션 PPT 장 수',t:'모션 PPT 장 수',max:30,unit:'장',show:A('kind','kind-2')});
+      F.splice(1,0,{k:'smp',type:'checks',label:'샘플 모집',t:'샘플 모집',cart:1,hint:'6장보다 많으면 1장당 10,000원이 더해지고, 다른 할인과는 중복되지 않아요.',opts:[{id:'smp-1',label:'샘플 모집으로 신청 (6장 120,000원)'}],show:A('kind','kind-2')},{k:'motN',type:'count',label:'모션 PPT 장 수',t:'모션 PPT 장 수',max:30,unit:'장',show:A('kind','kind-2')});
       F.push({k:'mopts',type:'checks',label:'추가 옵션',t:'추가 옵션',cart:1,opts:[{id:'mopts-1',label:'표지, Q&A 페이지 제공 (추가금 없음)'}],show:A('kind','kind-2')},{k:'mpages',type:'pages',label:'페이지별 내용',t:'모션 PPT 페이지별 내용',base:0,more:'motN',cover:A('mopts','mopts-1'),show:A('kind','kind-2')});x.price=null;delete x.mincl;x.tip='';}}
   var CALC=C0.calc&&typeof C0.calc==='object'?C0.calc:CALC_DEF;
   /* 마감: mul = 커미션가 곱하기, add = 금액 추가 */
@@ -671,7 +671,7 @@ window.__orbitaApp=function(){
       if(x.meta)Object.keys(x.meta).forEach(function(str){var m=x.meta[str];if(m.per&&m.per.any)m._any=m.per.any.map(function(a){return disp[a];}).filter(Boolean);});});
     return it;});}
   /* 고른 선택지로 금액 계산 (base: 기본 금액, 나머지: 추가 금액) */
-  var SMP={n:6,p:120000,more:40000};function isSmp(v){return !!v&&sel(v,'smp').length>0;}
+  var SMP={n:6,p:120000,more:10000};function isSmp(v){return !!v&&sel(v,'smp').length>0;}
   function partsOf(it,v){var out=[];
     it.f.forEach(function(f){if(!f.meta)return;sel(v,f.k).forEach(function(o){var m=f.meta[o];if(!m||!m.pm||m.pm==='none')return;var p=+m.price||0;if(!p)return;var n0=m.en||nm(o);
       if(m.pm==='base'||m.pm==='add'){out.push({n:n0,p:p,base:m.pm==='base'});return;}
