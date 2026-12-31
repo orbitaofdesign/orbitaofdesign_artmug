@@ -37,9 +37,9 @@
      다 나온 뒤에는 접히거나 사라지지 않고 대문처럼 그 자리에 남음(일반 화면처럼 스크롤로 지나가고 다시 올라오면 그대로 있음)
      화면 전체를 채우는 것은 처음 한 번뿐. 로고·슬로건이 다 나오면 저절로 본문 폭(BW 1180)으로 좁아지고 높이도 줄어듦(SH). 그대로 유지. 모서리는 둥글지 않음. 상단 바도 같은 폭
      LEN: 다 덮일 때까지, HOLD: 빠르게 내려도 대문이 밀려 올라가지 않게 두는 여유(px). 한 번 다 나오면 이 거리는 없앰(collapse)
-     상단 바: 대문 바로 아래에 붙어 있다가 화면 위에 닿으면 페이지 끝까지 고정. BAR 높이. 폰·터치는 바 없음(대문은 본문 파일의 #mi가 그림) */
+     상단 바: 대문 바로 아래에 붙어 있다가 화면 위에 닿으면 페이지 끝까지 고정. BAR 높이. 폰·터치의 대문은 본문 파일의 #mi가 그리고, 바는 그 아래에 본문과 같은 폭으로 붙음(높이 46, 2026-12-31 사용자 요청) */
   var introY=null,BASE=((document.currentScript&&document.currentScript.src)||'').replace(/[^\/]*$/,'');
-  (function(){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=matchMedia('(max-width:760px),(hover:none)').matches,LEN=calm?0:600,HOLD=calm?0:600,BAR=flat?0:72,DOT=5,BW=1180,SH=396,narrow=false,PH=0;
+  (function(){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,flat=matchMedia('(max-width:760px),(hover:none)').matches,LEN=calm?0:600,HOLD=calm?0:600,BAR=flat?46:72,DOT=5,BW=1180,SH=396,narrow=false,PH=0;
     var ST=document.createElement('div'),C=document.createElement('div'),OV=document.createElement('div'),NB=document.createElement('div'),W,H,cur=0,raf=0,last=0,shown=false,done=false;
     ST.id='orbita-spread';OV.id='orbita-top';ST.appendChild(C);OV.appendChild(NB);
     var top=f;while(top.parentElement&&top.parentElement!==document.body)top=top.parentElement;
@@ -74,6 +74,7 @@
       '.n button:hover,.n button:focus-visible{background:#625E55;color:#F8F6F0}.n button:focus-visible{outline:2px solid #FFD040;outline-offset:2px}'+
       '.n button i{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:0;background:#FFD040;color:#514D45;font:500 11px/16px Paperlogy,sans-serif;text-align:center}.n button.cur i{background:#F8F6F0;color:#514D45}'+
       '.n button.cur,.n button.cur:hover,.n button.cur:focus-visible{transition:none;background:#FFD040;color:#514D45;--orb-accent:#F8F6F0}.n button.off{opacity:.45}.n button.hit{animation:hit .8s cubic-bezier(.3,.7,.3,1)}.n button.hit i{animation:cnt .8s cubic-bezier(.3,.7,.3,1)}@keyframes hit{0%{transform:scale(1);background:#FFD040;color:#514D45}25%{transform:scale(1.28);background:#FFD040;color:#514D45}50%{transform:scale(.94);background:#FFD040;color:#514D45}70%{transform:scale(1.04);background:#FFD040;color:#514D45}100%{transform:scale(1)}}@keyframes cnt{0%{transform:scale(0)}35%{transform:scale(1.7)}65%{transform:scale(.9)}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.n button.hit,.n button.hit i{animation:none}}'+
+      (flat?'.n{gap:0;padding:0}.n hr{height:20px}.n button{flex:1 1 0;width:auto;min-width:0;height:100%;font-size:19px;-webkit-tap-highlight-color:transparent}.n button:not(.cur):hover{background:none;color:#C4BEB2}.n button.cur{height:32px}.n button i{top:3px;right:0;min-width:14px;height:14px;padding:0 3px;font-size:10px;line-height:14px}.n button.cur i{top:-4px;right:-2px}':'')+
       '.orb-icon{display:block;width:1em;height:1em;line-height:0}.orb-icon svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.orb-icon .oi-x{stroke:var(--orb-accent,currentColor);opacity:0}</style>'+
       '<nav class="n" aria-label="바로 가기"></nav>';
     /* 대문 일러스트 (2026-12-31 사용자 요청): 로고·슬로건 뒤에 옅게 깔리는 레이어 모션. 왼쪽은 글자 자리라 진한 색으로 덮고 오른쪽으로 갈수록 드러남.
@@ -133,24 +134,30 @@
     function letGo(){if(forced)held=forced;forced='';}
     function navBuild(){
       NAV.forEach(function(a,i){if(i===1||i===9)N.appendChild(document.createElement('hr'));var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',a[1]);b.setAttribute('data-orb-hover','');b.innerHTML='<span data-orb-icon="'+a[0]+'"></span>';N.appendChild(b);btn[a[0]]=b;
-        b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen)kSet(false);else kSet(true);return;}var y=dest(a[0]);if(y==null)return;if(a[0]==='intro'){forced=held='';navState();if(narrow){grow(true);return;}}else forced=a[0];navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:calm?'auto':'smooth'});
+        b.addEventListener('click',function(){if(a[0]==='cart'){if(kOpen)kSet(false);else kSet(true);return;}var y=dest(a[0]);if(flat){setTimeout(function(){tip(b,a);clearTimeout(tT);tT=setTimeout(untip,1200);},a[0]==='intro'?0:350);}if(y==null)return;if(a[0]==='intro'){forced=held='';navState();if(narrow){grow(true);return;}}else forced=a[0];navState();window.scrollTo({top:Math.max(0,Math.round(y)),behavior:calm?'auto':'smooth'});
           /* 막 연 직후에는 이미지가 늦게 자리 잡아 위치가 바뀌므로, 이동이 끝난 뒤 한 번 더 맞춤 */
           setTimeout(function(){var z=dest(a[0]);if(forced===a[0]&&z!=null&&Math.abs(z-window.scrollY)>3&&Math.abs(z-window.scrollY)<400)window.scrollTo({top:Math.round(z),behavior:calm?'auto':'smooth'});},1200);});
-        b.addEventListener('mouseenter',function(){tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
+        b.addEventListener('mouseenter',function(){if(!flat)tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
         if(window.OrbIcons)window.OrbIcons.make(b.firstChild);});
       /* 이벤트 개수 (2026-12-31 사용자 요청): event.py의 상시 할인 + 기간 한정 이벤트 수. 샘플 모집은 빼고 셈 */
       var ev=4;if(ev){var ei=document.createElement('i');ei.setAttribute('aria-hidden','true');ei.textContent=ev;btn.event.appendChild(ei);btn.event.setAttribute('aria-label','이벤트, '+ev+'개');}
       navPlace();navState();badge();}
+    var tT=0;
     function navPlace(){}
     /* 이름표는 바 아래에 */
     function tip(b,a){untip();TIP=document.createElement('div');TIP.textContent=a[0]==='event'&&dest('event')==null?'진행 중인 이벤트가 없어요':a[1];var q=b.getBoundingClientRect();
-      set(TIP,{position:'fixed',left:'0',top:Math.round(NB.getBoundingClientRect().bottom+8)+'px',height:'36px',padding:'0 14px',margin:'0','border-radius':'0',background:'#514D45',color:'#F8F6F0',font:"500 15px/36px 'Paperlogy',sans-serif",'white-space':'nowrap','pointer-events':'none','z-index':'9990'});document.body.appendChild(TIP);
+      set(TIP,{position:'fixed',left:'0',top:Math.round(NB.getBoundingClientRect().bottom+8)+'px',height:(flat?28:36)+'px',padding:flat?'0 10px':'0 14px',margin:'0','border-radius':'0',background:'#514D45',color:'#F8F6F0',font:flat?"500 13px/28px 'Paperlogy',sans-serif":"500 15px/36px 'Paperlogy',sans-serif",'white-space':'nowrap','pointer-events':'none','z-index':'9990'});document.body.appendChild(TIP);
       TIP.style.setProperty('left',Math.round(Math.max(8,Math.min(W-TIP.offsetWidth-8,q.left+q.width/2-TIP.offsetWidth/2)))+'px','important');}
     function untip(){if(TIP)TIP.remove();TIP=null;}
     function absY(e){return e?e.getBoundingClientRect().top+window.scrollY:null;}
-    function dest(k){var g=BAR+24;if(k==='intro')return introY();if(k==='inquiry'||k==='review'){var y=absY(document.getElementById(k==='inquiry'?'cont_qna':'cont_after'));return y==null?null:y-g;}
+    /* 아트머그 모바일 화면은 문의·후기의 id가 달라서 본문 아래에서 글자로 찾음. 못 찾으면 본문이 끝나는 곳으로 */
+    var mE={},mT=0;
+    function board(k){var e=document.getElementById(k==='inquiry'?'cont_qna':'cont_after');if(!flat||e&&e.getBoundingClientRect().height)return e;if(mE[k]&&mE[k].isConnected)return mE[k];
+      if(Date.now()-mT<1500&&k in mE)return null;mT=Date.now();mE[k]=null;var y=f.getBoundingClientRect().bottom-8,R=k==='inquiry'?/^\s*문의 및 답변/:/^\s*이용 후기/,L=document.body.querySelectorAll('a,li,ul,div,p,h2,h3,dt,span,button,td,th');
+      for(var i=0;i<L.length;i++){var c=L[i];if(c.children.length>6||!R.test(c.textContent)||c.textContent.length>60)continue;var r=c.getBoundingClientRect();if(r.height&&r.top>=y){mE[k]=c;break;}}return mE[k];}
+    function dest(k){var g=BAR+(flat?10:24);if(k==='intro')return introY();if(k==='inquiry'||k==='review'){var y=absY(board(k));if(y==null&&flat)y=f.getBoundingClientRect().bottom+window.scrollY;return y==null?null:y-g;}
       return pos[k]==null?null:absY(f)+pos[k]-g;}
-    function navState(){if(flat||!btn.notice)return;var p=window.scrollY+BAR+(H-BAR)*.35,best='notice',by0=-1;
+    function navState(){if(!btn.notice)return;var p=window.scrollY+BAR+(H-BAR)*.35,best='notice',by0=-1;
       NAV.forEach(function(a){var y=a[0]==='intro'?null:dest(a[0]);if(y!=null&&y<=p&&y>by0){by0=y;best=a[0];}});
       if(window.scrollY+H>=document.documentElement.scrollHeight-4&&dest('review')!=null)best='review';
       /* 깜빡임 방지(2026-12-31): 내려갈 때는 화면 35% 선, 올라갈 때는 65% 선에서 바뀜. 경계에서 조금씩 오르내려도 그대로 */
@@ -160,12 +167,13 @@
       if(best!==cur1){cur1=best;NAV.forEach(function(a){var on=a[0]===best;btn[a[0]].classList.toggle('cur',on);if(on)btn[a[0]].setAttribute('aria-current','true');else btn[a[0]].removeAttribute('aria-current');});}
       btn.event.classList.toggle('off',dest('event')==null);}
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaSide'){pos=e.data.pos||{};navState();}});
+    if(flat)window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaSide')size();});
     /* 장바구니에 담긴 개수 */
     var cartN=0;function badge(){var b=btn.cart;if(!b)return;var i=b.querySelector('i');if(!cartN){if(i)i.remove();}else{if(!i){i=document.createElement('i');i.setAttribute('aria-hidden','true');b.appendChild(i);}i.textContent=cartN;}b.setAttribute('aria-label','장바구니'+(cartN?', '+cartN+'개 담김':''));}
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaCart'){cartN=Math.max(0,+e.data.n||0);if(!kFly)badge();}});
     window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='orbitaScroll'){forced=held='';navState();}});
     window.addEventListener('scroll',navState,{passive:true});
-    if(!flat){var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js?v=2';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
+    {var js=document.createElement('script');js.src=BASE+'renewal/icons/orbita-icons.js?v=2';js.onload=js.onerror=navBuild;document.head.appendChild(js);}
     /* 본문의 팝업과 이동 위치가 바에 가리지 않게 바 높이를 본문에 알려 줌 */
     function tell(){try{f.contentWindow.postMessage({type:'orbitaBar',h:BAR},'*');}catch(e){}}
     f.addEventListener('load',tell);tell();setTimeout(tell,1500);setTimeout(tell,4000);
@@ -190,10 +198,10 @@
     document.body.appendChild(KP);
     var kP=KS.querySelector('.p'),kB=KS.querySelector('.s'),kF=KS.querySelector('.f'),kT=KS.querySelector('footer');
     function kSay(m){try{f.contentWindow.postMessage(m,'*');}catch(e){}}
-    function kPlace(){var r=f.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,on=r.top<h*.5;
+    function kPlace(){var r=f.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,on=r.top<h*(flat?1:.5);
       var gut=w-r.right,wide=!flat&&gut>=240;if(on&&wide!==kWide){kWide=wide;if(!wide||kOpen===null)kOpen=false;/* 처음에는 닫혀 있음 (2026-12-31 사용자 요청) */kP.classList.toggle('wide',wide);}
       /* 접으면 동그란 버튼은 상단 바가 없는 폰·터치에서만. PC는 상단 바 장바구니 아이콘으로 다시 엶 (2026-12-31 사용자 요청) */
-      on=on&&(kOpen||kOut||flat);KP.style.setProperty('display',on?'block':'none','important');if(!on)return;setTimeout(kBar,0);
+      on=on&&(kOpen||kOut||flat&&!btn.cart);KP.style.setProperty('display',on?'block':'none','important');if(!on)return;setTimeout(kBar,0);
       var vis=kOpen||!!kOut;kP.hidden=!vis;kF.hidden=vis;['left','right','top','bottom','width'].forEach(function(k){KP.style.removeProperty(k);});
       if(!vis){set(KP,{right:'16px',bottom:Math.round(Math.max(16,h*.14))+'px'});return;}
       if(wide){var cw=Math.min(300,Math.floor(gut-20)),t=Math.round(Math.max(24,h*.1));set(KP,{left:Math.round(w-gut+(gut-cw)/2)+'px',top:t+'px',width:cw+'px'});kP.style.maxHeight=(h-t-72)+'px';}
@@ -203,13 +211,13 @@
     function kSet(o,fc){var was=kOpen;kOpen=o;kNo=!o;untip();
       /* 닫을 때는 열릴 때의 반대로 옆으로 밀려나며 사라짐 (2026-12-31 사용자 요청) */
       clearTimeout(kOut);kOut=0;kP.classList.remove('out');if(!o&&was&&!calm){kP.classList.remove('in','hi');kP.classList.add('out');kOut=setTimeout(function(){kOut=0;kP.classList.remove('out');kPlace();},340);}
-      kPlace();if(o&&!was){kP.classList.remove('in');void kP.offsetWidth;kP.classList.add('in');}if(fc)(o?KS.querySelector('.x'):flat?kF:btn.cart||kF).focus({preventScroll:true});}
+      kPlace();if(o&&!was){kP.classList.remove('in');void kP.offsetWidth;kP.classList.add('in');}if(fc)(o?KS.querySelector('.x'):btn.cart||kF).focus({preventScroll:true});}
     function kShow(){if(kOpen){kP.classList.remove('hi');void kP.offsetWidth;kP.classList.add('hi');}else kSet(true,true);}
     /* 담기 애니메이션 (2026-12-31 사용자 요청): 버튼에서 장바구니 아이콘이 상단 바(폰은 동그란 버튼)로 날아가고, 도착하면 아이콘이 튀며 개수가 바뀌고 장바구니 창이 옆에서 열림.
        창을 직접 닫은 뒤에는 다시 열지 않고 아이콘만 움직임. 여백이 좁은 창에서는 본문을 가리므로 열지 않음 */
-    function kLand(){kFly=0;badge();var b=flat?kF:btn.cart;if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(kLand.t);kLand.t=setTimeout(function(){b.classList.remove('hit');},900);
+    function kLand(){kFly=0;badge();var b=btn.cart||kF;if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(kLand.t);kLand.t=setTimeout(function(){b.classList.remove('hit');},900);
       if(!flat&&window.OrbIcons&&!calm)window.OrbIcons.make(b.firstChild).play();if(kWide&&!kOpen&&!kNo)kSet(true);else if(kOpen)kShow();}
-    function kGo(x,y){var b=flat?kF:btn.cart;if(!b)return;var r=f.getBoundingClientRect(),t=b.getBoundingClientRect();if(calm||!t.width||!document.body.animate)return kLand();
+    function kGo(x,y){var b=btn.cart||kF;if(!b)return;var r=f.getBoundingClientRect(),t=b.getBoundingClientRect();if(calm||!t.width||!document.body.animate)return kLand();
       var X=r.left+x,Y=r.top+y,dx=t.left+t.width/2-X,dy=t.top+t.height/2-Y,o=document.createElement('div'),i=document.createElement('div');kFly++;
       set(o,{position:'fixed',left:(X-26)+'px',top:(Y-26)+'px',width:'52px',height:'52px',margin:'0',padding:'0','z-index':'9995','pointer-events':'none'});
       set(i,{width:'52px',height:'52px',display:'grid','place-items':'center',background:'#FFD040',color:'#514D45','box-shadow':'0 8px 20px rgba(53,50,45,.28)'});
@@ -238,7 +246,7 @@
     function draw(x){circle(LEN?Math.min(1,x/LEN):1);}
     /* 본문은 가운데. 세로 사이드 바가 없어 옆으로 밀지 않음 */
     function room(){var w=Math.min(BW,W);set(f,{width:w+'px','max-width':'none','margin-left':'0px'});var L=f.getBoundingClientRect().left+window.scrollX;set(f,{'margin-left':(gutL()-L)+'px'});}
-    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat){set(ST,{display:'none'});set(OV,{display:'none'});return;}
+    function size(){W=document.documentElement.clientWidth;H=window.innerHeight||700;if(flat){set(ST,{display:'none'});if(!pos.mi){set(OV,{display:'none'});return;}var q=f.getBoundingClientRect(),t=top.getBoundingClientRect();set(OV,{display:'block',left:Math.round(q.left-t.left)+'px',top:Math.round(q.top+pos.mi-t.top)+'px',width:Math.round(q.width)+'px'});pin();return;}
       if(!narrow)PH=H;else if(wide&&!gB)PH=HA=H;set(ST,{margin:'0',width:W+'px'});lay();
       var r=ST.getBoundingClientRect(),y=r.top+window.scrollY;set(ST,{'margin-left':-(r.left+window.scrollX)+'px','margin-top':(Math.ceil(y-.01)-y)+'px'});
       set(OV,{top:Math.round(ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top)+'px',width:W+'px'});room();go();}
@@ -260,7 +268,7 @@
     function skip(){if(!narrow&&!lk&&window.scrollY>=introY()-1)slim(true);}
     function collapse(){if(done||!LEN||!shown)return;var y=window.scrollY,s=absY(ST);if(cur<LEN||y<s+LEN)return;done=true;var x=LEN+HOLD,R=document.documentElement,a=R.style.overflowAnchor;R.style.overflowAnchor='none';LEN=HOLD=0;size();window.scrollTo({top:Math.max(s,y-x),behavior:'instant'});pin();requestAnimationFrame(function(){requestAnimationFrame(function(){if(!narrow)R.style.overflowAnchor=a;});});}
     function goal(){return Math.max(0,Math.min(LEN,-ST.getBoundingClientRect().top));}
-    function pin(){var y=-OV.getBoundingClientRect().top,m=y>60?'fixed':y<30?'sticky':'';if(m&&NB.style.position!==m)NB.style.setProperty('position',m,'important');if(m==='fixed')set(NB,{left:'0',width:W+'px'});}
+    function pin(){var y=-OV.getBoundingClientRect().top,m=y>60?'fixed':y<30?'sticky':'';if(m&&NB.style.position!==m)NB.style.setProperty('position',m,'important');if(m==='fixed'){var q=flat&&f.getBoundingClientRect();set(NB,{left:(q?Math.round(q.left):0)+'px',width:(q?Math.round(q.width):W)+'px'});}else if(flat)set(NB,{left:'0',width:'100%'});}
     /* 휠 한 칸씩 끊겨 보이지 않게 따라가며 부드럽게 */
     function step(n){raf=0;pin();var g=goal(),d=g-cur,dt=last?Math.min(400,n-last):16;last=n;cur=Math.abs(d)<.5?g:cur+d*(1-Math.exp(-dt/(lk?140:75)));draw(cur);if(calm)slim(true);if(cur!==g)raf=requestAnimationFrame(step);else{last=0;if(!done){clearTimeout(idle);idle=setTimeout(skip,200);}}}
     function go(){if(!raf)raf=requestAnimationFrame(step);}
@@ -278,8 +286,9 @@
       ['mousemove','mouseover'].forEach(function(k){document.addEventListener(k,function(e){if(e.target!==f)hide();},true);});document.documentElement.addEventListener('mouseleave',hide);window.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==f)hide();},0);});
       function tell(){try{f.contentWindow.postMessage({type:'orbitaCurOn'},'*');}catch(e){}}f.addEventListener('load',tell);tell();setTimeout(tell,1500);setTimeout(tell,4000);})();
     introY=function(){return flat?absY(f):Math.round(absY(ST)+LEN);};
-    size();if(!flat){draw(0);window.addEventListener('scroll',function(){gate();go();},{passive:true});}
+    size();if(!flat){draw(0);window.addEventListener('scroll',function(){gate();go();},{passive:true});}else window.addEventListener('scroll',pin,{passive:true});
     window.addEventListener('resize',size);window.addEventListener('load',size);setTimeout(size,1500);
+    if(window.ResizeObserver&&flat)new ResizeObserver(function(){size();}).observe(top);
     if(window.ResizeObserver&&!flat)new ResizeObserver(function(){var y=ST.getBoundingClientRect().bottom-BAR-top.getBoundingClientRect().top;if(Math.abs(y-parseFloat(OV.style.top||0))>1)size();}).observe(top);
   })();
   for(var bp=f.parentElement;bp&&bp!==document.body;bp=bp.parentElement){var bo=getComputedStyle(bp);if(bp.style.overflow!=='clip'&&(bo.overflowX!=='visible'||bo.overflowY!=='visible'))bp.style.setProperty('overflow','visible','important');}
