@@ -1041,13 +1041,21 @@ window.__orbitaApp=function(){
   function getColors(){if(!colors)return [];return [].slice.call(colors.querySelectorAll('.af-input')).map(function(i){var s=i.value.trim().toUpperCase();if(s&&s[0]!=='#')s='#'+s;return s;}).filter(function(s){return /^#[0-9A-F]{6}$/.test(s);});}
   function getOpts(){return [].slice.call(form.querySelectorAll('input[name="af-opt"]:checked')).map(function(i){return i.value;});}
   var EV_RATE=+(window.ORB_EV||{}).rate||0,evs=form.querySelectorAll('input[name="af-ev"]');
-  evs.forEach(function(x){x.addEventListener('change',function(){if(x.checked)evs.forEach(function(o){if(o!==x)o.checked=false;});update();});});
+  evs.forEach(function(x){x.addEventListener('change',function(){if(x.checked)evs.forEach(function(o){if(o!==x)o.checked=false;});ctSync();});});
   var EVP=Math.round(EV_RATE*1000)/10+'%';
   function getEv(){var x=form.querySelector('input[name="af-ev"]:checked');return x?x.value:'';}
   function getDue(){return form.querySelector('input[name="af-due"]:checked');}
 
   /* 견적 계산 */
-  function itemCalc(id){
+  /* 할인은 신청서 전체에서 금액이 가장 큰 한 가지만. 같은 종류(예: 팀 할인)는 품목이 여럿이어도 한 가지로 셈 */
+  function bestOff(){
+    var S={team:0,collab:0,cu:cuCalc().p,ev:0},N={team:'팀 할인',collab:'협업 할인',cu:'커스텀 패키지 할인',ev:getEv()},single=0;
+    order.forEach(function(id){var c=itemCalc(id,1);if(c.unit==null)return;S.team+=c.disc;S.collab+=c.cb?c.cb.p:0;if(byId[id].g!=='p'&&!isSmp(picked[id]))single+=c.sub;});
+    if(getEv())S.ev=Math.round(single*EV_RATE);
+    var k='',n=0;Object.keys(S).forEach(function(x){if(S[x]>0){n++;if(!k||S[x]>S[k])k=x;}});
+    return {k:k,name:N[k]||'',p:S[k]||0,many:n>1,single:single,ev:S.ev};
+  }
+  function itemCalc(id,raw){
     var it=byId[id],v=picked[id]||{},p=priceOf(it);
     if(p==null) return {n:it.name,unit:null,people:1,sub:null,disc:0,rate:0,adds:[]};
     if(it.g==='s'){var cs=partsOf(it,v),u=p+cs.reduce(function(a,x){return a+x.p;},0);
@@ -1058,22 +1066,21 @@ window.__orbitaApp=function(){
     var unit=p+adds.reduce(function(a,x){return a+x.p;},0),people=it.g==='p'?(v.people||1):1,sub=unit*people,rate=people>=2?TEAM_RATE*people:0,disc=Math.round(sub*rate);
     /* 협업 할인: 협업 작가를 고르면 할인 */
     var cb=null;it.f.forEach(function(f){if(f.disc&&v[f.k])cb={who:v[f.k],rate:f.disc,p:Math.round(sub*f.disc)};});
-    /* 할인이 여러 개면 할인율 큰 쪽 하나만 */
-    if(cb&&disc){if(cb.rate>rate){disc=0;rate=0;}else cb=null;}
+    if(!raw){var bk=bestOff().k;if(bk!=='team'){disc=0;rate=0;}if(bk!=='collab')cb=null;}
     return {n:fullName(it),unit:unit,people:people,sub:sub,disc:disc,rate:rate,adds:adds,base:p,cb:cb};
   }
   function quote(){
-    var lines=[],base=0,tbd=false,evBase=0,cu=cuCalc();
+    var lines=[],base=0,tbd=false,cu=cuCalc(),bo=bestOff(),evP=bo.k==='ev'?bo.p:0;
     if(etcOn()){lines.push({n:'기타 디자인 문의',unit:null});tbd=true;}
-    order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else{base+=c.sub-c.disc-(c.cb?c.cb.p:0);if(byId[id].g!=='p'&&!c.disc&&!c.cb&&!isSmp(picked[id]))evBase+=c.sub;}});
-    var gross=base;if(cu.p&&getEv()&&Math.round(cu.sum*EV_RATE)>cu.p)cu.p=0;if(cu.p){evBase-=cu.sum;base-=cu.p;}
+    order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else{base+=c.sub-c.disc-(c.cb?c.cb.p:0);}});
+    if(bo.k!=='cu')cu.p=0;base-=cu.p;
     var due=getDue(),rule=due?DUE_RULE[due.value]||{}:{},dueAdd=0,dueNote='';
     if(rule.mul){dueAdd=Math.round(base*(rule.mul-1));dueNote='커미션가 × '+rule.mul;}
     else if(rule.add){dueAdd=rule.add;}
     var fin=base+dueAdd;
     var opts=getOpts().map(function(o){var r=OPT_RATE[o]||0;return {n:o,rate:r,p:Math.round(fin*r)};});
     var optSum=opts.reduce(function(a,o){return a+o.p;},0);
-    return {lines:lines,base:base,due:due?due.value:'',dueAdd:dueAdd,dueNote:dueNote,fin:fin,opts:opts,ev:getEv(),evP:getEv()?Math.round(evBase*EV_RATE):0,evCut:evBase<gross,cu:cu,total:fin+optSum-(getEv()?Math.round(evBase*EV_RATE):0),tbd:tbd};
+    return {lines:lines,base:base,due:due?due.value:'',dueAdd:dueAdd,dueNote:dueNote,fin:fin,opts:opts,ev:getEv(),evP:evP,bo:bo,cu:cu,total:fin+optSum-evP,tbd:tbd};
   }
   function renderEst(q){
     var L=[];
@@ -1089,7 +1096,8 @@ window.__orbitaApp=function(){
     if(q.due&&q.dueAdd) L.push(['마감: '+q.due+(q.dueNote?' ('+q.dueNote+')':''),'+'+won(q.dueAdd)]);
     else if(q.due) L.push(['마감: '+q.due,'추가 금액 없음']);
     q.opts.forEach(function(o){L.push([o.n+' (최종 커미션가 +'+Math.round(o.rate*100)+'%)','+'+won(o.p)]);});
-    if(q.ev&&q.base) L.push([q.ev+' (단일 품목 금액의 '+EVP+')',q.evP?'−'+won(q.evP):'할인 대상 품목 없음']);
+    if(q.ev&&q.base) L.push([q.ev+' (단일 품목 금액의 '+EVP+')',q.evP?'−'+won(q.evP):q.bo.ev?'적용 안 됨':'할인 대상 품목 없음']);
+    if(q.bo.many) L.push(['※ 할인은 금액이 가장 큰 한 가지만 적용됩니다.',q.bo.name]);
     $('af-est-list').innerHTML=L.length?L.map(function(l){return '<li><span>'+esc(l[0])+'</span><span'+(l[1]==null?' class="af-est-tbd">상담 후 안내':'>'+esc(l[1]))+'</span></li>';}).join(''):'<li class="af-est-empty">장바구니에 담으면 여기에 표시돼요.</li>';
     $('af-est-total').textContent=won(q.total);
     $('af-est-foot').hidden=!q.tbd;
@@ -1131,7 +1139,7 @@ window.__orbitaApp=function(){
     if(rowOn(5))L.push(rowNo(5)+'. '+TT(5,'원하는 마감일')+': '+(due?due.value+(due.id==='af-due-4'?' ('+(dueDate.value||'날짜 미선택')+')':''):dash),'');
     if(rowOn(6))L.push(rowNo(6)+'. '+TT(6,'작업물 공개 일정')+': '+(val('af-open')?val('af-open')+' 이후 공개':dash),'');
     if(rowOn(7))L.push(rowNo(7)+'. '+TT(7,'추가 옵션')+': '+(ops.length?ops.join(', '):'없음'),'');
-    if(rowOn(8))L.push(rowNo(8)+'. '+TT(8,'할인 이벤트')+': '+(getEv()?getEv()+' ('+EVP+' 할인)':'없음'));
+    if(rowOn(8))L.push(rowNo(8)+'. '+TT(8,'할인 이벤트')+': '+(getEv()?getEv()+(q.bo.ev&&!q.evP?' (금액이 더 큰 '+q.bo.name+' 적용)':' ('+EVP+' 할인)'):'없음'));
     while(L.length&&L[L.length-1]==='')L.pop();
     return L.join('\n');
   }
@@ -1288,7 +1296,7 @@ window.__orbitaApp=function(){
       if(x){nv[t+'__x']=val;return true;}
       if(f.opts&&f.opts.length&&f.type!=='text'){var c=sel(v,b).map(function(o){return optOf(f,o);});if(c.some(function(o){return !o;})||(f.type==='radio'&&c.length>1))return false;nv[t]=f.type==='radio'?c[0]:c;return true;}
       nv[t]=Array.isArray(val)?val.slice():val;return true;});}
-  function cost(id){var c=itemCalc(id);return c.sub-c.disc-(c.cb?c.cb.p:0);}
+  function cost(id){var c=itemCalc(id,1);return c.sub-Math.max(c.disc,c.cb?c.cb.p:0);}
   function join(P,parts,own){var nv={},names=[],was=0,sv=0;if(!parts.every(function(id){return move(id,picked[id],P,nv);}))return false;
     if(nv.__m){var pf=byId[P].f,m=pf.filter(function(f){return f.k==='motion';})[0],w=pf.filter(function(f){return f.k==='motionWhich';})[0];if(!m||!w)return false;nv.motion=m.opts[0];nv.motionWhich=w.opts[nv.__m.length>1?2:nv.__m[0]==='load'?0:1];delete nv.__m;}
     var need=parts.filter(function(id){return writeFields(byId[id],picked[id]).length;}),keep=parts.map(function(id){return {id:id,v:picked[id]};});
@@ -1381,12 +1389,12 @@ window.__orbitaApp=function(){
   function addIt(id,w,k,i){var it=byId[id],o=null;if(id!=='__etc'&&!it)return;if(k){var f=it.f.filter(function(x){return x.k===k;})[0];if(!f||!f.opts[i])return;o={k:k,o:f.opts[i]};}if(w in addAt)addAt[w]=null;ctAdd(id,o);}
   function cartHTML(q){var L=ids(),u=undo?'<div class="ct-undo" role="status"><span>'+esc(undo.n)+' 품목을 삭제했어요.</span><button type="button" data-ct="undo" data-key="undo">되돌리기</button></div>':'';
     if(!L.length)return u+'<div class="ct-empty">'+ico('cart')+'<p>장바구니가 비어 있어요</p><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>'+addHTML('cart');
-    return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul>'+addHTML('cart')+'<div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p>'+(q.cu.p?'<em class="ct-cu">커스텀 패키지 할인 · '+q.cu.n+'가지 −'+won(q.cu.p)+'</em>':'')+'<span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
+    return u+'<ul class="ct-list">'+L.map(row).join('')+'</ul>'+addHTML('cart')+'<div class="ct-sum"><div><p>담은 품목 <b>'+L.length+'개</b></p>'+(q.cu.p?'<em class="ct-cu">커스텀 패키지 할인 · '+q.cu.n+'가지 −'+won(q.cu.p)+'</em>':q.evP?'<em class="ct-cu">'+esc(q.ev)+' 할인 −'+won(q.evP)+'</em>':'')+'<span>마감일과 샘플 비공개 같은 추가 옵션은 신청 양식에서 고르면 더해져요.</span></div><strong><small>예상 금액</small>'+won(q.base-q.evP)+(etcIn?'<small>+ 상담 후 안내</small>':'')+'</strong><button type="button" class="ct-btn ct-main" data-ct="go" data-to="#sec-form">신청 양식 작성하기</button></div>';}
   /* 커스텀 패키지 (2026-12-31 사용자 PDF): 서로 다른 단품 3가지 이상이면 품목당 5,000원 할인. 패키지는 세지 않고, 추가 옵션은 가지 수에 넣지 않음(옵션 금액은 그대로 더해짐).
      배너처럼 한 품목 안에서 종류마다 금액이 있는 것은 종류를 한 가지로 셈. 단품을 따로 담아도 3가지가 되면 똑같이 적용 */
   var CU=CALC.cu||CALC_DEF.cu,CU_MIN=+CU.min||3,CU_OFF=+CU.off||0;
   function units(id){var it=byId[id],v=picked[id];if(!it||it.g!=='s'||!v||isSmp(v))return 0;if(it.hprice||it.price)return 1;var n=0;it.f.forEach(function(f){if(f.meta&&!f.page)sel(v,f.k).forEach(function(o){if(isBase(f.meta[o]))n++;});});return n||1;}
-  function cuCalc(){var n=0,s=0;order.forEach(function(id){var u=units(id);if(u){n+=u;s+=itemCalc(id).sub||0;}});return {n:n,sum:n<CU_MIN?0:s,p:n<CU_MIN?0:n*CU_OFF};}
+  function cuCalc(){var n=0,s=0;order.forEach(function(id){var u=units(id);if(u){n+=u;s+=itemCalc(id,1).sub||0;}});return {n:n,sum:n<CU_MIN?0:s,p:n<CU_MIN?0:n*CU_OFF};}
   function openCustom(b){closeModal();lastBtn=b;var C=cats().filter(function(c,i){return i&&c.d[0].id!=='__etc';}),D=[],num=function(d){return +String(d.p).replace(/[^\d]/g,'')||0;};
     overlay=document.createElement('div');overlay.className='af-overlay';overlay.addEventListener('click',closeModal);
     modal=document.createElement('div');modal.className='af-modal cu-m';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','afm-title');
@@ -1404,7 +1412,7 @@ window.__orbitaApp=function(){
   $('pk-make').addEventListener('click',function(){openCustom(this);});
   function formHTML(){var L=order;
     if(!ids().length)return '<div class="ct-empty ct-empty-s"><p>아직 담은 품목이 없어요</p><span>장바구니에 담은 품목만 여기에서 작성할 수 있어요.</span><div><button type="button" class="ct-btn" data-ct="go" data-to="#sec-portfolio">포트폴리오 보기</button><button type="button" class="ct-btn" data-ct="go" data-to="#sec-package">패키지 보기</button></div></div>';
-    return (L.length?'<ul class="cf-list">'+L.map(function(id){var it=byId[id],v=picked[id],c=itemCalc(id),w=writeFields(it,v).length,op=Object.keys(cartKeys(it)).length,s=[];
+    return (L.length?'<ul class="cf-list">'+L.map(function(id){var it=byId[id],v=picked[id],c=itemCalc(id,1),w=writeFields(it,v).length,op=Object.keys(cartKeys(it)).length,s=[];
       if(v.__b&&!v.__b.own)s.push(v.__b.names.join(' + ')+' 묶음');if(v.people>1)s.push(v.people+'명');partsOf(it,v).forEach(function(p){if(it.hper||!(it.parent&&it.hprice&&p.base))s.push(p.n);});if(c.cb)s.push(c.cb.who+' 협업');
       return '<li class="cf-item'+(v.__w?' is-done':'')+'">'+'<div class="cf-t"><div>'+pill(it)+'<span class="ct-name">'+esc(short(it))+'</span></div><p>'+(s.length?esc(s.join(', ')):'추가 옵션 없음')+'</p></div>'+
         (w?'<button type="button" class="ct-btn'+(v.__w?'':' ct-main')+'" data-ct="write" data-id="'+id+'" data-key="'+id+'/w" aria-haspopup="dialog">'+(v.__w?ico('check')+'작성 완료 · 수정':'내용 작성')+'</button>':op?'<button type="button" class="ct-btn" data-ct="write" data-id="'+id+'" data-key="'+id+'/w" aria-haspopup="dialog">옵션 선택</button>':'<span class="cf-no">따로 적을 내용이 없어요</span>')+'</li>';}).join('')+'</ul>':'');}
