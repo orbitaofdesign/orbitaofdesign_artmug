@@ -28,9 +28,9 @@
   (function(){function is(t){return /^[✦✧⁺+.·\s\u3000─━-]+$/.test(t)&&/[✦✧─━]/.test(t);}
     function run(){document.querySelectorAll('.opBox>div:last-child>div').forEach(function(d){if(d.dataset.orbSep||!is(d.textContent))return;d.dataset.orbSep=1;d.setAttribute('role','separator');d.firstChild&&d.firstChild.style&&(d.firstChild.style.display='none');d.style.cssText='height:1px;min-height:0;margin:7px 8px 6px;padding:0;background:#D5CFC2;pointer-events:none;cursor:default';});
       document.querySelectorAll('select.opSelect option').forEach(function(o){if(o.disabled||!o.value||!is(o.textContent))return;o.disabled=true;o.textContent='────────────';});}
-    /* 가격 옵션 항목 사이 구분선: 패키지 아래, 추가 옵션 위 (2027-01-01 사용자 요청) */
-    function rows(){document.querySelectorAll('#optionDiv>.clearfix').forEach(function(r){var t=r.querySelector('.goodsTitle_op'),n=t?t.textContent.replace(/\s/g,''):'',g=n==='패키지'?r.nextElementSibling:n==='추가옵션'?r.previousElementSibling:null;
-      if(!g||!g.classList.contains('space')||g.dataset.orbLine)return;g.dataset.orbLine=1;g.style.cssText+=';height:37px;margin:0 -15px;background:linear-gradient(#D5CFC2,#D5CFC2) 0 18px/100% 1px no-repeat';});}
+    /* 가격 옵션 항목 사이 구분선: 패키지 위(이벤트가 있을 때)·아래, 추가 옵션 위 (2027-01-01 사용자 요청) */
+    function rows(){document.querySelectorAll('#optionDiv>.clearfix').forEach(function(r){var t=r.querySelector('.goodsTitle_op'),n=t?t.textContent.replace(/\s/g,''):'',p=r.previousElementSibling;(n==='패키지'?[p,r.nextElementSibling]:n==='추가옵션'?[p]:[]).forEach(function(g){
+      if(!g||!g.classList.contains('space')||g.dataset.orbLine||!g.previousElementSibling||!g.previousElementSibling.classList.contains('clearfix'))return;g.dataset.orbLine=1;g.style.cssText+=';height:37px;margin:0 -15px;background:linear-gradient(#D5CFC2,#D5CFC2) 0 18px/100% 1px no-repeat';});});}
     rows();window.addEventListener('load',rows);
     run();window.addEventListener('load',run);setTimeout(run,1500);})();
   /* 인트로(브랜드 영역) 색을 화면 좌우 끝까지 잇는 띠. 높이는 본문이 알려 줌 */
