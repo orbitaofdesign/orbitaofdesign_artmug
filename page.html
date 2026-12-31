@@ -717,7 +717,7 @@ window.__orbitaApp=function(){
   var DUE_RULE=CALC.due||CALC_DEF.due;
   /* 추가 옵션: 최종 커미션가 대비 추가 비율 */
   var OPT_RATE=CALC.opt||CALC_DEF.opt;
-  var DESIGNATED_MIN_DAYS=8; /* 지정일 마감: 신청일로부터 7일 이내 날짜는 고를 수 없음 */
+  var DESIGNATED_MIN_DAYS=11; /* 지정일 마감: 신청일로부터 10일 이내 날짜는 고를 수 없음 */
   var TEAM_RATE=typeof CALC.team==='number'?CALC.team:CALC_DEF.team; /* 2인 이상 팀: 인원 1명당 추가 할인율 */
   function fmtN(n){return Number(n||0).toLocaleString('ko-KR');}
   /* 선택지 화면 문구 = 문구 + 가격 표시 */
@@ -1151,6 +1151,7 @@ window.__orbitaApp=function(){
     if(!rowOn(5)){}
     else if(!due) fail(5,'원하는 마감일을 골라 주세요.');
     else if(due.id==='af-due-4'&&!dueDate.value) fail(5,'지정일 마감 날짜를 골라 주세요.');
+    else if(due.id==='af-due-4'&&dueDate.value<dueDate.min) fail(5,'지정일 마감은 신청일로부터 10일 이내 날짜를 고를 수 없어요. '+dueDate.min.replace(/-/g,'.')+' 이후로 골라 주세요.');
     if(!ok){msg.textContent='빠진 항목이 있어요. 위의 빨간 안내를 확인해 주세요.';first.scrollIntoView({behavior:'smooth',block:'center'});return;}
     var text=build(quote()),pre=$('af-review');ga('apply_copy',{items:order.map(function(id){return fullName(byId[id]);}).join(', ').slice(0,100),item_count:order.length});
     function manual(){var r=document.createRange();r.selectNodeContents(pre);var s=window.getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='자동 복사가 막혀 있어요. 선택된 내용을 Ctrl+C로 복사해 주세요.';}
