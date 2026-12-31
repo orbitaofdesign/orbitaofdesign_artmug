@@ -289,7 +289,8 @@ html body .us-t th,html body .us-t td{padding:16px 8px;border:0;border-bottom:1p
 html body .us-t tbody tr:last-child>*{border-bottom:0}
 html body .us-t thead th{background:#FFF0B8;border-bottom-color:#C4BEB2}
 html body .us-t svg{display:block;width:24px;height:24px;margin:0 auto;fill:none;stroke:#8A6918;stroke-width:3.2}html body .us-t svg.n{width:22px;height:22px;stroke:#969084}
-@media (max-width:760px){html body .us-t{font-size:13px;line-height:18px}html body .us-t th,html body .us-t td{padding:12px 3px}html body .us-t svg{width:20px;height:20px}html body .us-t svg.n{width:18px;height:18px}}</style><style id="ev-css">html body #sec-event::before{content:"03 / EVENT"}
+@media (max-width:760px){html body .us-t{font-size:13px;line-height:18px}html body .us-t th,html body .us-t td{padding:12px 3px}html body .us-t svg{width:20px;height:20px}html body .us-t svg.n{width:18px;height:18px}}</style><style id="ev-css">html body .ev-fh{margin:8px 0 0;font-size:14px;line-height:22px;color:#77746D;word-break:keep-all}
+html body #sec-event::before{content:"03 / EVENT"}
 html body :is(.ev,.ev-nt,.ev-go,.lv) :is(h3,p){margin:0}html body :is(.ev,.ev-nt,.ev-go,.lv) h3{font-size:18px;font-weight:700;line-height:26px;color:#35322D}html body :is(.ev,.ev-nt,.ev-go,.lv) p{font-size:16px;line-height:26px;color:#514D45;word-break:keep-all}
 html body :is(.ev,.ev-nt,.lv) .nt-l li{word-break:keep-all}
 html body :is(.ev-nt,.lv) em{display:block;font-style:normal;font-size:13px;font-weight:700;line-height:20px;letter-spacing:.08em;color:#8A6918}
@@ -535,6 +536,13 @@ html body .lv{grid-template-columns:minmax(0,1fr);padding:14px}html body .lv-b{p
           <div class="af-field">
             <div class="af-choices"><label class="af-check"><input type="checkbox" name="af-opt" id="af-opt-1" value="샘플 비공개">샘플 비공개</label><label class="af-check"><input type="checkbox" name="af-opt" id="af-opt-2" value="상업용 전환">상업용 전환</label><label class="af-check"><input type="checkbox" name="af-opt" id="af-opt-3" value="저작권 구매">저작권 구매</label></div>
             <p class="af-err" id="af-err-7" role="alert"></p>
+          </div>
+        </div>
+        <div class="af-row" id="af-row-8">
+          <div class="af-label"><span class="orbita-num"><span class="orbita-digit">8</span></span><span class="af-ttl">할인 이벤트</span><span class="af-opt">선택</span></div>
+          <div class="af-field">
+            <div class="af-choices" role="group" aria-label="할인 이벤트"><label class="af-check"><input type="checkbox" name="af-ev" id="af-ev-1" value="리뷰 작성 이벤트">리뷰 작성 이벤트 (5% 할인)</label><label class="af-check"><input type="checkbox" name="af-ev" id="af-ev-2" value="재방문 감사 이벤트">재방문 감사 이벤트 (5% 할인)</label></div>
+            <p class="ev-fh">할인 혜택은 하나만 적용돼요. 팀 할인이나 협업 할인을 받는 품목은 5% 할인에서 제외돼요.</p>
           </div>
         </div>
       </form>
@@ -938,6 +946,9 @@ window.__orbitaApp=function(){
   function val(id){return $(id).value.trim();}
   function getColors(){if(!colors)return [];return [].slice.call(colors.querySelectorAll('.af-input')).map(function(i){var s=i.value.trim().toUpperCase();if(s&&s[0]!=='#')s='#'+s;return s;}).filter(function(s){return /^#[0-9A-F]{6}$/.test(s);});}
   function getOpts(){return [].slice.call(form.querySelectorAll('input[name="af-opt"]:checked')).map(function(i){return i.value;});}
+  var EV_RATE=.05,evs=form.querySelectorAll('input[name="af-ev"]');
+  evs.forEach(function(x){x.addEventListener('change',function(){if(x.checked)evs.forEach(function(o){if(o!==x)o.checked=false;});update();});});
+  function getEv(){var x=form.querySelector('input[name="af-ev"]:checked');return x?x.value:'';}
   function getDue(){return form.querySelector('input[name="af-due"]:checked');}
 
   /* 견적 계산 */
@@ -957,16 +968,16 @@ window.__orbitaApp=function(){
     return {n:fullName(it),unit:unit,people:people,sub:sub,disc:disc,rate:rate,adds:adds,base:p,cb:cb};
   }
   function quote(){
-    var lines=[],base=0,tbd=false;
+    var lines=[],base=0,tbd=false,evBase=0;
     if(etcOn()){lines.push({n:'기타 디자인 문의',unit:null});tbd=true;}
-    order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else base+=c.sub-c.disc-(c.cb?c.cb.p:0);});
+    order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else{base+=c.sub-c.disc-(c.cb?c.cb.p:0);if(!c.disc&&!c.cb)evBase+=c.sub;}});
     var due=getDue(),rule=due?DUE_RULE[due.value]||{}:{},dueAdd=0,dueNote='';
     if(rule.mul){dueAdd=Math.round(base*(rule.mul-1));dueNote='커미션가 × '+rule.mul;}
     else if(rule.add){dueAdd=rule.add;}
     var fin=base+dueAdd;
     var opts=getOpts().map(function(o){var r=OPT_RATE[o]||0;return {n:o,rate:r,p:Math.round(fin*r)};});
     var optSum=opts.reduce(function(a,o){return a+o.p;},0);
-    return {lines:lines,base:base,due:due?due.value:'',dueAdd:dueAdd,dueNote:dueNote,fin:fin,opts:opts,total:fin+optSum,tbd:tbd};
+    return {lines:lines,base:base,due:due?due.value:'',dueAdd:dueAdd,dueNote:dueNote,fin:fin,opts:opts,ev:getEv(),evP:getEv()?Math.round(evBase*EV_RATE):0,evCut:evBase<base,total:fin+optSum-(getEv()?Math.round(evBase*EV_RATE):0),tbd:tbd};
   }
   function renderEst(q){
     var L=[];
@@ -981,6 +992,7 @@ window.__orbitaApp=function(){
     if(q.due&&q.dueAdd) L.push(['마감: '+q.due+(q.dueNote?' ('+q.dueNote+')':''),'+'+won(q.dueAdd)]);
     else if(q.due) L.push(['마감: '+q.due,'추가 금액 없음']);
     q.opts.forEach(function(o){L.push([o.n+' (최종 커미션가 +'+Math.round(o.rate*100)+'%)','+'+won(o.p)]);});
+    if(q.ev&&q.base) L.push([q.ev+' (품목 금액의 5%'+(q.evCut?', 다른 할인을 받는 품목 제외':'')+')',q.evP?'−'+won(q.evP):'중복 할인 불가']);
     $('af-est-list').innerHTML=L.length?L.map(function(l){return '<li><span>'+esc(l[0])+'</span><span'+(l[1]==null?' class="af-est-tbd">상담 후 안내':'>'+esc(l[1]))+'</span></li>';}).join(''):'<li class="af-est-empty">장바구니에 담으면 여기에 표시돼요.</li>';
     $('af-est-total').textContent=won(q.total);
     $('af-est-foot').hidden=!q.tbd;
@@ -1020,7 +1032,8 @@ window.__orbitaApp=function(){
     if(rowOn(4))L.push(rowNo(4)+'. '+TT(4,'요청사항'),val('af-note')||dash,'');
     if(rowOn(5))L.push(rowNo(5)+'. '+TT(5,'원하는 마감일')+': '+(due?due.value+(due.id==='af-due-4'?' ('+(dueDate.value||'날짜 미선택')+')':''):dash),'');
     if(rowOn(6))L.push(rowNo(6)+'. '+TT(6,'작업물 공개 일정')+': '+(val('af-open')?val('af-open')+' 이후 공개':dash),'');
-    if(rowOn(7))L.push(rowNo(7)+'. '+TT(7,'추가 옵션')+': '+(ops.length?ops.join(', '):'없음'));
+    if(rowOn(7))L.push(rowNo(7)+'. '+TT(7,'추가 옵션')+': '+(ops.length?ops.join(', '):'없음'),'');
+    if(rowOn(8))L.push(rowNo(8)+'. '+TT(8,'할인 이벤트')+': '+(getEv()?getEv()+' (5% 할인)':'없음'));
     while(L.length&&L[L.length-1]==='')L.pop();
     return L.join('\n');
   }
@@ -2020,7 +2033,7 @@ window.__orbitaApp=function(){
 function send(e){if(e.pointerType&&e.pointerType!=='mouse')return;var n=performance.now();if(e.type==='pointerrawupdate'&&n-last<4)return;last=n;W.postMessage({type:'orbitaCur',x:e.clientX,y:e.clientY,sx:e.screenX,sy:e.screenY},'*');}
 function off(){W.postMessage({type:'orbitaCur',off:1},'*');}
 window.addEventListener('message',function(e){if(on||e.source!==W||!e.data||e.data.type!=='orbitaCurOn')return;on=true;H.classList.add('orb-cur');
-['pointerrawupdate','pointermove','pointerover','pointerdown','pointerup'].forEach(function(k){window.addEventListener(k,send,{capture:true,passive:true});});H.addEventListener('pointerleave',off);H.addEventListener('mouseleave',off);});})();</script><script>/* 기간 한정 이벤트: 지금 보고 있는 포트폴리오 품목에 맞춰 금액 줄 아래에 표시 */(function start(k){var D=[{"c": "화면 오버레이", "s": "채팅화면", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>커스텀 채팅창 CSS 무료 제작<\/h3><p>채팅 화면 신청 시 화면 디자인에 어울리는<br class=\"nt-br\"> 커스텀 채팅창 CSS를 무료로 제작해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 00. 00. ~<\/strong><\/li><li>작업 샘플은 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}, {"c": "스케줄표", "s": "", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>스케줄표 편집기 무료 제공<\/h3><p>스케줄표 신청 시 매주 방송 일정을 간편하게 수정하고 관리할 수 있는<br class=\"nt-br\"> 전용 편집기를 무료로 제공해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 00. 00. ~<\/strong><\/li><li>편집기 사용 예시는 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}],bar=document.getElementById('ct-bar'),T=document.getElementById('pf-tabs');if(!bar||!window.__ctSel||!T.children.length||!window.OrbIcons){if(k<150)setTimeout(function(){start(k+1);},100);return;}OrbIcons.mount(document.querySelector('.ev-go'));
+['pointerrawupdate','pointermove','pointerover','pointerdown','pointerup'].forEach(function(k){window.addEventListener(k,send,{capture:true,passive:true});});H.addEventListener('pointerleave',off);H.addEventListener('mouseleave',off);});})();</script><script>/* 기간 한정 이벤트: 지금 보고 있는 포트폴리오 품목에 맞춰 금액 줄 아래에 표시 */(function start(k){var D=[{"c": "화면 오버레이", "s": "채팅화면", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>커스텀 채팅창 CSS 무료 제작<\/h3><p>채팅 화면 신청 시 화면 디자인에 어울리는<br class=\"nt-br\"> 커스텀 채팅창 CSS를 무료로 제작해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 01. 01. ~<\/strong><\/li><li>작업 샘플은 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}, {"c": "스케줄표", "s": "", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>스케줄표 편집기 무료 제공<\/h3><p>스케줄표 신청 시 매주 방송 일정을 간편하게 수정하고 관리할 수 있는<br class=\"nt-br\"> 전용 편집기를 무료로 제공해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 01. 01. ~<\/strong><\/li><li>편집기 사용 예시는 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}],bar=document.getElementById('ct-bar'),T=document.getElementById('pf-tabs');if(!bar||!window.__ctSel||!T.children.length||!window.OrbIcons){if(k<150)setTimeout(function(){start(k+1);},100);return;}OrbIcons.mount(document.querySelector('.ev-go'));
 var E=document.createElement('aside');E.className='lv';E.id='pf-event';E.hidden=true;E.setAttribute('aria-label','기간 한정 이벤트');bar.parentNode.insertBefore(E,bar.nextSibling);var on=-1;
 function draw(){var a=window.__ctCur||[],n=-1;D.forEach(function(d,i){if(d.c===a[0]&&(!d.s||d.s===a[1]))n=i;});if(n===on)return;on=n;E.hidden=n<0;E.innerHTML=n<0?'':D[n].h;}
 var o=window.__ctSel;window.__ctSel=function(){if(o)o();draw();};draw();setTimeout(draw,1500);
