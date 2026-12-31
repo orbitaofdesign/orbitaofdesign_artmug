@@ -136,6 +136,8 @@
           setTimeout(function(){var z=dest(a[0]);if(forced===a[0]&&z!=null&&Math.abs(z-window.scrollY)>3&&Math.abs(z-window.scrollY)<400)window.scrollTo({top:Math.round(z),behavior:calm?'auto':'smooth'});},1200);});
         b.addEventListener('mouseenter',function(){tip(b,a);});b.addEventListener('focus',function(){if(b.matches(':focus-visible'))tip(b,a);});b.addEventListener('mouseleave',untip);b.addEventListener('blur',untip);
         if(window.OrbIcons)window.OrbIcons.make(b.firstChild);});
+      /* 이벤트 개수 (2026-12-31 사용자 요청): event.py의 상시 할인 + 기간 한정 이벤트 수. 샘플 모집은 빼고 셈 */
+      var ev=4;if(ev){var ei=document.createElement('i');ei.setAttribute('aria-hidden','true');ei.textContent=ev;btn.event.appendChild(ei);btn.event.setAttribute('aria-label','이벤트, '+ev+'개');}
       navPlace();navState();badge();}
     function navPlace(){}
     /* 이름표는 바 아래에 */

@@ -17,7 +17,9 @@
 html body .orb-sec{margin:60px 0 20px !important;padding:0 !important;border:0 !important;font-size:28px !important;line-height:36px !important;color:var(--ink) !important}
 html body :is(#sec-notice,#sec-usage,#sec-event,#sec-portfolio,#sec-package,#sec-collab,#sec-form)::before{content:"01 / NOTICE";display:block;margin:0 0 4px;font-size:14px;font-weight:700;line-height:20px;letter-spacing:.08em;color:var(--gold)}
 html body #sec-portfolio::before{content:"04 / PORTFOLIO"}html body #sec-package::before{content:"05 / PACKAGE"}html body #sec-collab::before{content:"06 / PARTNERS"}html body #sec-form::before{content:"07 / APPLICATION"}
-html body .pk-divider,html body .af-gdiv,html body .pr-div{background:var(--line) !important}
+html body .af-gdiv,html body .pr-div{background:var(--line) !important}
+/* 파트 사이 구분선 없음, 간격은 그대로 (2026-12-31 사용자 요청) */
+html body .pk-divider{background:transparent !important}
 /* 버튼 */
 html body .af-btn{background:var(--beige);border-color:var(--beige);color:var(--taupe)}
 html body .af-btn:hover{background:var(--line);border-color:var(--line)}
