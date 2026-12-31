@@ -303,6 +303,8 @@ html body .ev-s{display:flex;flex-direction:column;align-items:center;justify-co
 html body .ev-c::before,html body .ev-c::after{content:"";position:absolute;right:128px;width:14px;height:8px;background:#F8F6F0;border:1px solid #D5CFC2}html body .ev-c::before{top:-1px;border-top:0}html body .ev-c::after{bottom:-1px;border-bottom:0}
 html body .ev-nt{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:24px;margin-top:16px;padding:20px 22px;background:#EAE5DA}
 html body .ev-go{display:flex;align-items:center;gap:18px;margin-top:16px;padding:18px 20px 18px 22px;background:#514D45;--orb-accent:#F8F6F0}html body .ev-gi{flex:none;font-size:30px;color:#FFD040}html body .ev-go>div:nth-child(2){flex:1 1 auto}html body .ev-go b{display:block;font-size:18px;line-height:26px;color:#FFD040}html body .ev-go p{font-size:15px;line-height:24px;color:#F8F6F0}html body .ev-gb{display:flex;gap:8px;flex:none}
+/* 폰에서 팝업 아래 버튼 글자가 두 줄로 꺾이던 것 */
+@media (max-width:760px){html body .af-mfoot{gap:6px}html body .af-mfoot .af-btn{white-space:nowrap;padding:0 9px !important;font-size:13px !important}}
 /* 포트폴리오 안: 기간 한정 이벤트 */
 html body .lv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 28px;align-items:center;box-sizing:border-box;margin:-4px 0 12px;padding:18px 20px;background:#FFF0B8;border:1px solid #D5CFC2}html body .lv[hidden]{display:none}
 html body .lv-t{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px;font-weight:700;line-height:24px;color:#8A6918}html body .lv .lv-t em{padding:0 10px;background:#514D45;color:#FFD040;font-size:12px;line-height:24px}
@@ -639,7 +641,7 @@ window.__orbitaApp=function(){
     if(x.id==='s-fancafe'){F.unshift({k:'kind',type:'radio',label:'종류',t:'팬카페 종류',page:1,opts:[{id:'kind-1',label:'팬카페 배너&대문',price:+x.price||80000,pm:'base'}]});x.price=null;delete x.mincl;}
     if(x.id==='s-ppt'){F.forEach(function(f){if((f.k==='opts'||f.k==='pages')&&!f.show)f.show=A('kind','kind-1');});
       F.unshift({k:'kind',type:'radio',label:'PPT 종류',t:'PPT 종류',page:1,opts:[{id:'kind-1',label:'일반 PPT · 6장',price:+x.price||120000,pm:'base'},{id:'kind-2',label:'모션 PPT',note:'간단한 모션만 가능합니다.',price:40000,pm:'basePer',u:'장당',per:{k:'motN'}}]});
-      F.splice(1,0,{k:'motN',type:'count',label:'모션 PPT 장 수',t:'모션 PPT 장 수',max:30,unit:'장',show:A('kind','kind-2')});
+      F.splice(1,0,{k:'smp',type:'checks',label:'샘플 모집',t:'샘플 모집',cart:1,hint:'6장보다 많으면 1장당 40,000원이 더해지고, 다른 할인과는 중복되지 않아요.',opts:[{id:'smp-1',label:'샘플 모집으로 신청 (6장 120,000원)'}],show:A('kind','kind-2')},{k:'motN',type:'count',label:'모션 PPT 장 수',t:'모션 PPT 장 수',max:30,unit:'장',show:A('kind','kind-2')});
       F.push({k:'mopts',type:'checks',label:'추가 옵션',t:'추가 옵션',cart:1,opts:[{id:'mopts-1',label:'표지, Q&A 페이지 제공 (추가금 없음)'}],show:A('kind','kind-2')},{k:'mpages',type:'pages',label:'페이지별 내용',t:'모션 PPT 페이지별 내용',base:0,more:'motN',cover:A('mopts','mopts-1'),show:A('kind','kind-2')});x.price=null;delete x.mincl;x.tip='';}}
   var CALC=C0.calc&&typeof C0.calc==='object'?C0.calc:CALC_DEF;
   /* 마감: mul = 커미션가 곱하기, add = 금액 추가 */
@@ -669,10 +671,12 @@ window.__orbitaApp=function(){
       if(x.meta)Object.keys(x.meta).forEach(function(str){var m=x.meta[str];if(m.per&&m.per.any)m._any=m.per.any.map(function(a){return disp[a];}).filter(Boolean);});});
     return it;});}
   /* 고른 선택지로 금액 계산 (base: 기본 금액, 나머지: 추가 금액) */
+  var SMP={n:6,p:120000,more:40000};function isSmp(v){return !!v&&sel(v,'smp').length>0;}
   function partsOf(it,v){var out=[];
     it.f.forEach(function(f){if(!f.meta)return;sel(v,f.k).forEach(function(o){var m=f.meta[o];if(!m||!m.pm||m.pm==='none')return;var p=+m.price||0;if(!p)return;var n0=m.en||nm(o);
       if(m.pm==='base'||m.pm==='add'){out.push({n:n0,p:p,base:m.pm==='base'});return;}
       var src=m.per&&it.f.filter(function(x){return x.k===m.per.k;})[0],n=1,lab=n0;
+      if(src&&src.k==='motN'&&isSmp(v)){n=Math.max(SMP.n,+v.motN||1);out.push({n:n0+' 샘플 모집 '+SMP.n+'장',p:SMP.p,base:true});if(n>SMP.n)out.push({n:n0+' 추가 '+(n-SMP.n)+'장',p:SMP.more*(n-SMP.n),base:false});return;}
       if(src&&(src.type==='count'||src.type==='people')){n=+v[src.k]||1;lab=n0+' '+n+(src.unit||'개');}
       else if(src){var a=m._any||[];n=sel(v,src.k).filter(function(x){return !a.length||a.indexOf(x)>-1;}).length;lab=n0+(n>1?' × '+n:'');}
       if(n>0)out.push({n:lab,p:p*n,base:m.pm==='basePer'});});});
@@ -872,6 +876,7 @@ window.__orbitaApp=function(){
       if(window.__orbGa)window.__orbGa('ppt_txt_save',{pages:filled.length});box.querySelector('.af-pg-now').textContent='저장했어요 · '+fn;setTimeout(function(){if(box.isConnected)pgShow(box,box._cur);},2400);}catch(e){box.querySelector('.af-pg-now').textContent='저장하지 못했어요. 다시 눌러 주세요.';}
   }
   function syncModal(it,uid){
+    var sc=modal.querySelector('input[name="afm-'+uid+'-smp"]'),sn=modal.querySelector('#afm-'+uid+'-motN');if(sc&&sc.checked&&sn&&+sn.value<SMP.n)sn.value=SMP.n;
     setTimeout(function(){if(!modal)return;var first=null;[].forEach.call(modal.querySelector('.af-mbody').children,function(c){c.classList.remove('af-first');if(!first&&!c.hidden)first=c;});if(first)first.classList.add('af-first');},0);
     it.f.forEach(function(f){
       if(f.type==='sec'&&!f.k) return;
@@ -976,7 +981,7 @@ window.__orbitaApp=function(){
     var it=byId[id],v=picked[id]||{},p=priceOf(it);
     if(p==null) return {n:it.name,unit:null,people:1,sub:null,disc:0,rate:0,adds:[]};
     if(it.g==='s'){var cs=partsOf(it,v),u=p+cs.reduce(function(a,x){return a+x.p;},0);
-      if(it.parent){var bs=cs.filter(function(a){return a.base;}).reduce(function(a,x){return a+x.p;},0);return {n:fullName(it),unit:u,people:1,sub:u,disc:0,rate:0,adds:cs.filter(function(a){return !a.base;}),base:bs,single:1};}
+      if(it.parent){var bs=cs.filter(function(a){return a.base;}).reduce(function(a,x){return a+x.p;},0);return {n:fullName(it)+(isSmp(v)?' (샘플 모집 '+SMP.n+'장)':''),unit:u,people:1,sub:u,disc:0,rate:0,adds:cs.filter(function(a){return !a.base;}),base:bs,single:1};}
       return {n:it.name,unit:u,people:1,sub:u,disc:0,rate:0,adds:cs,base:p,single:1};}
     var adds=[];
     adds=partsOf(it,v);
@@ -990,7 +995,7 @@ window.__orbitaApp=function(){
   function quote(){
     var lines=[],base=0,tbd=false,evBase=0,cu=cuCalc();
     if(etcOn()){lines.push({n:'기타 디자인 문의',unit:null});tbd=true;}
-    order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else{base+=c.sub-c.disc-(c.cb?c.cb.p:0);if(byId[id].g!=='p'&&!c.disc&&!c.cb)evBase+=c.sub;}});
+    order.forEach(function(id){var c=itemCalc(id);lines.push(c);if(c.unit==null)tbd=true;else{base+=c.sub-c.disc-(c.cb?c.cb.p:0);if(byId[id].g!=='p'&&!c.disc&&!c.cb&&!isSmp(picked[id]))evBase+=c.sub;}});
     var gross=base;if(cu.p&&getEv()&&Math.round(cu.sum*EV_RATE)>cu.p)cu.p=0;if(cu.p){evBase-=cu.sum;base-=cu.p;}
     var due=getDue(),rule=due?DUE_RULE[due.value]||{}:{},dueAdd=0,dueNote='';
     if(rule.mul){dueAdd=Math.round(base*(rule.mul-1));dueNote='커미션가 × '+rule.mul;}
@@ -1184,7 +1189,8 @@ window.__orbitaApp=function(){
   function mKeep(it,t){if(t.checked||it.price||t.type!=='checkbox')return;var n=0,own=false;
     it.f.forEach(function(f){if(!f.meta||f.page)return;[].forEach.call(modal.querySelectorAll('input[name="afm-'+it.id+'-'+f.k+'"]'),function(c){if(!isBase(f.meta[c.value]))return;if(c===t)own=true;if(c.checked)n++;});});
     if(own&&!n)t.checked=true;}
-  function tidy(it,v){it.f.forEach(function(f){if(f.type==='sec'||f.page)return;if(!shownV(f,it,v)){delete v[f.k];delete v[f.k+'__x'];}else if(f.type==='count'&&!v[f.k])v[f.k]=1;});}
+  function tidy(it,v){it.f.forEach(function(f){if(f.type==='sec'||f.page)return;if(!shownV(f,it,v)){delete v[f.k];delete v[f.k+'__x'];}else if(f.type==='count')v[f.k]=Math.max(cMin(f,v),+v[f.k]||1);});}
+  function cMin(f,v){return f.k==='motN'&&isSmp(v)?SMP.n:1;}
   /* 자동 묶기 (2026-12-31 사용자 요청): 각각 담은 품목이 패키지 구성과 같으면 그 패키지로 바꿈. 고른 옵션과 적은 내용도 옮김.
      패키지에 없는 옵션(장 수 추가, 팀 스케줄표 등)을 고른 품목은 묶지 않음. '개별로 되돌리기'를 누르면 그 패키지는 다시 묶지 않음 */
   var ATOM={chat:['s-overlay','채팅화면'],game:['s-overlay','게임화면'],load:['s-overlay','로딩화면',{motion:'',texts:''}],off:['s-overlay','오프라인 화면',{motion:'',texts:''}],
@@ -1258,7 +1264,7 @@ window.__orbitaApp=function(){
     if(f.type==='radio'){if(on)delete v[k];else v[k]=o;}
     else{if(!on&&f.max&&a.length>=f.max)return;v[k]=on?a.filter(function(x){return x!==o;}):f.opts.filter(function(x){return x===o||a.indexOf(x)>-1;});if(!v[k].length)delete v[k];}
     tidy(it,v);delete v.__b;bundle();update();}
-  function ctStep(id,k,d){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0];undo=null;v[k]=Math.max(1,Math.min(f.max||10,(+v[k]||1)+d));delete v.__b;bundle();update();}
+  function ctStep(id,k,d){var it=byId[id],v=picked[id],f=it.f.filter(function(x){return x.k===k;})[0];undo=null;v[k]=Math.max(1,Math.min(f.max||10,(+v[k]||1)+d));tidy(it,v);delete v.__b;bundle();update();}
   function label(it){return it.g==='p'?it.cat+' '+it.name:(it.title||it.name);}
   function pill(it){if(it.g==='p')return '<span class="pk-cat'+(it.chz?' pk-cat-chzzk':'')+'">'+esc(it.cat)+'</span>';return it.parent&&it.parent.name!==it.kind?'<span class="ct-cat">'+esc(it.parent.name)+'</span>':'';}
   function short(it){return it.g==='p'?it.name:it.parent?it.kind:it.name;}
@@ -1271,7 +1277,7 @@ window.__orbitaApp=function(){
     var id=it.id,t=(f.label||'').replace(/^\d+\.\s*/,''),own=/^\d+\./.test(f.label||''),s=it.g==='p'&&sec&&!own?sec.replace(/^\d+\.\s*/,''):'';var cutT=t.split(' - ');if(!s&&cutT.length===2){s=cutT[0];t=cutT[1];}
     var h='<div class="ct-opt"><div class="ct-ol">'+(s?'<span>'+esc(s)+'</span>':'')+(t?(s?'<small>'+esc(t)+'</small>':'<span>'+esc(t)+'</span>'):'')+'</div><div class="ct-ov">';
     if(f.type==='count'||f.type==='people'){var n=+v[f.k]||1,u=f.unit||'명',K=function(d){return ' data-ct="step" data-id="'+id+'" data-k="'+f.k+'" data-d="'+d+'" data-key="'+id+'/'+f.k+d+'"';};
-      h+='<span class="ct-step"><button type="button"'+K(-1)+' aria-label="'+esc(t)+' 줄이기"'+(n<=1?' disabled':'')+'>−</button><b aria-live="polite">'+n+u+'</b><button type="button"'+K(1)+' aria-label="'+esc(t)+' 늘리기"'+(n>=(f.max||10)?' disabled':'')+'>+</button></span>'+(f.type==='people'?'<span class="ct-hint">2명부터 1명당 '+Math.round(TEAM_RATE*100)+'% 할인</span>':'');
+      h+='<span class="ct-step"><button type="button"'+K(-1)+' aria-label="'+esc(t)+' 줄이기"'+(n<=cMin(f,v)?' disabled':'')+'>−</button><b aria-live="polite">'+n+u+'</b><button type="button"'+K(1)+' aria-label="'+esc(t)+' 늘리기"'+(n>=(f.max||10)?' disabled':'')+'>+</button></span>'+(f.type==='people'?'<span class="ct-hint">2명부터 1명당 '+Math.round(TEAM_RATE*100)+'% 할인</span>':'');
     }else f.opts.forEach(function(o,i){var on=sel(v,f.k).indexOf(o)>-1,m=o.match(/\(([^()]*\d원[^()]*)\)/),lk=on&&lastBase(it,v,f,o);
       h+='<button type="button" class="ct-chip'+(on?' is-on':'')+'" aria-pressed="'+on+'"'+(lk?' aria-disabled="true" title="배너는 하나 이상 골라야 해요. 필요 없으면 품목을 삭제해 주세요."':'')+' data-ct="opt" data-id="'+id+'" data-k="'+f.k+'" data-i="'+i+'" data-key="'+id+'/'+f.k+i+'">'+(on?ico('check'):'')+'<span>'+esc(nm(o))+'</span>'+(m?'<em>'+esc(m[1])+'</em>':f.disc?'<em>−'+Math.round(f.disc*100)+'%</em>':'')+'</button>';});
     return h+(f.hint?'<span class="ct-hint">'+esc(f.hint)+'</span>':'')+'</div></div>';}
@@ -1307,7 +1313,7 @@ window.__orbitaApp=function(){
   /* 커스텀 패키지 (2026-12-31 사용자 PDF): 서로 다른 단품 3가지 이상이면 품목당 5,000원 할인. 패키지는 세지 않고, 추가 옵션은 가지 수에 넣지 않음(옵션 금액은 그대로 더해짐).
      배너처럼 한 품목 안에서 종류마다 금액이 있는 것은 종류를 한 가지로 셈. 단품을 따로 담아도 3가지가 되면 똑같이 적용 */
   var CU_MIN=3,CU_OFF=5000;
-  function units(id){var it=byId[id],v=picked[id];if(!it||it.g!=='s'||!v)return 0;if(it.hprice||it.price)return 1;var n=0;it.f.forEach(function(f){if(f.meta&&!f.page)sel(v,f.k).forEach(function(o){if(isBase(f.meta[o]))n++;});});return n||1;}
+  function units(id){var it=byId[id],v=picked[id];if(!it||it.g!=='s'||!v||isSmp(v))return 0;if(it.hprice||it.price)return 1;var n=0;it.f.forEach(function(f){if(f.meta&&!f.page)sel(v,f.k).forEach(function(o){if(isBase(f.meta[o]))n++;});});return n||1;}
   function cuCalc(){var n=0,s=0;order.forEach(function(id){var u=units(id);if(u){n+=u;s+=itemCalc(id).sub||0;}});return {n:n,sum:n<CU_MIN?0:s,p:n<CU_MIN?0:n*CU_OFF};}
   function openCustom(b){closeModal();lastBtn=b;var C=cats().filter(function(c,i){return i&&c.d[0].id!=='__etc';}),D=[],num=function(d){return +String(d.p).replace(/[^\d]/g,'')||0;};
     overlay=document.createElement('div');overlay.className='af-overlay';overlay.addEventListener('click',closeModal);
@@ -2076,7 +2082,7 @@ window.__orbitaApp=function(){
 function send(e){if(e.pointerType&&e.pointerType!=='mouse')return;var n=performance.now();if(e.type==='pointerrawupdate'&&n-last<4)return;last=n;W.postMessage({type:'orbitaCur',x:e.clientX,y:e.clientY,sx:e.screenX,sy:e.screenY},'*');}
 function off(){W.postMessage({type:'orbitaCur',off:1},'*');}
 window.addEventListener('message',function(e){if(on||e.source!==W||!e.data||e.data.type!=='orbitaCurOn')return;on=true;H.classList.add('orb-cur');
-['pointerrawupdate','pointermove','pointerover','pointerdown','pointerup'].forEach(function(k){window.addEventListener(k,send,{capture:true,passive:true});});H.addEventListener('pointerleave',off);H.addEventListener('mouseleave',off);});})();</script><script>/* 기간 한정 이벤트: 지금 보고 있는 포트폴리오 품목에 맞춰 금액 줄 아래에 표시 */(function start(k){var D=[{"c": "화면 오버레이", "s": "채팅화면", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>커스텀 채팅창 CSS 무료 제작<\/h3><p>채팅 화면 신청 시 화면 디자인에 어울리는<br class=\"nt-br\"> 커스텀 채팅창 CSS를 무료로 제작해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 01. 01. ~<\/strong><\/li><li>작업 샘플은 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}, {"c": "스케줄표", "s": "", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>스케줄표 편집기 무료 제공<\/h3><p>스케줄표 신청 시 매주 방송 일정을 간편하게 수정하고 관리할 수 있는<br class=\"nt-br\"> 전용 편집기를 무료로 제공해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 01. 01. ~<\/strong><\/li><li>편집기 사용 예시는 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}, {"c": "PPT", "s": "모션 PPT", "n": "샘플 모집 안내", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>SAMPLE<\/em>샘플 모집<\/span><h3>모션 PPT 샘플 모집<\/h3><p>모션 PPT 샘플 제작에 함께해 주실 분을 모집합니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>모집 금액 ─ <strong>6장 기준 120,000원<\/strong><\/li><li>진행 기간 ─ <strong>샘플이 어느 정도 쌓이면 종료<\/strong><\/li><li>모션 예시는 별도 문의 부탁드립니다.<\/li><\/ul><\/div>"}],bar=document.getElementById('ct-bar'),T=document.getElementById('pf-tabs');if(!bar||!window.__ctSel||!T.children.length||!window.OrbIcons){if(k<150)setTimeout(function(){start(k+1);},100);return;}OrbIcons.mount(document.querySelector('.ev-go'));
+['pointerrawupdate','pointermove','pointerover','pointerdown','pointerup'].forEach(function(k){window.addEventListener(k,send,{capture:true,passive:true});});H.addEventListener('pointerleave',off);H.addEventListener('mouseleave',off);});})();</script><script>/* 기간 한정 이벤트: 지금 보고 있는 포트폴리오 품목에 맞춰 금액 줄 아래에 표시 */(function start(k){var D=[{"c": "화면 오버레이", "s": "채팅화면", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>커스텀 채팅창 CSS 무료 제작<\/h3><p>채팅 화면 신청 시 화면 디자인에 어울리는<br class=\"nt-br\"> 커스텀 채팅창 CSS를 무료로 제작해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 01. 01. ~<\/strong><\/li><li>작업 샘플은 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}, {"c": "스케줄표", "s": "", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>LIMITED EVENT<\/em>기간 한정<\/span><h3>스케줄표 편집기 무료 제공<\/h3><p>스케줄표 신청 시 매주 방송 일정을 간편하게 수정하고 관리할 수 있는<br class=\"nt-br\"> 전용 편집기를 무료로 제공해 드립니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>진행 기간 ─ <strong>2027. 01. 01. ~<\/strong><\/li><li>편집기 사용 예시는 별도 문의 부탁드립니다.<\/li><\/ul><p class=\"nt-n\">※ 본 이벤트는 별도의 사전 공지 없이 종료될 수 있습니다.<\/p><\/div>"}, {"c": "PPT", "s": "모션 PPT", "n": "샘플 모집 안내", "h": "<div class=\"lv-a\"><span class=\"lv-t\"><em>SAMPLE<\/em>샘플 모집<\/span><h3>모션 PPT 샘플 모집<\/h3><p>모션 PPT 샘플 제작에 함께해 주실 분을 모집합니다.<\/p><\/div><div class=\"lv-b\"><ul class=\"nt-l\"><li>모집 금액 ─ <strong>6장 기준 120,000원<\/strong><\/li><li>진행 기간 ─ <strong>샘플이 어느 정도 쌓이면 종료<\/strong><\/li><li>모션 예시는 별도 문의 부탁드립니다.<\/li><li>장바구니에 담은 뒤 \"샘플 모집으로 신청\"을 골라 주세요.<\/li><\/ul><\/div>"}],bar=document.getElementById('ct-bar'),T=document.getElementById('pf-tabs');if(!bar||!window.__ctSel||!T.children.length||!window.OrbIcons){if(k<150)setTimeout(function(){start(k+1);},100);return;}OrbIcons.mount(document.querySelector('.ev-go'));
 var E=document.createElement('aside');E.className='lv';E.id='pf-event';E.hidden=true;E.setAttribute('aria-label','기간 한정 이벤트');bar.parentNode.insertBefore(E,bar.nextSibling);var on=-1;
 function draw(){var a=window.__ctCur||[],n=-1;D.forEach(function(d,i){if(d.c===a[0]&&(!d.s||d.s===a[1]))n=i;});if(n===on)return;on=n;E.hidden=n<0;E.innerHTML=n<0?'':D[n].h;if(n>=0)E.setAttribute('aria-label',D[n].n||'기간 한정 이벤트');}
 var o=window.__ctSel;window.__ctSel=function(){if(o)o();draw();};draw();setTimeout(draw,1500);
