@@ -1,7 +1,9 @@
 {
  "v": 1,
  "texts": {
-  "sec-form.vfr923": "예상 견적<span class=\"orb-utip\" data-tip=\"정확한 금액이 아니므로 반드시 상담을 통해 최종 견적을 확인해 주세요.\"></span>"
+  "sec-form.vfr923": "예상 견적<span class=\"orb-utip\" data-tip=\"정확한 금액이 아니므로 반드시 상담을 통해 최종 견적을 확인해 주세요.\"></span>",
+  "sec-notice.1yqkz4h": "작가에 대한 비하 및 모욕적인 언행, 강압적인 요구 등으로",
+  "sec-notice.zvh6ov": "모든 디자인 작업물의 저작권은 작가 오르비타에게 있습니다."
  },
  "attrs": {},
  "items": {
