@@ -19,6 +19,11 @@
      "name": "채팅화면",
      "items": [
       {
+       "src": "portfolio/overlay/overlay-270101-173522-kwt4.webp",
+       "full": "portfolio/overlay/overlay-270101-173522-kwt4-full.png",
+       "hidden": true
+      },
+      {
        "src": "portfolio/overlay/chat-01.webp",
        "full": "portfolio/overlay/chat-01.png"
       },
@@ -217,6 +222,12 @@
      "name": "로딩화면",
      "items": [
       {
+       "src": "portfolio/overlay/overlay-270101-173542-q6o8.mp4",
+       "full": "portfolio/overlay/overlay-270101-173542-q6o8.mp4",
+       "poster": "portfolio/overlay/overlay-270101-173542-q6o8.webp",
+       "video": true
+      },
+      {
        "src": "portfolio/overlay/loading-01.mp4",
        "full": "portfolio/overlay/loading-01.mp4",
        "poster": "portfolio/overlay/loading-01.webp",
@@ -370,6 +381,15 @@
     {
      "name": "일반",
      "items": [
+      {
+       "src": "portfolio/schedule/schedule-270101-173502-3l9p.webp",
+       "full": "portfolio/schedule/schedule-270101-173502-3l9p-full.png",
+       "hidden": true
+      },
+      {
+       "src": "portfolio/schedule/schedule-270101-173401-au6g.webp",
+       "full": "portfolio/schedule/schedule-270101-173401-au6g-full.png"
+      },
       {
        "src": "portfolio/schedule/schedule-270101-170515-7itg.webp",
        "full": "portfolio/schedule/schedule-270101-170515-7itg-full.png"
@@ -810,6 +830,15 @@
        "fmt": "grid",
        "cols": 4,
        "items": [
+        {
+         "src": "portfolio/poster/poster-270101-173645-32at.webp",
+         "full": "portfolio/poster/poster-270101-173645-32at-full.jpg",
+         "hidden": true
+        },
+        {
+         "src": "portfolio/poster/poster-270101-173435-mb59.webp",
+         "full": "portfolio/poster/poster-270101-173435-mb59-full.png"
+        },
         {
          "src": "portfolio/poster/poster-270101-170431-89gk.webp",
          "full": "portfolio/poster/poster-270101-170431-89gk-full.png"
@@ -1798,6 +1827,28 @@
      "theme": 1,
      "items": [
       {
+       "src": "portfolio/banner/banner-270101-172956-9x31.webp",
+       "full": "portfolio/banner/banner-270101-172956-9x31.webp",
+       "set": [
+        "portfolio/banner/banner-270101-172956-9x31.webp",
+        "portfolio/banner/banner-270101-172956-8ncu-2.webp",
+        "portfolio/banner/banner-270101-172956-9985-3.webp",
+        "portfolio/banner/banner-270101-172956-9gpi-4.webp"
+       ],
+       "row": 1
+      },
+      {
+       "src": "portfolio/banner/banner-270101-172935-ggpr.webp",
+       "full": "portfolio/banner/banner-270101-172935-ggpr.webp",
+       "set": [
+        "portfolio/banner/banner-270101-172935-ggpr.webp",
+        "portfolio/banner/banner-270101-172935-xk2b-2.webp",
+        "portfolio/banner/banner-270101-172935-eypf-3.webp",
+        "portfolio/banner/banner-270101-172935-pqvo-4.webp"
+       ],
+       "row": 1
+      },
+      {
        "src": "portfolio/banner/chzzk-01-1.png",
        "full": "portfolio/banner/chzzk-01-1.png",
        "set": [
@@ -2486,6 +2537,20 @@
         {
          "src": "portfolio/fancafe/cafe-02-main.webp",
          "full": "portfolio/fancafe/cafe-02-main.png",
+         "cap": "팬카페 대문"
+        }
+       ]
+      },
+      {
+       "cafe": [
+        {
+         "src": "portfolio/fancafe/fancafe-270101-173335-81ip.webp",
+         "full": "portfolio/fancafe/fancafe-270101-173335-81ip-full.png",
+         "cap": "팬카페 배너"
+        },
+        {
+         "src": "portfolio/fancafe/fancafe-270101-173335-lw4m-2.webp",
+         "full": "portfolio/fancafe/fancafe-270101-173335-lw4m-2-full.png",
          "cap": "팬카페 대문"
         }
        ]
