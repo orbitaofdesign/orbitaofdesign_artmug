@@ -1545,62 +1545,86 @@
       {
        "src": "portfolio/logo/logo-261102-233840-u4w6.webp",
        "full": "portfolio/logo/logo-261102-233840-u4w6-full.png",
-       "scale": 0.95
+       "scale": 0.95,
+       "ox": 0.6,
+       "oy": -1.2
       },
       {
        "src": "portfolio/logo/logo-261102-233841-ktvs.webp",
        "full": "portfolio/logo/logo-261102-233841-ktvs-full.png",
-       "scale": 0.95
+       "scale": 0.95,
+       "ox": 0.4,
+       "oy": -1.6
       },
       {
        "src": "portfolio/logo/logo-261102-233841-lkpi.webp",
        "full": "portfolio/logo/logo-261102-233841-lkpi-full.png",
-       "scale": 0.9
+       "scale": 0.9,
+       "ox": 0,
+       "oy": 0.3
       },
       {
        "src": "portfolio/logo/logo-261102-233841-45cf.webp",
        "full": "portfolio/logo/logo-261102-233841-45cf-full.png",
-       "scale": 0.95
+       "scale": 0.95,
+       "ox": 0,
+       "oy": -1.7
       },
       {
        "src": "portfolio/logo/logo-261102-233841-2eyk.webp",
        "full": "portfolio/logo/logo-261102-233841-2eyk-full.png",
-       "scale": 0.95
+       "scale": 0.95,
+       "ox": 0,
+       "oy": -1.4
       },
       {
        "src": "portfolio/logo/logo-261102-233841-tn4j.webp",
        "full": "portfolio/logo/logo-261102-233841-tn4j-full.png",
-       "scale": 0.8
+       "scale": 0.8,
+       "ox": -0.3,
+       "oy": 1.8
       },
       {
        "src": "portfolio/logo/logo-261102-233840-vsel.webp",
        "full": "portfolio/logo/logo-261102-233840-vsel-full.png",
-       "scale": 0.85
+       "scale": 0.85,
+       "ox": 0,
+       "oy": 1
       },
       {
        "src": "portfolio/logo/logo-261102-233840-f0hv.webp",
        "full": "portfolio/logo/logo-261102-233840-f0hv-full.png",
-       "scale": 0.85
+       "scale": 0.85,
+       "ox": 0,
+       "oy": 1.2
       },
       {
        "src": "portfolio/logo/logo-261102-233840-ombd.webp",
        "full": "portfolio/logo/logo-261102-233840-ombd-full.png",
-       "scale": 0.85
+       "scale": 0.85,
+       "ox": 2.2,
+       "oy": 1.8
       },
       {
        "src": "portfolio/logo/logo-261102-233840-yaqn.webp",
        "full": "portfolio/logo/logo-261102-233840-yaqn-full.png",
-       "scale": 0.9
+       "scale": 0.9,
+       "ox": -0.2,
+       "oy": 2.8
       },
       {
        "src": "portfolio/logo/logo-261102-233840-b9h2.webp",
        "full": "portfolio/logo/logo-261102-233840-b9h2-full.png",
-       "scale": 0.95
+       "scale": 0.95,
+       "ox": 0,
+       "oy": -0.6
       },
       {
        "src": "portfolio/logo/logo-261102-233840-axm9.webp",
        "full": "portfolio/logo/logo-261102-233840-axm9-full.png",
-       "scale": 0.9
+       "scale": 0.9,
+       "ox": 1.4,
+       "oy": -3
       }
      ]
     },
