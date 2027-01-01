@@ -306,6 +306,12 @@
      "name": "오프라인 화면",
      "items": [
       {
+       "src": "portfolio/overlay/overlay-270101-170420-icun.mp4",
+       "full": "portfolio/overlay/overlay-270101-170420-icun.mp4",
+       "poster": "portfolio/overlay/overlay-270101-170420-icun.webp",
+       "video": true
+      },
+      {
        "src": "portfolio/overlay/overlay-261102-235132-mtxs.mp4",
        "full": "portfolio/overlay/overlay-261102-235132-mtxs.mp4",
        "poster": "portfolio/overlay/overlay-261102-235132-mtxs.webp",
@@ -364,6 +370,15 @@
     {
      "name": "일반",
      "items": [
+      {
+       "src": "portfolio/schedule/schedule-270101-170515-7itg.webp",
+       "full": "portfolio/schedule/schedule-270101-170515-7itg-full.png"
+      },
+      {
+       "src": "portfolio/schedule/schedule-270101-170531-b803.webp",
+       "full": "portfolio/schedule/schedule-270101-170531-b803-full.png",
+       "hidden": true
+      },
       {
        "src": "portfolio/schedule/basic-01.webp",
        "full": "portfolio/schedule/basic-01.png"
@@ -551,6 +566,11 @@
      "cols": 4,
      "items": [
       {
+       "src": "portfolio/poster/poster-270101-170546-t0zk.webp",
+       "full": "portfolio/poster/poster-270101-170546-t0zk-full.jpg",
+       "hidden": true
+      },
+      {
        "src": "portfolio/poster/rt-01.webp",
        "full": "portfolio/poster/rt-01.png"
       },
@@ -681,6 +701,14 @@
        "cols": 4,
        "items": [
         {
+         "src": "portfolio/poster/poster-270101-170431-89gk.webp",
+         "full": "portfolio/poster/poster-270101-170431-89gk-full.png"
+        },
+        {
+         "src": "portfolio/poster/poster-270101-170149-za5d.webp",
+         "full": "portfolio/poster/poster-270101-170149-za5d-full.png"
+        },
+        {
          "src": "portfolio/poster/general-01.webp",
          "full": "portfolio/poster/general-01.png"
         },
@@ -801,6 +829,10 @@
        "fmt": "grid",
        "cols": 3,
        "items": [
+        {
+         "src": "portfolio/poster/poster-270101-170023-kwc1.webp",
+         "full": "portfolio/poster/poster-270101-170023-kwc1-full.png"
+        },
         {
          "src": "portfolio/poster/square-01.webp",
          "full": "portfolio/poster/square-01.png"
@@ -1540,6 +1572,10 @@
      "tile": 1,
      "items": [
       {
+       "src": "portfolio/logo/logo-270101-170322-vv65.webp",
+       "full": "portfolio/logo/logo-270101-170322-vv65-full.png"
+      },
+      {
        "src": "portfolio/logo/logo-261102-233840-u4w6.webp",
        "full": "portfolio/logo/logo-261102-233840-u4w6-full.png",
        "scale": 0.95,
@@ -1629,7 +1665,16 @@
      "name": "일회성 로고",
      "cols": 3,
      "tile": 1,
-     "items": []
+     "items": [
+      {
+       "src": "portfolio/logo/logo-270101-170114-zbm7.webp",
+       "full": "portfolio/logo/logo-270101-170114-zbm7-full.png"
+      },
+      {
+       "src": "portfolio/logo/logo-270101-170135-jlel.webp",
+       "full": "portfolio/logo/logo-270101-170135-jlel-full.png"
+      }
+     ]
     }
    ]
   },
@@ -2070,6 +2115,10 @@
      "name": "방송 썸네일",
      "items": [
       {
+       "src": "portfolio/thumb/thumb-270101-170046-90mq.webp",
+       "full": "portfolio/thumb/thumb-270101-170046-90mq-full.png"
+      },
+      {
        "src": "portfolio/thumb/live-01.webp",
        "full": "portfolio/thumb/live-01.jpg"
       },
@@ -2161,6 +2210,27 @@
      "ratio": "2560 / 423",
      "sqth": 1,
      "items": [
+      {
+       "src": "portfolio/channel/channel-270101-170446-9ru7.webp",
+       "full": "portfolio/channel/channel-270101-170446-9ru7-full.png",
+       "th": "portfolio/channel/channel-270101-170455-974m-th.webp"
+      },
+      {
+       "src": "portfolio/channel/channel-270101-170336-zauh.webp",
+       "full": "portfolio/channel/channel-270101-170336-zauh-full.png",
+       "th": "portfolio/channel/channel-270101-170401-7xu1-th.webp"
+      },
+      {
+       "src": "portfolio/channel/channel-270101-170245-h7zm.webp",
+       "full": "portfolio/channel/channel-270101-170245-h7zm-full.png",
+       "th": "portfolio/channel/channel-270101-170257-o20l-th.webp",
+       "hidden": true
+      },
+      {
+       "src": "portfolio/channel/channel-270101-170219-vyh6.webp",
+       "full": "portfolio/channel/channel-270101-170219-vyh6-full.png",
+       "th": "portfolio/channel/channel-270101-170226-xjv5-th.webp"
+      },
       {
        "src": "portfolio/channel/yt-01.webp",
        "full": "portfolio/channel/yt-01.png",
