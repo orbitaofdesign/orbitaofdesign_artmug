@@ -1694,6 +1694,8 @@ window.__orbitaApp=function(){
   stage.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){go(dx<0?idx+1:idx-1);}});
   track.addEventListener('click',function(e){var s=e.target.closest('.pf-slide');if(!s||moved)return;var q=+s.getAttribute('data-k');if(deck){var d=list[di],qi=e.target.closest('.pf-qi');if(qi){var i=+qi.getAttribute('data-q');open({cap:d.cap,src:d.pages[i].src,full:d.pages[i].full},qi,{pages:d.pages,i:i});}else open({cap:d.cap,pages:d.pages,all:true},s);}else open(list[q],s);});
   rthumbs.addEventListener('click',function(e){var d=e.target.closest('[data-k]');if(!d)return;ri=+d.getAttribute('data-k');renderRow();});
+  /* 마우스를 올리면 한 번 통통. 마우스가 먼저 나가도 끝까지 튀고 멈춤 */
+  rowEl.addEventListener('pointerover',function(e){if(e.pointerType!=='mouse')return;var b=e.target.closest('.pf-ri');if(!b||b.contains(e.relatedTarget)||b.classList.contains('is-jelly'))return;b.classList.add('is-jelly');setTimeout(function(){b.classList.remove('is-jelly');},920);});
   rowEl.addEventListener('click',function(e){if(rowEl.classList.contains('has-theme')){theme=theme==='dark'?'light':'dark';setTheme(theme);return;}var b=e.target.closest('.pf-ri');if(!b)return;var it=list[ri];open({cap:it.cap,set:it.set},b);});
   varEl.addEventListener('click',function(e){var hb=e.target.closest('.pf-gg-h');if(hb){var m=varEl.querySelector('.pf-gg-menu'),o=m.hidden;m.hidden=!o;hb.setAttribute('aria-expanded',o?'true':'false');hb.parentNode.classList.toggle('is-open',o);e.stopPropagation();return;}var vs=e.target.closest('[data-vs]');if(vs){vSel=+vs.getAttribute('data-vs');show(cur,sub);}});
   document.addEventListener('click',function(e){if(!e.target.closest('#pf-var .pf-gg-hw')){var m=varEl.querySelector('.pf-gg-menu');if(m&&!m.hidden){m.hidden=true;m.parentNode.classList.remove('is-open');}}});
@@ -2207,4 +2209,12 @@ window.__orbitaApp=function(){
 function send(e){if(e.pointerType&&e.pointerType!=='mouse')return;var n=performance.now();if(e.type==='pointerrawupdate'&&n-last<4)return;last=n;W.postMessage({type:'orbitaCur',x:e.clientX,y:e.clientY,sx:e.screenX,sy:e.screenY},'*');}
 function off(){W.postMessage({type:'orbitaCur',off:1},'*');}
 window.addEventListener('message',function(e){if(on||e.source!==W||!e.data||e.data.type!=='orbitaCurOn')return;on=true;H.classList.add('orb-cur');
-['pointerrawupdate','pointermove','pointerover','pointerdown','pointerup'].forEach(function(k){window.addEventListener(k,send,{capture:true,passive:true});});H.addEventListener('pointerleave',off);H.addEventListener('mouseleave',off);});})();</script></body></html>
+['pointerrawupdate','pointermove','pointerover','pointerdown','pointerup'].forEach(function(k){window.addEventListener(k,send,{capture:true,passive:true});});H.addEventListener('pointerleave',off);H.addEventListener('mouseleave',off);});})();</script><style id="jelly">
+html body #pf-rthumbs .pf-thumb:hover{transform:none !important;box-shadow:none !important}
+html body #pf-rthumbs .pf-thumb:not(.is-on):hover{border-color:transparent !important}
+html body .pf-ri:hover{transform:none}
+html body .pf-ri img{transform-origin:50% 100%}
+html body .pf-ri.is-jelly img{animation:pf-jelly .9s cubic-bezier(.35,0,.35,1) both}
+@keyframes pf-jelly{0%{transform:none}12%{transform:scale(1.09,.9)}28%{transform:translateY(-9px) scale(.95,1.06)}42%{transform:translateY(0) scale(1.07,.93)}56%{transform:translateY(-5px) scale(.97,1.035)}69%{transform:translateY(0) scale(1.03,.97)}82%{transform:translateY(-1px) scale(.99,1.012)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){html body .pf-ri.is-jelly img{animation:none}}</style>
+</body></html>
