@@ -33,6 +33,10 @@
       if(!g||!g.classList.contains('space')||g.dataset.orbLine||!g.previousElementSibling||!g.previousElementSibling.classList.contains('clearfix'))return;g.dataset.orbLine=1;g.style.cssText+=';height:37px;margin:0 -15px;background:linear-gradient(#D5CFC2,#D5CFC2) 0 18px/100% 1px no-repeat';});});}
     rows();window.addEventListener('load',rows);
     run();window.addEventListener('load',run);setTimeout(run,1500);})();
+  /* 가격 옵션에 보이는 'RT 공개 포스터' → 'RT 포스터' (2027-01-01 사용자 요청). 보이는 글자만 바꾸고 주문에 쓰이는 값(value)은 그대로 둠. 작가 관리에서 이름을 고치면 저절로 할 일이 없어짐 */
+  (function(){document.querySelectorAll('#goodsOrder,#select_option').forEach(function(B){
+    function run(){var w=document.createTreeWalker(B,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(/RT\s*공개\s*포스터/.test(n.data)&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName))n.data=n.data.replace(/RT\s*공개\s*포스터/g,'RT 포스터');}
+    run();new MutationObserver(run).observe(B,{childList:true,subtree:true});});})();
   /* 아트머그 모바일 화면(/m/)의 기본 메뉴·버튼 색과 글꼴 (2027-01-01 사용자 요청). 광고 배너와 찜 하트는 그대로 */
   (function(){if(!document.querySelector('section#top_menu'))return;document.documentElement.classList.add('orb-m');
     var A='html.orb-m body :is(#header,#goodsName,#writerInfo,#select_option,#goodsMoreInfo,#footer)',b=document.createElement('style');b.id='orbita-mhost';
