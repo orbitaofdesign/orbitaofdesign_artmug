@@ -869,14 +869,14 @@ function listBoxes(){
 }
 function kindOf(c,s,items){
   var all=items.concat([]);var dflt=null;
-  if(s&&s.sqth)return 'ca';if(c.cafe)return 'cafe';if(s&&s.fmt==='row')return 'row';
+  if(s&&(s.pair||s.name==='RT 포스터'))return 'pair';if(s&&s.sqth)return 'ca';if(c.cafe)return 'cafe';if(s&&s.fmt==='row')return 'row';
   if(all.some(function(it){return it.pages;}))return 'deck';
   if(all.some(function(it){return it.set;}))return 'set';
   if(c.name==='PPT'||(O.defaults.pf.some(function(d){return d.name==='PPT'&&d===c;})))return 'deck';
   return 'single';
 }
-var KIND={single:{n:'이미지 1장',min:1,max:1},ca:{n:'채널아트 1장 (미리보기 칸은 가운데를 정사각형으로 잘라 만들어요)',min:1,max:1},soop:{n:'배너 1장',min:1,max:1},deck:{n:'여러 장 한 세트 (PPT 4장 등)',min:1,max:20},row:{n:'4개 한 세트 (치지직 배너)',min:1,max:8},set:{n:'여러 장 한 세트 (굿즈 판매 인포 4장 등)',min:1,max:12},cafe:{n:'배너 + 대문 2장 한 세트',min:2,max:2}};
-function family(k){return k==='single'||k==='ca'||k==='soop'?'img':k;}
+var KIND={single:{n:'이미지 1장',min:1,max:1},ca:{n:'채널아트 1장 (미리보기 칸은 가운데를 정사각형으로 잘라 만들어요)',min:1,max:1},soop:{n:'배너 1장',min:1,max:1},deck:{n:'여러 장 한 세트 (PPT 4장 등)',min:1,max:20},row:{n:'4개 한 세트 (치지직 배너)',min:1,max:8},set:{n:'여러 장 한 세트 (굿즈 판매 인포 4장 등)',min:1,max:12},cafe:{n:'배너 + 대문 2장 한 세트',min:2,max:2},pair:{n:'이미지 1장, 또는 실루엣 버전 + 공개 버전 한 세트 (같은 포스터끼리 알아서 묶여요)',min:1,max:12}};
+function family(k){return k==='single'||k==='ca'||k==='soop'||k==='pair'?'img':k;}
 function initPf(){if(!O||!O.defaults.pf)return;pfReady=true;boxes=listBoxes();renderTree();renderBox();}
 function renderTree(){
   var h='',lastC=-1;
@@ -904,11 +904,11 @@ function renderBox(){
       '<div class="bd">'+(b.kind==='soop'&&b.ref.items.some(function(x){return x.note;})||b.kind==='soop'&&/배포/.test(b.ref.name)?'<input data-note="'+i+'" placeholder="분할 (예: 1개, 2분할)" value="'+esc(it.note||'')+'">':'')+
       (b.kind!=='cafe'?'<input data-cap="'+i+'" placeholder="이름 (비우면 세부 품목 이름)" value="'+esc(it.cap||'')+'">':'')+
       '<label class="vis"><input type="checkbox" data-vis="'+i+'"'+(it.hidden?'':' checked')+'><span>'+(it.hidden?'비공개 · 페이지에 안 보여요':'공개 중')+'</span></label>'+
-      '<div class="acts">'+((it.set||it.pages)?'<button data-act="ord" title="세트 안 이미지 순서 바꾸기·추가·삭제">세트</button>':'')+(b.ref&&b.ref.tile?'<button data-act="lg" title="로고 크기 조절·자르기">크기·자르기</button>':'')+(b.kind==='ca'?'<button data-act="th" title="미리보기 칸에 보일 정사각 썸네일 지정">썸네일</button>':'')+'<button data-act="move" title="다른 칸으로 옮기기">옮기기</button><button data-act="rep" title="이미지 바꾸기">교체</button><button class="del" data-act="del">삭제</button></div></div></div>';
+      (b.kind==='pair'&&!it.set?'<div class="acts" style="margin-bottom:6px"><button data-act="sil" title="이 샘플에 실루엣 버전 더하기">+ 실루엣 추가</button></div>':'')+'<div class="acts">'+((it.set||it.pages)?'<button data-act="ord" title="세트 안 이미지 순서 바꾸기·추가·삭제">세트</button>':'')+(b.ref&&b.ref.tile?'<button data-act="lg" title="로고 크기 조절·자르기">크기·자르기</button>':'')+(b.kind==='ca'?'<button data-act="th" title="미리보기 칸에 보일 정사각 썸네일 지정">썸네일</button>':'')+'<button data-act="move" title="다른 칸으로 옮기기">옮기기</button><button data-act="rep" title="이미지 바꾸기">교체</button><button class="del" data-act="del">삭제</button></div></div></div>';
   });
   if(!b.items.length)h='<div class="empty"><b>아직 샘플이 없어요</b><span>'+esc(KIND[b.kind].n)+'<br>위의 <b>+ 이미지 추가</b>를 누르거나 이곳에 이미지 파일을 끌어다 놓으세요.</span></div>';
   $('items').innerHTML=h;
-  $('pAdd').textContent='+ '+(b.kind==='cafe'?'배너+대문 추가':KIND[b.kind].max>1?'세트 추가':'이미지 추가');
+  $('pAdd').textContent='+ '+(b.kind==='cafe'?'배너+대문 추가':b.kind==='pair'?'이미지 추가 (실루엣+공개 2장 가능)':KIND[b.kind].max>1?'세트 추가':'이미지 추가');
   $('fImg').accept=b.video?'image/*,video/mp4':'image/*';
 }
 $('tree').addEventListener('click',function(e){var t=e.target.closest('[data-b]');if(!t)return;var i=+t.getAttribute('data-b');
@@ -933,6 +933,7 @@ $('items').addEventListener('click',function(e){
   if(act==='move'){startMove(i);}
   if(act==='th'){editThumb(b,i);return;}
   if(act==='ord'){editOrder(b,i);return;}
+  if(act==='sil'){addSil(b,it0(b,i));return;}
   if(act==='lg'){editLogo(b,i);return;}
   if(act==='rep'){repIdx=i;$('fRep').accept=b.video?'image/*,video/mp4':'image/*';$('fRep').multiple=KIND[b.kind].max>1;$('fRep').value='';$('fRep').click();}
 });
@@ -964,14 +965,51 @@ $('fImg').addEventListener('change',function(){var fs=[].slice.call(this.files||
 var repIdx=null;
 $('fRep').addEventListener('change',function(){var fs=[].slice.call(this.files||[]);if(!fs.length||repIdx==null)return;var b=boxes[cur],k=KIND[b.kind];
   if(fs.length<k.min){toast(k.n+'로 올려 주세요.');return;}
-  makeItems(b,[fs.slice(0,k.max)]).then(function(arr){var old=b.items[repIdx];var it=arr[0];if(old.cap)it.cap=old.cap;if(old.note)it.note=old.note;b.items[repIdx]=it;pfChanged();renderBox();toast('이미지를 바꿨어요.');});});
+  (b.kind==='cafe'?cafePairs(fs.slice(0,2)):b.kind==='pair'?rtGroups(fs,true):Promise.resolve([fs.slice(0,k.max)])).then(function(g){return makeItems(b,g);}).then(function(arr){var old=b.items[repIdx];var it=arr[0];if(old.cap)it.cap=old.cap;if(old.note)it.note=old.note;b.items[repIdx]=it;pfChanged();renderBox();toast('이미지를 바꿨어요.');});});
 function addFiles(fs){
   var b=boxes[cur],k=KIND[b.kind];fs=fs.filter(function(f){return /^image\//.test(f.type)||(b.video&&/video\/mp4/.test(f.type));});
   if(!fs.length){toast('이미지 파일을 골라 주세요.');return;}
   var groups=[];
   if(k.max===1)groups=fs.map(function(f){return [f];});
-  else if(b.kind==='cafe'){if(fs.length%2){toast('배너와 대문 2장을 함께 골라 주세요. (파일 이름 순서: 배너 → 대문)');return;}fs.sort(byName);for(var i=0;i<fs.length;i+=2)groups.push([fs[i],fs[i+1]]);}
+  else if(b.kind==='pair'){busy('같은 포스터끼리 묶는 중…',0);rtGroups(fs).then(function(g){return rtAttach(b,g);}).catch(function(){unbusy();toast('이미지를 읽지 못했어요. 파일을 확인해 주세요.');});return;}
+  else if(b.kind==='cafe'){if(fs.length%2){toast('배너와 대문 2장을 함께 골라 주세요. 고르는 순서와 파일 이름은 상관없어요.');return;}cafePairs(fs).then(function(g){addGroups(b,g);},function(){toast('이미지를 읽지 못했어요. 파일을 확인해 주세요.');});return;}
   else{fs.sort(byName);groups=[fs.slice(0,k.max)];}
+  addGroups(b,groups);
+}
+/* 배너+대문 짝: 가로로 긴 절반이 배너. 이름순 두 장씩이 배너 1·대문 1로 나뉘면 그대로 짝짓고, 아니면 배너끼리·대문끼리 이름순으로 짝지음 */
+function imgRatio(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){URL.revokeObjectURL(u);ok(i.naturalWidth/i.naturalHeight);};i.onerror=function(){URL.revokeObjectURL(u);no(new Error('image'));};i.src=u;});}
+function cafePairs(fs){fs=fs.slice().sort(byName);return Promise.all(fs.map(imgRatio)).then(function(R){
+  var n=fs.length/2,rank=fs.map(function(f,i){return i;}).sort(function(a,c){return R[c]-R[a];}),top=rank.slice(0,n),isB=function(i){return top.indexOf(i)>=0;},g=[],ok=true;
+  for(var i=0;i<fs.length;i+=2){if(isB(i)===isB(i+1)){ok=false;break;}g.push(isB(i)?[fs[i],fs[i+1]]:[fs[i+1],fs[i]]);}
+  if(ok)return g;var B=fs.filter(function(f,i){return isB(i);}),M=fs.filter(function(f,i){return !isB(i);});return B.map(function(f,i){return [f,M[i]];});});}
+/* RT 포스터: 배경이 같은 그림끼리 한 세트. 세트 안에서는 달라진 부분(캐릭터)의 선이 적은 것(실루엣) → 많은 것(공개) 순. one=true면 고른 것을 모두 한 세트로 */
+function rtPix(f){return decode(f).then(function(i){var w=160,r=i.width/i.height,c=draw(i,w,Math.round(w/r));if(i.close)i.close();return {f:f,r:r,w:c.width,h:c.height,d:c.getContext('2d').getImageData(0,0,c.width,c.height).data};});}
+function rtSame(a,b){if(a.w!==b.w||Math.abs(a.h-b.h)>1)return 0;var n=Math.min(a.d.length,b.d.length),k=0;for(var i=0;i<n;i+=4)if(Math.abs(a.d[i]-b.d[i])+Math.abs(a.d[i+1]-b.d[i+1])+Math.abs(a.d[i+2]-b.d[i+2])<36)k++;return k/(n/4);}
+function rtSort(g){if(g.length<2)return g;var w=g[0].w,h=Math.min.apply(null,g.map(function(x){return x.h;})),m=[];
+  for(var y=0;y<h-1;y++)for(var x=0;x<w-1;x++){var i=(y*w+x)*4,lo=766,hi=-1;g.forEach(function(q){var v=q.d[i]+q.d[i+1]+q.d[i+2];lo=Math.min(lo,v);hi=Math.max(hi,v);});if(hi-lo>48)m.push(i);}
+  g.forEach(function(q){q.e=0;m.forEach(function(i){for(var c=0;c<3;c++)q.e+=Math.abs(q.d[i+c]-q.d[i+4+c])+Math.abs(q.d[i+c]-q.d[i+w*4+c]);});});
+  return g.slice().sort(function(a,b){return a.e-b.e;});}
+function rtGroups(fs,one){fs=fs.slice().sort(byName);var P=[],q=Promise.resolve();fs.forEach(function(f){q=q.then(function(){return rtPix(f).then(function(x){P.push(x);});});});
+  return q.then(function(){var G=[];if(one)G=[P];else P.forEach(function(x){var t=G.filter(function(g){return rtSame(g[0],x)>.4;})[0];if(t)t.push(x);else G.push([x]);});
+    return G.map(function(g){return rtSort(g).map(function(x){return x.f;});});});}
+function it0(b,i){return b.items[i];}
+function rtJoin(it,r,newLast){var old=it.full||it.src;if(newLast){it.src=r.src;it.full=r.full;it.set=[old,r.full];}else it.set=[r.full,old];it.pair=1;}
+function addSil(b,it){var f=document.createElement('input');f.type='file';f.accept='image/*';f.hidden=true;f.id='silF';document.querySelectorAll('#silF').forEach(function(x){x.remove();});document.body.appendChild(f);
+  f.onchange=function(){var x=f.files[0];f.remove();if(!x)return;if(!/^image\//.test(x.type)){toast('이미지 파일을 골라 주세요.');return;}busy('이미지를 줄이고 압축하는 중…',0);
+    processFile(x,b,0).then(function(r){unbusy();rtJoin(it,r,false);pfChanged();renderBox();toast('실루엣을 더했어요. 페이지에는 지금처럼 공개 버전이 보이고, 누르면 2장이 보여요.',4000);},function(e){unbusy();toast('이미지를 처리하지 못했어요: '+e.message,5000);});};
+  f.click();}
+/* 한 장씩 올린 그림이 이미 있는 1장짜리 샘플과 배경이 같으면 새로 만들지 않고 그 샘플에 붙임 */
+function rtAttach(b,groups){
+  var solo=groups.filter(function(g){return g.length===1;}),have=b.items.filter(function(it){return !it.set&&!it.video;});
+  if(!solo.length||!have.length){unbusy();addGroups(b,groups);return;}
+  busy('이미 올라가 있는 샘플과 견주는 중…',0);
+  var H=[],q=Promise.resolve();have.forEach(function(it){q=q.then(function(){return fetch(urls[it.src]||it.src).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(rtPix).then(function(x){x.it=it;H.push(x);},function(){});});});
+  return q.then(function(){var M=[],rest=groups.filter(function(g){return g.length>1;}),p=Promise.resolve();
+    solo.forEach(function(g){p=p.then(function(){return rtPix(g[0]).then(function(x){var best=null,bs=.4;H.forEach(function(y){var s=y.used?0:rtSame(y,x);if(s>bs&&s<.985){bs=s;best=y;}});
+      if(best){best.used=1;M.push({it:best.it,f:g[0],last:rtSort([best,x])[1]===x});}else rest.push(g);});});});
+    return p.then(function(){var k=Promise.resolve(),n=0;M.forEach(function(m){k=k.then(function(){busy('이미지를 줄이고 압축하는 중… ('+(++n)+'/'+M.length+')',n/M.length);return processFile(m.f,b,0).then(function(r){rtJoin(m.it,r,m.last);});});});
+      return k.then(function(){unbusy();if(M.length){pfChanged();renderBox();toast('이미 있던 샘플 '+M.length+'개에 짝을 맞춰 더했어요.'+(rest.length?' 나머지 '+rest.length+'개는 새 샘플로 추가해요.':''),4500);}if(rest.length)addGroups(b,rest);});});});}
+function addGroups(b,groups){
   makeItems(b,groups).then(function(arr){arr.forEach(function(it){b.items.push(it);});pfChanged();renderBox();toast(arr.length+'개를 추가했어요. 사이트에 반영하면 페이지에 올라가요.');});
 }
 function byName(a,b){return a.name.localeCompare(b.name,'ko',{numeric:true});}
@@ -991,6 +1029,7 @@ function buildItem(b,r){
   if(k==='deck'){var pages=r.map(function(x){return {src:x.src,full:x.full};});return {src:pages[0].src,full:pages[0].full,pages:pages};}
   if(k==='row'){var s1=r.map(function(x){return x.src;});return {src:s1[0],full:s1[0],set:s1,row:1};}
   if(k==='set'){return {src:r[0].src,full:r[0].full,set:r.map(function(x){return x.full;})};}
+  if(k==='pair'&&r.length>1){var z=r[r.length-1];return {src:z.src,full:z.full,set:r.map(function(x){return x.full;}),pair:1};}
   if(k==='cafe'){return {cafe:[{src:r[0].src,full:r[0].full,cap:'팬카페 배너'},{src:r[1].src,full:r[1].full,cap:'팬카페 대문'}]};}
   var x=r[0];
   if(x.video)return {src:x.src,full:x.full,poster:x.poster,video:true};
@@ -1044,7 +1083,7 @@ function editOrder(b,i){
   function render(){
     $('ordL').innerHTML=arr.map(function(x,k){return '<div class="ordi" draggable="true" data-k="'+k+'"><span class="n">'+(k+1)+'</span><div class="im"><img src="'+esc(pic(x))+'" alt=""></div><div class="ab"><button data-mv="-1"'+(k?'':' disabled')+' aria-label="앞으로">◀</button><button data-del="1"'+(arr.length>1?'':' disabled')+' aria-label="삭제" title="이 이미지 삭제">✕</button><button data-mv="1"'+(k<arr.length-1?'':' disabled')+' aria-label="뒤로">▶</button></div></div>';}).join('')+(arr.length<mx?'<button type="button" class="ordadd" id="ordAdd"'+(busyAdd?' disabled':'')+'>'+(busyAdd?'처리 중…':'+ 이미지 추가')+'</button>':'');
   }
-  dialog('<h3>세트 편집</h3><p>이미지를 끌어서 놓거나 ◀ ▶ 버튼으로 순서를 바꾸고, ✕로 한 장씩 빼거나 <b>+ 이미지 추가</b>로 넣을 수 있어요. 1번 이미지가 세트의 맨 앞(대표)이 돼요.'+(b.kind==='row'?' <b>치지직 배너는 유튜브가 첫 번째, 다시보기가 유튜브보다 앞에 오지 않게</b> 놓아 주세요.':'')+'</p><div class="ordl" id="ordL"></div><input type="file" id="ordF" accept="image/*" multiple hidden><div class="row"><button class="btn" data-x>취소</button><button class="btn y" id="dOk">저장</button></div>');
+  dialog('<h3>세트 편집</h3><p>이미지를 끌어서 놓거나 ◀ ▶ 버튼으로 순서를 바꾸고, ✕로 한 장씩 빼거나 <b>+ 이미지 추가</b>로 넣을 수 있어요. '+(it.pair?'<b>마지막 이미지가 페이지에 보이는 공개 버전</b>이고, 눌렀을 때 모두 보여요.':'1번 이미지가 세트의 맨 앞(대표)이 돼요.')+(b.kind==='row'?' <b>치지직 배너는 유튜브가 첫 번째, 다시보기가 유튜브보다 앞에 오지 않게</b> 놓아 주세요.':'')+'</p><div class="ordl" id="ordL"></div><input type="file" id="ordF" accept="image/*" multiple hidden><div class="row"><button class="btn" data-x>취소</button><button class="btn y" id="dOk">저장</button></div>');
   render();
   var L=$('ordL'),from=null;
   L.addEventListener('click',function(e){
@@ -1061,6 +1100,7 @@ function editOrder(b,i){
     q.then(function(){busyAdd=false;render();},function(e){busyAdd=false;render();toast('이미지를 처리하지 못했어요: '+e.message,4000);});};
   $('dOk').onclick=function(){if(busyAdd)return;
     if(deck){it.pages=arr;it.src=arr[0].src;it.full=arr[0].full;}
+    else if(it.pair){var z1=arr[arr.length-1],w1=z1.replace(/-full\.\w+$/,'.webp');if(z1!==it.full){it.src=files[w1]?w1:z1;it.full=z1;}if(arr.length>1)it.set=arr;else{delete it.set;delete it.pair;}}
     else{var o0=it.set[0];it.set=arr;if(arr[0]!==o0){it.src=arr[0];it.full=arr[0];}}
     closeDlg();pfChanged(true);renderBox();toast('세트를 저장했어요. 사이트에 반영하면 적용돼요.');};
 }

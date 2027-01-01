@@ -564,6 +564,7 @@
     {
      "name": "RT 포스터",
      "cols": 4,
+     "pair": 1,
      "items": [
       {
        "src": "portfolio/poster/poster-270101-170546-t0zk.webp",
