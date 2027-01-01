@@ -139,10 +139,10 @@
         g.uniform4fv(U('S'),new Float32Array([].concat.apply([],[[0.5475, 0.0637, 0.0228, 0.0548], [0.3692, 0.149, 0.0188, 0.0512], [0.1017, 0.1967, 0.0207, 0.0444], [0.7375, 0.1982, 0.0142, 0.0293], [0.0573, 0.2376, 0.0207, 0.0498], [0.9345, 0.3226, 0.0145, 0.0317], [0.9547, 0.3717, 0.017, 0.0358], [0.9318, 0.5646, 0.0288, 0.08], [0.2267, 0.6567, 0.019, 0.043], [0.0615, 0.6733, 0.0255, 0.0453], [0.277, 0.7236, 0.0247, 0.0613]])));g.uniform1f(U('A'),1);var ut=U('t'),um=U('ms'),uf=U('F');
         aDraw=function(t){var w=Math.round(Math.min(2880,AB.offsetWidth*Math.min(1.5,window.devicePixelRatio||1)));if(w&&Math.abs(AC.width-w)>w*.05&&(!narrow||PH===HB||PH===HA)){AC.width=w;AC.height=Math.round(w*9/16);}
           g.viewport(0,0,AC.width,AC.height);var q=shown?Math.min(1,(performance.now()-aT)/1400):0;g.uniform1f(uf,q*(2-q));g.uniform1f(ut,t);g.uniform2f(um,aX,aY);g.drawArrays(g.TRIANGLE_STRIP,0,4);};
-        AB.classList.add('ok');artRun();}).catch(still);
+        artRun();}).catch(still);
       document.addEventListener('mousemove',function(e){aMX=e.clientX/W-.5;aMY=e.clientY/H-.5;},{passive:true});
       new IntersectionObserver(function(e){aSeen=e[e.length-1].isIntersecting;artRun();}).observe(C);}
-    var aR=0;function artRun(){if(aR||!aDraw||!aSeen)return;aR=requestAnimationFrame(function t(n){aR=0;if(!aDraw||!aSeen)return;aX+=(aMX-aX)*.05;aY+=(aMY-aY)*.05;if(shown||cur>LEN*.6)aDraw(n/1000%12);aR=requestAnimationFrame(t);});}
+    var aR=0;function artRun(){if(aR||!aDraw||!aSeen)return;aR=requestAnimationFrame(function t(n){aR=0;if(!aDraw||!aSeen)return;aX+=(aMX-aX)*.05;aY+=(aMY-aY)*.05;/* 빈 그림판은 검게 보이므로, 그린 뒤에만 보이고 그리지 않을 때는 숨겨 노란 바탕이 보이게 함 (2027-01-01) */if(shown||cur>LEN*.6){aDraw(n/1000%12);AB.classList.add('ok');}else AB.classList.remove('ok');aR=requestAnimationFrame(t);});}
     if(!flat)artLoad();
     function show(v){if(done)v=true;if(v===shown)return;shown=v;aT=performance.now();Q.classList.toggle('on',v);AB.classList.toggle('on',v);}
     function edge(){var l=narrow?gutL():0,x=narrow?Math.max(0,W-BW-l):0;return 'inset(0px '+x+'px 0px '+l+'px)';}
