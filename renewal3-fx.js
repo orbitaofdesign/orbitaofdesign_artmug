@@ -33,6 +33,8 @@
       if(!g||!g.classList.contains('space')||g.dataset.orbLine||!g.previousElementSibling||!g.previousElementSibling.classList.contains('clearfix'))return;g.dataset.orbLine=1;g.style.cssText+=';height:37px;margin:0 -15px;background:linear-gradient(#D5CFC2,#D5CFC2) 0 18px/100% 1px no-repeat';});});}
     rows();window.addEventListener('load',rows);
     run();window.addEventListener('load',run);setTimeout(run,1500);})();
+  /* 이용 후기 별점: 그림(gif)의 흰 바탕이 배경색에 묻히게 (2027-01-02 사용자 요청). 평점 칸에 배경색이 있어야 섞임 */
+  (function(){var b=document.createElement('style');b.id='orbita-star';b.textContent='#list_after td:has(.starBg){background:#F8F6F0 !important}.starBg{mix-blend-mode:multiply}';document.head.appendChild(b);})();
   /* 가격 옵션에 보이는 'RT 공개 포스터' → 'RT 포스터' (2027-01-01 사용자 요청). 보이는 글자만 바꾸고 주문에 쓰이는 값(value)은 그대로 둠. 작가 관리에서 이름을 고치면 저절로 할 일이 없어짐 */
   (function(){document.querySelectorAll('#goodsOrder,#select_option').forEach(function(B){
     function run(){var w=document.createTreeWalker(B,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(/RT\s*공개\s*포스터/.test(n.data)&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName))n.data=n.data.replace(/RT\s*공개\s*포스터/g,'RT 포스터');}
